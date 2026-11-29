@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -35,44 +36,44 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/crews', [CrewController::class, 'store'])
         ->name('crews.store');
-    
+
     Route::put('/crews/{crew}/update', [CrewController::class, 'update'])->name('crews.update');
 
     Route::get('/crews/{crew}', [CrewController::class, 'show'])
         ->name('crews.show');
 
     Route::get('/crews/{crew}/documents/create', [CrewController::class, 'createDocument'])
-    ->name('crews.create.document');
+        ->name('crews.create.document');
 
     Route::post('/crews/{crew}/documents/store', [CrewController::class, 'storeDocument'])
-    ->name('crews.store.document');
+        ->name('crews.store.document');
 
     Route::get('/crews/{crew}/service/record/create', [CrewController::class, 'createServiceRecored'])
-    ->name('crews.create.service.recored');
+        ->name('crews.create.service.recored');
 
     Route::post('/crews/{crew}/service/record/store', [CrewController::class, 'storeServiceRecored'])
-    ->name('crews.store.service.recored');
+        ->name('crews.store.service.recored');
 
     Route::get('/crews/{crew}/stcw/create', [CrewController::class, 'createStcw'])
-    ->name('crews.create.stcw');
+        ->name('crews.create.stcw');
 
     Route::post('/crews/{crew}/stcw/store', [CrewController::class, 'storeStcw'])
-    ->name('crews.store.stcw');
+        ->name('crews.store.stcw');
 
     Route::get('/crews/{crew}/contact/create', [CrewController::class, 'createContact'])
-    ->name('crews.create.contact');
+        ->name('crews.create.contact');
 
     Route::post('/crews/{crew}/contact/store', [CrewController::class, 'storeContact'])
-    ->name('crews.store.contact');
+        ->name('crews.store.contact');
 
     Route::get('/crews/{crew}/preview', [CrewController::class, 'view'])
-    ->name('crews.view');
-     Route::get('/crew/{crew}/correction',[CrewController::class, 'crewCorrection'])->name('crews.correction');
+        ->name('crews.view');
+    Route::get('/crew/{crew}/correction', [CrewController::class, 'crewCorrection'])->name('crews.correction');
 
     Route::get('/crew/{crew}/document/view', [HomeController::class, 'documentView'])->name('crew.document.view');
     Route::get('/crew/{crew}/sea/service/view', [HomeController::class, 'seaServiceView'])->name('crew.sea.service.view');
     Route::get('/crew/{crew}/stcw/view', [HomeController::class, 'stcwView'])->name('crew.stcw.view');
-   
+
     Route::get('/account', [HomeController::class, 'account'])->name('account');
     Route::post('/account/phone/number/update', [HomeController::class, 'phoneUpdate'])->name('account.phone.update');
     Route::post('/account/password.update', [HomeController::class, 'passwordUpdate'])->name('account.password.update');
@@ -80,14 +81,25 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
-    Route::get('/crews/index',[CrewManagementController::class, 'index'])->name('crews.index');
-    
-    Route::get('/crews/view/{crew}',[CrewManagementController::class,'view'])->name('crews.view');
-    Route::get('/crews/{crew}/print',[CrewManagementController::class, 'print'])->name('crews.print');
+    Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index');
+    Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list');
+    Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view');
+    Route::get('/crews/{crew}/print', [CrewManagementController::class, 'print'])->name('crews.print');
     Route::get('/crews/cv/correction/request/{crew}', [CrewManagementController::class, 'correctionRequest'])->name('crews.correction');
     Route::post('/crew/cv/correction/request/{crew}/stoe', [CrewManagementController::class, 'correctionStore'])->name('crews.correction.store');
+    Route::patch('/crews/{crew}/status', [CrewManagementController::class, 'updateStatus'])->name('crews.status.update');
 
     Route::get('/crews/corrections/list', [CrewManagementController::class, 'crewCorrectionsList'])->name('crews.correction.list');
+
+    Route::controller(CadetProgramController::class)->prefix('cadet/programs')->name('cadet.program.')->group(function () {
+        Route::get('/active', 'active')->name('active');
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/store', 'store')->name('store');
+        Route::get('/{cadet}', 'view')->name('view');
+        Route::put('/{cadet}/update', 'update')->name('update');
+        Route::delete('/{cadet}/delete', 'destroy')->name('destroy');
+    });
 
 
     Route::get('/notifications/{id}/read', function ($id) {

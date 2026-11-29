@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CadetProgram;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,9 @@ class DashboardController extends Controller
             ->latest()
             ->take(5)
             ->get();
+
+        $cadet = CadetProgram::where('status', 'active')->first();
             
-        return view('admin.dashboard', compact('crews', 'notifications'));
+        return view('admin.dashboard', compact('crews', 'notifications', 'cadet'));
     }
 }

@@ -18,14 +18,23 @@
                     <td>{{ $crew->rank_applied_for }}<br>{{ $crew->nationality }}</td>
                     <td>{{ $crew->mobile }}</td>
                     <td>
-                        <span class="badge ">Experienced</span><br><span class="badge good">No Service
-                            Charge</span>
+                        @if($crew->total_service_days >= 180)
+                        <span class="badge ">Experienced</span>
+                        <br>
+                        <span class="badge good">
+                            No Service
+                            Charge
+                        </span>
+                        @else
+                        <span class="badge "> New </span>
+                        @endif
+
                     </td>
                     <td>
                         @if($crew->documents->count() > 0)
-                        <span class="badge warn">
-                            {{$crew->correctionItems ? $crew->correctionItems->count() : 0 }}
-                             Document gaps
+                        <span class="badge {{ $crew->correctionItems->count() > 0 ? 'warn' : 'good' }}">
+                            {{ $crew->correctionItems->count() }}
+                            Document gaps
                         </span>
                         @else 
                          <span class="badge warn">
@@ -33,7 +42,9 @@
                         </span>
                         @endif
                     </td>
-                    <td><span class="badge">{{ $crew->status }}</span></td>
+                    <td><span class="badge {{$crew->status}}">
+                        {{ ucfirst(str_replace('_', ' ',$crew->status)) }}</span>
+                    </td>
                     <td>
                         <a href="{{ route('admin.crews.view', $crew->id) }}">View</a>
                         <a href="{{route('crews.create', ['crew_id' => $crew->id]) }}" style="margin-left: 10px"> Edit </a>

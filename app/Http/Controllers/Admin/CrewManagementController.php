@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Crew;
+use Egulias\EmailValidator\Result\Reason\RFCWarnings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -111,7 +112,7 @@ class CrewManagementController extends Controller
             }
         });
 
-        $crew->update(['status' => 'Correction']);
+        $crew->update(['status' => 'document_correction']);
 
         return back()->with('success', 'Data saved successfully!');
     }
@@ -149,6 +150,60 @@ class CrewManagementController extends Controller
         }
 
         return view('admin.crews.correction_list',compact('crews'));
+    }
+
+    public function experience_list(Request $request){
+        $query = Crew::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'LIKE', "%{$search}%")
+                ->orWhere('mobile', 'LIKE', "%{$search}%")
+                ->orWhere('crew_id', 'LIKE', "%{$search}%")
+                ->orWhere('rank_applied_for', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('rank')) {
+            $query->where('rank_applied_for', $request->rank);
+        }
+
+        if ($request->filled('nation')) {
+            $query->where('nationality', $request->nation);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $crews = $query->latest()->where('total_service_days', '>=', 180)->paginate(20)->withQueryString();
+
+        if ($request->ajax()) {
+            return view('admin.crews._crew_list', compact('crews'))->render();
+        }
+
+        return view('admin.crews.experience_list',compact('crews'));
+    }
+
+    public function updateStatus(Request $request, Crew $crew)
+    {
+        $validated = $request->validate([
+            'status' => [
+                'required',
+            ],
+        ]);
+
+        $crew->update([
+            'status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Crew status updated successfully.',
+            'status' => $crew->status,
+        ]);
     }
 
     public function print(Crew $crew){
