@@ -21,25 +21,30 @@
             <small>Open
                 records →</small>
         </a>
-        <button class="kpi card">Open
-            applications<b>1</b><small>Open records →</small></button><button class="kpi card"
+        <a class="kpi card" href="{{route('admin.crews.experience.list')}}">
+            Open applications<b>1</b><small>Open records →</small>
+        </a>
+        <button class="kpi card"
             onclick="go('onboard')">Onboard crew<b>0</b><small>Open records →</small></button><button
             class="kpi card" onclick="go('alerts')">Action required<b>5</b><small>Open records
                 →</small></button></div>
+
     <div class="grid">
         <div class="card">
-            <div class="eyebrow">China-ready cadets</div>
+            <div class="eyebrow">{{$cadet->name}} </div>
             <h2>24 seats • 14 Deck + 10 Engine</h2>
             <p>3-month pathway · BDT 350,000 per cadet</p>
             <div class="progress"><span style="width:8.333333333333332%"></span></div>
-            <p>2 sample enrolments; other seats remain unfilled.</p><button onclick="go('cadets')">Open cadet
-                workspace</button>
+            <p>2 sample enrolments; other seats remain unfilled.</p>
+            <a class="btn" href="{{route('admin.cadet.program.active')}}">
+                Open cadet workspace
+            </a>
         </div>
         <div class="card">
             <div class="eyebrow">Experienced seafarers</div>
             <h2>Officers · Engineers · Crew</h2><span class="badge good">No Service Charge</span>
-            <p>Rank experience, vacancy matching, screening, approval and joining.</p><button
-                onclick="go('experienced')">Open recruitment workspace</button>
+            <p>Rank experience, vacancy matching, screening, approval and joining.</p>
+            <a href="{{route('admin.crews.experience.list')}}" class="btn">Open recruitment workspace</a>
         </div>
     </div>
     <div class="card">
