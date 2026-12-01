@@ -12,7 +12,8 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="{{asset('asset/tostar/tostar-2.1.css')}}">
+    <link rel="stylesheet" href="{{ asset('asset/tostar/tostar-2.1.css') }}">
+    <link href="{{ asset('asset/select2/select2.css') }}" rel="stylesheet">
 
     @yield('link')
 
@@ -199,7 +200,7 @@
 
             <small>RECRUITMENT</small>
 
-            <a class="btn">Cadet program</a>
+            <a class="btn" href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
             <a href="{{ route('admin.crews.experience.list') }}" class="btn">Experienced recruitment</a>
             <button id="nav-vacancies" onclick="go('vacancies')" class="">Vacancies &amp; matching</button><button
                 id="nav-applications" onclick="go('applications')" class="active">Applications &amp;
@@ -425,8 +426,10 @@
     </main>
 
     <script src="{{ asset('asset/jquery/jquery-4.0.js') }}"></script>
-    <script src="{{asset('asset/tostar/tostar-2.1.js')}}"> </script>
-    
+    <script src="{{ asset('asset/tostar/tostar-2.1.js') }}"></script>
+
+    <script src="{{ asset('asset/select2/select2.js') }}"></script>
+
     <script>
         function toggleNotifications() {
 
@@ -463,8 +466,9 @@
             }
         });
 
-        function closeModal() {
-            const modal = $('#modal');
+        function closeModal(selector = '#modal') {
+
+            let modal = $(selector);
 
             if (modal.length && modal[0].open) {
                 modal[0].close();

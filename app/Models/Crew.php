@@ -112,5 +112,10 @@ class Crew extends Model
     public function correctionItems(){
         return $this->hasMany(CrewCorrectionItem::class,'crew_id');
     }
+
+    public function cadetEnrollments()
+    {
+        return $this->hasMany(CadetProgramEnrollment::class);
+    }
 }
 

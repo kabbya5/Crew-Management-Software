@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -101,6 +102,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{cadet}/delete', 'destroy')->name('destroy');
     });
 
+    Route::controller(CadetEnrollmentController::class)->prefix('cadet/enrollments')->name('cadet.enrollments.')->group(function(){
+        Route::post('/enroll/{cadet}', 'store')->name('store');
+        Route::post('/cancel/{cadet}', 'cancel')->name('cancel');
+        Route::get('/candidates/{cadet}', 'candidates')->name('candidates');
+        Route::patch('/update/{enrollment}', 'update')->name('update');
+        Route::get('/{enrollment}/attendance', 'attendance')->name('attendance');
+    });
 
     Route::get('/notifications/{id}/read', function ($id) {
         $notification = auth()->user()

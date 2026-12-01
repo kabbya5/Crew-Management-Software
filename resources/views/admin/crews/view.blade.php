@@ -280,21 +280,41 @@
                             </tbody>
                         </table>
                     </section>
-                    <section class="cvSection">
-                        <h3>08 · Remarks / Availability</h3>
-                        <div class="cvfields" id="pRemarks">
-                            <div class="item">
-                                <b>Available From</b>
-                                <span>{{ $crew->available_from ? \Carbon\Carbon::parse($crew->available_from)->format('d/m/Y') : '-' }}</span>
-                            </div>
-                            <div class="item">
-                                <b>Remarks</b>
-                                <span>
-                                    {{ $crew->remarks }}
-                                </span>
-                            </div>
-                        </div>
-                    </section>
+                    
+                    @if($crew->cadetEnrollments()->count() > 0)
+                        <section class="cvSection">
+                            <h3>09 · Cadet Program </h3>
+                            <table class="cvtable">
+                                <colgroup>
+                                    <col style="width:44%">
+                                    <col style="width:18%">
+                                    <col style="width:17%">
+                                    <col style="width:21%">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Program Name</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th> Attendance </th>
+                                        <th> Action </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pCadetEnrollments">
+                                    @foreach ($crew->cadetEnrollments as $enrollment)
+                                        <tr>
+                                            <td>{{ $enrollment->cadet->name ?? 'N/A' }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->start_date)->format('d/m/Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->end_date)->format('d/m/Y') }}</td>
+                                            <td>{{ $enrollment->attendance_percentage ?? 0 }}%</td>
+                                            <td>{{ $enrollment->attendance_percentage ?? 0 }}%</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </section>
+                    @endif
+
                     <div class="cvfooter"><span id="pFooter">Central Crew Database · Confidential Recruitment
                             Document</span><span>Generated from Crew Profile • Sample CV</span></div>
                 </div>
