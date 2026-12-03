@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CadetProgramEnrollment extends Model
 {
@@ -28,6 +29,7 @@ class CadetProgramEnrollment extends Model
         'extension_date',
         'refund_amount',
         'exception_note',
+        'medical_status',
     ];
 
     protected function casts(): array
@@ -43,6 +45,33 @@ class CadetProgramEnrollment extends Model
         ];
     }
 
+    public function getAttendancePresentHoursAttribute(): float
+    {
+        return $this->attendances()
+            ->where('status', 'present')
+            ->sum('hours');
+    }
+
+    public function getAttendanceScheduledHoursAttribute(): float
+    {
+        return $this->attendances()
+            ->sum('hours');
+    }
+
+    public function getAttendancePercentageAttribute(): float
+    {
+        $scheduledHours = $this->attendance_scheduled_hours;
+
+        if ($scheduledHours <= 0) {
+            return 0.0;
+        }
+
+        return round(
+            ($this->attendance_present_hours / $scheduledHours) * 100,
+            2
+        );
+    }
+
     public function cadet()
     {
         return $this->belongsTo(
@@ -54,5 +83,10 @@ class CadetProgramEnrollment extends Model
     public function crew()
     {
         return $this->belongsTo(Crew::class);
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(CadetAttendance::class, 'enrollment_id');
     }
 }

@@ -52,6 +52,7 @@ return new class extends Migration
             $table->date('extension_date')->nullable();
             $table->decimal('refund_amount', 12, 2)->nullable();
             $table->text('exception_note')->nullable();
+            $table->string('medical_status')->default('Pending');
             $table->timestamps();
         });
     }

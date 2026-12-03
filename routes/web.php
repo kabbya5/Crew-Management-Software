@@ -108,6 +108,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/candidates/{cadet}', 'candidates')->name('candidates');
         Route::patch('/update/{enrollment}', 'update')->name('update');
         Route::get('/{enrollment}/attendance', 'attendance')->name('attendance');
+        Route::post('/{enrollment}/attendance', 'storeAttendance')->name('attendance.store');
+        Route::patch('/{enrollment}/attendance/{attendance}', 'updateAttendance')->name('attendance.update');
+        Route::delete('/{enrollment}/attendance/{attendance}', 'destroy')->name('attendance.destroy');
     });
 
     Route::get('/notifications/{id}/read', function ($id) {

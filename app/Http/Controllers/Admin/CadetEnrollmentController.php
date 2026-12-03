@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CadetAttendance;
 use App\Models\CadetProgram;
 use App\Models\CadetProgramEnrollment;
 use App\Models\Crew;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -135,6 +137,7 @@ class CadetEnrollmentController extends Controller
             'refund' => ['nullable', 'numeric', 'min:0'],
 
             'exceptionNote' => ['nullable', 'string', 'max:5000'],
+            'medical_status' => ['required', 'in:Pending,Processing,Completed'],
         ]);
 
         $enrollment->update([
@@ -157,6 +160,7 @@ class CadetEnrollmentController extends Controller
             'extension_date' => $validated['extension'] ?? null,
             'refund_amount' => $validated['refund'] ?? null,
             'exception_note' => $validated['exceptionNote'] ?? null,
+            'medical_status' => $validated['medical_status'] ?? null,
         ]);
 
         return back()->with('success', 'Cadet enrollment updated successfully.');
@@ -175,5 +179,83 @@ class CadetEnrollmentController extends Controller
             'success',
             'Enrollment cancelled successfully.'
         );
+    }
+
+    public function attendance(CadetProgramEnrollment $enrollment)
+    {
+        $attendances = $enrollment->attendances()
+            ->orderBy('training_date', 'desc')
+            ->get();
+
+        return view('admin.cadet_program.attendance.index', compact(
+            'enrollment',
+            'attendances'
+        ));
+    }
+
+    public function storeAttendance(Request $request, CadetProgramEnrollment $enrollment)
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'date'],
+            'subject' => ['required', 'string', 'max:255'],
+            'hours' => ['required', 'numeric', 'min:0', 'max:999.99'],
+            'status' => [
+                'required',
+                Rule::in(['Present', 'Absent', 'Excused']),
+            ],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $enrollment->attendances()->create([
+            'training_date' => $validated['date'],
+            'subject' => $validated['subject'],
+            'hours' => $validated['hours'],
+            'status' => $validated['status'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Attendance record added successfully.');
+    }
+
+    public function updateAttendance(Request $request, CadetProgramEnrollment $enrollment, CadetAttendance $attendance)
+    {
+        // Ensure attendance belongs to this enrollment
+        abort_unless(
+            $attendance->enrollment_id === $enrollment->id,
+            404
+        );
+
+        $validated = $request->validate([
+            'date' => ['required', 'date'],
+            'subject' => ['required', 'string', 'max:255'],
+            'hours' => ['required', 'numeric', 'min:0', 'max:999.99'],
+            'status' => [
+                'required',
+                Rule::in(['Present', 'Absent', 'Excused']),
+            ],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $attendance->update([
+            'training_date' => $validated['date'],
+            'subject' => $validated['subject'],
+            'hours' => $validated['hours'],
+            'status' => $validated['status'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Attendance record updated successfully.');
+    }
+
+    public function destroy(CadetProgramEnrollment $enrollment, CadetAttendance $attendance)
+    {
+        abort_unless(
+            $attendance->enrollment_id === $enrollment->id,
+            404
+        );
+
+        $attendance->delete();
+
+        return back()->with('success', 'Attendance record deleted successfully.');
     }
 }
