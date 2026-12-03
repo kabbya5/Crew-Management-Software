@@ -201,8 +201,8 @@
             <small>RECRUITMENT</small>
 
             <a class="btn" href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
-            <a href="{{ route('admin.crews.experience.list') }}" class="btn">Experienced recruitment</a>
-            <button id="nav-vacancies" onclick="go('vacancies')" class="">Vacancies &amp; matching</button><button
+            <a href="{{ route('admin.crews.experience.list') }}" class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced recruitment</a>
+            <a href="{{ route('admin.vacancies.index') }}" id="nav-vacancies" class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; matching</a><button
                 id="nav-applications" onclick="go('applications')" class="active">Applications &amp;
                 joining</button><small>CREW
                 LIFECYCLE</small><button id="nav-onboard" onclick="go('onboard')">Onboard &amp;
@@ -215,94 +215,6 @@
                 backup</button><small>IMPLEMENTATION</small><button id="nav-settings" onclick="go('settings')">Company
                 &amp; roles</button><button id="nav-developer" onclick="go('developer')">Developer
                 handover</button><button id="nav-guide" onclick="go('guide')">ব্যবহার নির্দেশিকা</button>
-        </nav>
-
-        <nav id="nav">
-
-            <small>MASTER DATA</small>
-
-            <a class="btn" href="{{ route('admin.crews.correction.list') }}">
-                New submissions &amp; updates
-            </a>
-
-            <a class="btn" href="{{ route('crews.create', ['admin_create' => 1]) }}" id="nav-registration">
-                Register crew — approved CV
-            </a>
-
-            <a id="nav-directory" class="btn" href="{{ route('admin.crews.index') }}">
-                Central crew database
-            </a>
-
-            {{-- <button id="nav-cadets"
-                onclick="go('cadets')">
-                Cadet program
-            </button>
-
-            <button id="nav-experienced"
-                onclick="go('experienced')">
-                Experienced recruitment
-            </button>
-
-            <button id="nav-vacancies"
-                onclick="go('vacancies')">
-                Vacancies &amp; matching
-            </button>
-
-            <button id="nav-applications"
-                onclick="go('applications')">
-                Recruitment pipeline
-            </button>
-
-            <button id="nav-onboard"
-                onclick="go('onboard')">
-                Onboard &amp; contracts
-            </button>
-
-            <button id="nav-payroll"
-                onclick="go('payroll')">
-                Payroll &amp; dispatch
-            </button>
-
-            <button id="nav-rejoining"
-                onclick="go('rejoining')">
-                Leave &amp; rejoining
-            </button>
-
-            <button id="nav-alerts"
-                onclick="go('alerts')">
-                Documents &amp; alerts
-            </button>
-
-            <button id="nav-tasks"
-                onclick="go('tasks')">
-                Next-action queue
-            </button>
-
-            <button id="nav-logs"
-                onclick="go('logs')">
-                Coordination log
-            </button>
-
-            <a id="nav-reports"
-                onclick="go('reports')">
-                Reports &amp; backup
-            </a>
-
-            <button id="nav-settings"
-                onclick="go('settings')">
-                Company &amp; roles
-            </button>
-
-            <button id="nav-developer"
-                onclick="go('developer')">
-                Developer handover
-            </button>
-
-            <button id="nav-guide"
-                onclick="go('guide')">
-                বাংলা ব্যবহার নির্দেশিকা
-            </button> --}}
-
         </nav>
 
         <p style="margin-top:25px">

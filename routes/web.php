@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\VacancyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetRequestController;
 
@@ -112,6 +113,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::patch('/{enrollment}/attendance/{attendance}', 'updateAttendance')->name('attendance.update');
         Route::delete('/{enrollment}/attendance/{attendance}', 'destroy')->name('attendance.destroy');
     });
+
+    Route::resource('vacancies', VacancyController::class);
 
     Route::get('/notifications/{id}/read', function ($id) {
         $notification = auth()->user()
