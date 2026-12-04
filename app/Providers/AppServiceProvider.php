@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Rank;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,14 @@ class AppServiceProvider extends ServiceProvider
                 'notifications' => $notifications,
                 'unreadCount' => $unreadCount,
             ]);
+        });
+
+        View::composer('*', function ($view) {
+            $view->with(
+                'ranks',
+                Rank::where('status', true)
+                    ->get()
+            );
         });
     }
 }

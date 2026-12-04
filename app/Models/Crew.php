@@ -13,7 +13,7 @@ class Crew extends Model
         'photo',
         'place_of_birth',
         'full_name',
-        'rank_applied_for',
+        'rank_id',
         'nationality',
         'date_of_birth',
         'gender',
@@ -47,15 +47,15 @@ class Crew extends Model
             'personal' => [
                 'weight' => 30,
                 'completed' => filled($this->full_name)
-                && filled($this->rank_applied_for)
-                && filled($this->nationality)
-                && filled($this->date_of_birth)
-                && filled($this->gender)
-                && filled($this->mobile)
-                && filled($this->email)
-                && filled($this->place_of_birth)
-                && filled($this->current_location)
-                && filled($this->available_from),
+                    && filled($this->rank_applied_for)
+                    && filled($this->nationality)
+                    && filled($this->date_of_birth)
+                    && filled($this->gender)
+                    && filled($this->mobile)
+                    && filled($this->email)
+                    && filled($this->place_of_birth)
+                    && filled($this->current_location)
+                    && filled($this->available_from),
             ],
 
             'documents' => [
@@ -102,20 +102,30 @@ class Crew extends Model
 
     public function nextOfKins()
     {
-        return $this->hasMany(CrewNextOfKin::class,'crew_id');
+        return $this->hasMany(CrewNextOfKin::class, 'crew_id');
     }
     public function stcws()
     {
         return $this->hasMany(CrewStcw::class, 'crew_id');
     }
-    
-    public function correctionItems(){
-        return $this->hasMany(CrewCorrectionItem::class,'crew_id');
+
+    public function correctionItems()
+    {
+        return $this->hasMany(CrewCorrectionItem::class, 'crew_id');
     }
 
     public function cadetEnrollments()
     {
         return $this->hasMany(CadetProgramEnrollment::class);
     }
-}
 
+    public function rank()
+    {
+        return $this->belongsTo(Rank::class);
+    }
+
+    public function applications()
+    {
+        return $this->hasMany(CrewApplication::class);
+    }
+}

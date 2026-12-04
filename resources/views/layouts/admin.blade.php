@@ -184,7 +184,7 @@
 
 <body class="">
 
-    <aside>
+    <aside class="print-hide">
 
         <h2>
             MARITIME
@@ -202,9 +202,15 @@
 
             <a class="btn" href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
             <a href="{{ route('admin.crews.experience.list') }}" class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced recruitment</a>
-            <a href="{{ route('admin.vacancies.index') }}" id="nav-vacancies" class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; matching</a><button
-                id="nav-applications" onclick="go('applications')" class="active">Applications &amp;
-                joining</button><small>CREW
+            <a href="{{ route('admin.vacancies.index') }}" id="nav-vacancies" class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; matching</a>
+            <a href="{{ route('admin.application.joining.index') }}" class="btn {{ Route::is('admin.application.joining.*') ? 'active' : '' }}">Applications &amp;
+                joining</a>
+
+            <small> Others </small>
+
+            <a href="{{ route('admin.ranks.index') }}" class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
+                positions</a>
+            <small>CREW
                 LIFECYCLE</small><button id="nav-onboard" onclick="go('onboard')">Onboard &amp;
                 contracts</button><button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
                 dispatch</button><button id="nav-rejoining" onclick="go('rejoining')">Sign-off &amp;
@@ -227,7 +233,7 @@
 
     <main>
 
-        <header>
+        <header class="print-hide">
 
             <div>
                 <strong>Maritime HRMS • Office operations</strong><br>

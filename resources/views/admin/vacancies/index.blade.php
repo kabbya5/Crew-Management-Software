@@ -35,7 +35,7 @@
                                 </td>
 
                                 <td>
-                                    {{ $vacancy->rank }}<br>
+                                    {{ $vacancy->rank->name }}<br>
                                     {{ $vacancy->vessel }}
                                     · {{ $vacancy->type }}
                                 </td>
@@ -66,16 +66,17 @@
                                     <div class="actions"
                                         style="display:flex; justify-content: space-between;align-items: center; gap: 0.5rem;">
 
-                                        <button class="btn" type="button"
-                                            onclick="matchVac('{{ $vacancy->vacancy_code }}')">
-                                            Match
-                                        </button>
 
                                         <button data-url="{{ route('admin.vacancies.update', $vacancy->id) }}"
                                             data-vacancy="{{ json_encode($vacancy) }}" type="button"
                                             class="btn primary modal-btn" data-target=".vacancy-modal">
                                             Edit
                                         </button>
+
+                                        @if($vacancy->status != 'Closed')
+                                        <a href="{{route('admin.vacancies.match', $vacancy->id)}}" class="btn">
+                                            Match
+                                        </a>
 
                                         <form action="{{ route('admin.vacancies.destroy', $vacancy->id) }}" method="POST"
                                             onsubmit="return confirm('Are you sure you want to delete this vacancy?')">
@@ -87,6 +88,14 @@
                                             </button>
                                         </form>
 
+                                        @endif 
+
+                                        @if($vacancy->joined > 0)
+                                            <a href="{{ route('admin.vacancies.candidates', $vacancy->id) }}"
+                                                class="btn primary">
+                                                Candidates
+                                            </a>                                        
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -146,9 +155,9 @@
 
                     <div>
                         <label>Required rank *</label>
-                        <select id="f-rank" name="rank" required>
-                            @foreach (['Master / Captain', 'Chief Officer', 'Second Officer', 'Third Officer', 'Chief Engineer', 'Second Engineer', 'Third Engineer', 'Fourth Engineer', 'ETO', 'Bosun', 'Able Seafarer Deck (AB)', 'Ordinary Seaman (OS)', 'Fitter', 'Oiler', 'Wiper', 'Cook', 'Steward', 'Deck Cadet', 'Engine Cadet', 'Deck Rating Trainee', 'Engine Rating Trainee'] as $rank)
-                                <option value="{{ $rank }}">{{ $rank }}</option>
+                        <select id="f-rank_id" name="rank_id" required>
+                            @foreach ($ranks as $rank)
+                                <option value="{{ $rank->id }}">{{ $rank->name }}</option>                                    
                             @endforeach
                         </select>
                     </div>
@@ -271,7 +280,7 @@
                 client: 'client',
                 vessel: 'vessel',
                 imo: 'imo',
-                rank: 'rank',
+                rank_id: 'rank_id',
                 type: 'type',
                 nationality: 'nationality',
                 min_months: 'min_months',

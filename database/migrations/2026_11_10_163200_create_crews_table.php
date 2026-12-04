@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('photo')->nullable();
             $table->string('place_of_birth')->nullable();
             $table->string('full_name');
-            $table->string('rank_applied_for');
+            $table->foreignId('rank_id')->nullable()->constrained('ranks')->onDelete('set null');
             $table->string('nationality')->nullable();
             $table->date('date_of_birth')->nullable();
             $table->string('gender')->nullable();

@@ -12,7 +12,7 @@ class Vacancy extends Model
         'client',
         'vessel',
         'imo',
-        'rank',
+        'rank_id',
         'type',
         'nationality',
         'min_months',
@@ -43,5 +43,15 @@ class Vacancy extends Model
     public function getIsFilledAttribute(): bool
     {
         return $this->remaining_slots === 0;
+    }
+
+    public function rank()
+    {
+        return $this->belongsTo(Rank::class);
+    }
+
+    public function applications()
+    {
+        return $this->hasMany(CrewApplication::class);
     }
 }

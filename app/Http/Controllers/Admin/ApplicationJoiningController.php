@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\CrewApplication;
+use App\Models\CrewApplicationLog;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class ApplicationJoiningController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = CrewApplication::with([
+            'crew',
+            'vacancy',
+        ]);
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->whereHas('crew', function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('crew_id', 'like', "%{$search}%");
+            });
+        }
+
+        // Rank filter
+        if ($request->filled('rank')) {
+            $query->whereHas('crew', function ($q) use ($request) {
+                $q->where('rank_applied_for', $request->rank);
+            });
+        }
+
+        // Nationality filter
+        if ($request->filled('nation')) {
+            $query->whereHas('crew', function ($q) use ($request) {
+                $q->where('nationality', $request->nation);
+            });
+        }
+
+        // Status filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Custom status ordering
+        $query->orderByRaw("
+            CASE status
+                WHEN 'shortlist' THEN 1
+                WHEN 'interview' THEN 2
+                WHEN 'principal_approval' THEN 3
+                WHEN 'medical_documents' THEN 4
+                WHEN 'ready' THEN 5
+                WHEN 'sign_on' THEN 6
+                ELSE 7
+            END
+        ");
+
+        $applications = $query->latest('created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view(
+                'admin.applications._applications_table',
+                compact('applications')
+            )->render();
+        }
+
+        return view('admin.applications.index', compact('applications'));
+    }
+
+    public function update(Request $request, CrewApplication $application)
+    {
+        $validated = $request->validate([
+            'interview' => [
+                'required',
+                Rule::in(['Pending', 'Scheduled', 'Passed', 'Failed']),
+            ],
+
+            'interviewDate' => ['nullable', 'date'],
+
+            'approval' => [
+                'required',
+                Rule::in(['Pending', 'Approved', 'Rejected']),
+            ],
+
+            'visa' => [
+                'required',
+                Rule::in(['Pending', 'Approved', 'Not required']),
+            ],
+
+            'travel' => [
+                'required',
+                Rule::in(['Pending', 'Confirmed', 'Not required']),
+            ],
+
+            'contractSigned' => ['nullable', 'boolean'],
+
+            'salary' => ['nullable', 'numeric', 'min:0'],
+
+            'expected' => ['nullable', 'date'],
+
+            'action' => ['nullable', 'string', 'max:255'],
+
+            'due' => ['nullable', 'date'],
+
+            'owner' => ['nullable', 'string', 'max:255'],
+
+            'notes' => ['nullable', 'string'],
+
+            'stage' => [
+                'required',
+                Rule::in([
+                    'cv_screening',
+                    'shortlist',
+                    'interview',
+                    'principal_approval',
+                    'medical_documents',
+                    'ready',
+                    'rejected',
+                    'withdrawn',
+                ]),
+            ],
+        ]);
+
+        $stageMap = [
+            'cv_screening' => 'cv_screening',
+            'shortlist' => 'shortlist',
+            'interview' => 'interview',
+            'principal_approval' => 'principal_approval',
+            'medical_documents' => 'medical_documents',
+            'ready' => 'ready',
+            'rejected' => 'rejected',
+            'withdrawn' => 'withdrawn',
+        ];
+
+        $newStatus = $stageMap[$validated['stage']];
+        $oldStatus = $application->status;
+
+        // Sign-on cannot be changed through this form.
+        if ($oldStatus === 'sign_on') {
+            return response()->json([
+                'message' => 'Signed-on applications cannot be edited.',
+            ], 422);
+        }
+
+        DB::transaction(function () use (
+            $application,
+            $validated,
+            $newStatus,
+            $oldStatus
+        ) {
+            $application->update([
+                'interview_result' => $validated['interview'],
+                'interview_date' => $validated['interviewDate'] ?? null,
+
+                'principal_approval' => $validated['approval'],
+
+                'visa_status' => $validated['visa'],
+                'travel_status' => $validated['travel'],
+
+                'contract_signed' => $validated['contractSigned'] ?? false,
+
+                'salary' => $validated['salary'] ?? null,
+                'expected_joining' => $validated['expected'] ?? null,
+
+                'next_action' => $validated['action'] ?? null,
+                'follow_up_date' => $validated['due'] ?? null,
+                'responsible_staff' => $validated['owner'] ?? null,
+
+                'notes' => $validated['notes'] ?? null,
+
+                'status' => $newStatus,
+            ]);
+
+            // Audit stage changes
+            if ($oldStatus !== $newStatus) {
+                CrewApplicationLog::create([
+                    'application_id' => $application->id,
+                    'user_id' => auth()->id(),
+                    'previous_stage' => $oldStatus,
+                    'new_stage' => $newStatus,
+                    'note' => $validated['notes'] ?? 'Application stage updated.',
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Application updated successfully.');
+    }
+
+    public function view(CrewApplication $application)
+    {
+        $application->load(['crew.rank', 'vacancy']);
+
+        return view('admin.applications.view', compact('application'));
+    }   
+}

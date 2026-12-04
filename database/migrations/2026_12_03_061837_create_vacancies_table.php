@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('vessel');
             $table->string('imo', 7)->nullable();
 
-            $table->string('rank');
+            $table->foreignId('rank_id')->constrained('ranks')->onDelete('cascade');
             $table->string('type')->nullable();
             $table->string('nationality')->default('Any');
 

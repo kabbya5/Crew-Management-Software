@@ -195,9 +195,15 @@ class CrewManagementController extends Controller
             ],
         ]);
 
-        $crew->update([
+        $data = [
             'status' => $validated['status'],
-        ]);
+        ];
+
+        if($validated['status'] === 'rollback'){
+            $data['status'] = 'available_for_interview';
+        }
+
+        $crew->update($data);
 
         return response()->json([
             'success' => true,

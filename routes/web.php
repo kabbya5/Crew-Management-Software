@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\ApplicationJoiningController;
 use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\VacancyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetRequestController;
@@ -115,6 +117,17 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     });
 
     Route::resource('vacancies', VacancyController::class);
+    Route::get('/vacancies/{vacancy}/match', [VacancyController::class, 'match'])->name('vacancies.match');
+    Route::post('/vacancies/{vacancy}/apply/{crew}', [VacancyController::class, 'apply'])->name('vacancy.application');
+
+    Route::controller(ApplicationJoiningController::class)->prefix('application/joining')->name('application.joining.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{application}', 'view')->name('show');
+        Route::put('/{application}/update', 'update')->name('update');
+    });
+
+    Route::resource('ranks', RankController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('/notifications/{id}/read', function ($id) {
         $notification = auth()->user()
