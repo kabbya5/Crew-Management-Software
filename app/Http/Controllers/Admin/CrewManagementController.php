@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Crew;
-use Egulias\EmailValidator\Result\Reason\RFCWarnings;
+use App\Models\CrewApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -221,5 +221,21 @@ class CrewManagementController extends Controller
         ]);
 
         return view('admin.crews.print', compact('crew'));
+    }
+
+    public function onboarded(Request $request)
+    {
+        $applications = CrewApplication::with([
+            'crew.rank',
+            'vacancy'
+        ])
+            ->whereHas('crew', function ($query) {
+                $query->where('status', 'onboarded');
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.crews.onboarded_list', compact('applications'));
     }
 }

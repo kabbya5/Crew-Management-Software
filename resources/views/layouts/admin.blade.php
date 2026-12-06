@@ -209,10 +209,15 @@
             <small> Others </small>
 
             <a href="{{ route('admin.ranks.index') }}" class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
-                positions</a>
-            <small>CREW
-                LIFECYCLE</small><button id="nav-onboard" onclick="go('onboard')">Onboard &amp;
-                contracts</button><button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
+                positions
+            </a>
+
+            <small>CREW LIFECYCLE</small>
+
+            <a href="{{ route('admin.crews.onboarded') }}" class="btn {{ Route::is('admin.crews.onboarded') ? 'active' : '' }}">Onboard &amp;
+                contracts
+            </a>
+                <button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
                 dispatch</button><button id="nav-rejoining" onclick="go('rejoining')">Sign-off &amp;
                 rejoining</button><button id="nav-alerts" onclick="go('alerts')">Documents &amp;
                 alerts</button><small>COORDINATION</small><button id="nav-tasks" onclick="go('tasks')">Next-action

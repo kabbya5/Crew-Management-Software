@@ -1,16 +1,15 @@
 @extends('layouts.admin')
 @section('content')
 <div id="page">
-    <div class="notice"><b>New in v2:</b> 0 CV updates awaiting review. <button
-            onclick="go('submissions')">Review submissions</button> <button onclick="entryScreen()">Try crew
-            dashboard</button></div>
     <div class="head">
         <div>
             <div class="eyebrow">Operations / </div>
             <h1>Recruitment to rejoining</h1>
             <div class="muted"> crew, ID — CV contract ।</div>
         </div>
-        <div class="actions"><button class="primary" onclick="editCrew()">+ Register crew</button></div>
+        <div class="actions">
+            <a href="{{ route('crews.create', ['admin_create' => 1]) }}" class="btn primary" onclick="editCrew()">+ Register crew</a>
+        </div>
     </div>
     <div class="notice warn"><b>Developer prototype / :</b> software visual workflow reference। Changes stay in
         this browser via localStorage; use JSON backup before moving files or clearing browser data.</div>
@@ -21,13 +20,21 @@
             <small>Open
                 records →</small>
         </a>
-        <a class="kpi card" href="{{route('admin.crews.experience.list')}}">
-            Open applications<b>1</b><small>Open records →</small>
+        <a class="kpi card" href="{{route('admin.application.joining.index')}}">
+            Open applications
+            <b>{{$vacancy->applications->count() ?? 0}}</b>
+            <small>Open records →</small>
         </a>
-        <button class="kpi card"
-            onclick="go('onboard')">Onboard crew<b>0</b><small>Open records →</small></button><button
+        <a class="kpi card" href="{{route('admin.crews.onboarded')}}">
+            Onboard crew
+            <b>{{$onboard_counts}}</b>
+            <small>Open records →</small>
+        </a>
+            <button
             class="kpi card" onclick="go('alerts')">Action required<b>5</b><small>Open records
-                →</small></button></div>
+                →</small>
+            </button>
+        </div>
 
     <div class="grid">
         <div class="card">

@@ -96,11 +96,11 @@ class VacancyController extends Controller
         ]);
     }
 
-    public function candidates(Vacancy $vacancy)
+    public function applications(Vacancy $vacancy)
     {
-        $candidates = $vacancy->candidates()->paginate(15);
+        $applications = $vacancy->applications()->paginate(15);
 
-        return view('admin.vacancies.candidates', compact('vacancy', 'candidates'));
+        return view('admin.vacancies.applications', compact('vacancy', 'applications'));
     }
 
     public function match(Vacancy $vacancy, Request $request)

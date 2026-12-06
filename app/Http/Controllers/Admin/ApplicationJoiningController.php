@@ -124,6 +124,8 @@ class ApplicationJoiningController extends Controller
                     'ready',
                     'rejected',
                     'withdrawn',
+                    'onboarded',
+                    'sign_on',
                 ]),
             ],
         ]);
@@ -137,16 +139,20 @@ class ApplicationJoiningController extends Controller
             'ready' => 'ready',
             'rejected' => 'rejected',
             'withdrawn' => 'withdrawn',
+            'onboarded' => 'onboarded',
+            'sign_on' => 'sign_on',
         ];
 
         $newStatus = $stageMap[$validated['stage']];
         $oldStatus = $application->status;
 
         // Sign-on cannot be changed through this form.
-        if ($oldStatus === 'sign_on') {
-            return response()->json([
-                'message' => 'Signed-on applications cannot be edited.',
-            ], 422);
+        if ($oldStatus === 'onboarded') {
+            return back()->with('error', 'Cannot change status of an onboarded application.');
+        }
+
+        if($validated['stage'] === 'onboarded' && !$application->vacancy->joined) {
+            $application->vacancy->update(['joined' => $application->vacancy->joined + 1]);
         }
 
         DB::transaction(function () use (
@@ -188,6 +194,10 @@ class ApplicationJoiningController extends Controller
                     'note' => $validated['notes'] ?? 'Application stage updated.',
                 ]);
             }
+
+            $application->crew->update([
+                'status' => $newStatus,
+            ]);
         });
 
         return back()->with('success', 'Application updated successfully.');

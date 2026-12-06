@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index');
+    Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded');
     Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list');
     Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view');
     Route::get('/crews/{crew}/print', [CrewManagementController::class, 'print'])->name('crews.print');
@@ -119,11 +120,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('vacancies', VacancyController::class);
     Route::get('/vacancies/{vacancy}/match', [VacancyController::class, 'match'])->name('vacancies.match');
     Route::post('/vacancies/{vacancy}/apply/{crew}', [VacancyController::class, 'apply'])->name('vacancy.application');
+    Route::get('/vacancies/{vacancy}/applications', [VacancyController::class, 'applications'])->name('vacancies.applications');
 
     Route::controller(ApplicationJoiningController::class)->prefix('application/joining')->name('application.joining.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/{application}', 'view')->name('show');
         Route::put('/{application}/update', 'update')->name('update');
+        Route::get('/onboard', 'onboard')->name('onboard');
     });
 
     Route::resource('ranks', RankController::class)

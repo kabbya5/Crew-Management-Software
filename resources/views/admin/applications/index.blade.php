@@ -35,6 +35,18 @@
                     <button type="button" class="btn status-btn" data-status="sign_on">
                         Actual Sign-on
                     </button>
+
+                    <button type="button" class="btn status-btn" data-status="rejected">
+                        Rejected
+                    </button>
+
+                    <button type="button" class="btn status-btn" data-status="withdrawn">
+                        Withdrawn
+                    </button>
+
+                    <button type="button" class="btn status-btn" data-status="onboarded">
+                        Onboarded
+                    </button>
                 </div>
             </div>
             <div class="actions"></div>
@@ -73,6 +85,7 @@
                     <option value="medical_documents">Medical</option>
                     <option value="ready">Ready</option>
                     <option value="sign_on">Actual Sign-on</option>
+                    <option value="onboarded">Onboarded</option>
                     <option value="rejected">Rejected</option>
                     <option value="withdrawn">Withdrawn</option>
                 </select>
@@ -220,6 +233,7 @@
                             <option value="sign_on">Actual Sign-on</option>
                             <option value="rejected">Rejected</option>
                             <option value="withdrawn">Withdrawn</option>
+                             <option value="onboarded">Onboarded</option>
                         </select>
                     </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CadetProgram;
+use App\Models\Vacancy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +19,9 @@ class DashboardController extends Controller
             ->get();
 
         $cadet = CadetProgram::where('status', 'active')->first();
+        $vacancy = Vacancy::where('status', 'open')->first();
+        $onboard_counts = DB::table('crews')->where('status', 'onboarded')->count();
             
-        return view('admin.dashboard', compact('crews', 'notifications', 'cadet'));
+        return view('admin.dashboard', compact('crews', 'notifications', 'cadet', 'vacancy', 'onboard_counts'));
     }
 }

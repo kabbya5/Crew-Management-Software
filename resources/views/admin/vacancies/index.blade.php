@@ -20,7 +20,7 @@
                             <th>Rank / Vessel</th>
                             <th>Salary / Joining</th>
                             <th>Positions / Status</th>
-                            <th style="width: 190px;text-align: center;">Actions</th>
+                            <th style="width: fit-content;text-align: center;">Actions</th>
                         </tr>
                     </thead>
 
@@ -64,7 +64,7 @@
 
                                 <td>
                                     <div class="actions"
-                                        style="display:flex; justify-content: space-between;align-items: center; gap: 0.5rem;">
+                                        style="display:flex;align-items: center; gap: 0.5rem; width: fit-content; justify-content: center; margin: 0 auto;">
 
 
                                         <button data-url="{{ route('admin.vacancies.update', $vacancy->id) }}"
@@ -73,11 +73,12 @@
                                             Edit
                                         </button>
 
-                                        @if($vacancy->status != 'Closed')
-                                        <a href="{{route('admin.vacancies.match', $vacancy->id)}}" class="btn">
-                                            Match
-                                        </a>
-
+                                        @if($vacancy->applications->count() > 0)
+                                            <a href="{{ route('admin.vacancies.applications', $vacancy->id) }}"
+                                                class="btn good">
+                                                Candidates
+                                            </a>
+                                        @else
                                         <form action="{{ route('admin.vacancies.destroy', $vacancy->id) }}" method="POST"
                                             onsubmit="return confirm('Are you sure you want to delete this vacancy?')">
                                             @csrf
@@ -87,15 +88,13 @@
                                                 Delete
                                             </button>
                                         </form>
-
-                                        @endif 
-
-                                        @if($vacancy->joined > 0)
-                                            <a href="{{ route('admin.vacancies.candidates', $vacancy->id) }}"
-                                                class="btn primary">
-                                                Candidates
-                                            </a>                                        
                                         @endif
+
+                                        @if($vacancy->status != 'Closed')
+                                        <a href="{{route('admin.vacancies.match', $vacancy->id)}}" class="btn">
+                                            Match
+                                        </a>
+                                        @endif 
                                     </div>
                                 </td>
                             </tr>
