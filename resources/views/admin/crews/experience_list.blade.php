@@ -15,39 +15,13 @@
 
                 <select id="rank">
                     <option value="">Select / blank</option>
-                    <option value="Master / Captain">Master / Captain</option>
-                    <option value="Chief Officer">Chief Officer</option>
-                    <option value="Second Officer">Second Officer</option>
-                    <option value="Third Officer">Third Officer</option>
-                    <option value="Chief Engineer">Chief Engineer</option>
-                    <option value="Second Engineer">Second Engineer</option>
-                    <option value="Third Engineer">Third Engineer</option>
-                    <option value="Fourth Engineer">Fourth Engineer</option>
-                    <option value="ETO">ETO</option>
-                    <option value="Bosun">Bosun</option>
-                    <option value="Able Seafarer Deck (AB)">Able Seafarer Deck (AB)</option>
-                    <option value="Ordinary Seaman (OS)">Ordinary Seaman (OS)</option>
-                    <option value="Fitter">Fitter</option>
-                    <option value="Oiler">Oiler</option>
-                    <option value="Wiper">Wiper</option>
-                    <option value="Cook">Cook</option>
-                    <option value="Steward">Steward</option>
-                    <option value="Deck Cadet">Deck Cadet</option>
-                    <option value="Engine Cadet">Engine Cadet</option>
-                    <option value="Other">Other</option>
+                    @foreach($ranks as $rank)
+                    <option value="{{$rank->id}}"> {{$rank->name}}</option>
+                    @endforeach
                 </select>
 
                 <select id="nation">
                     <option value="">Select / blank</option>
-                    <option value="Bangladesh">Bangladesh</option>
-                    <option value="India">India</option>
-                    <option value="Myanmar">Myanmar</option>
-                    <option value="Philippines">Philippines</option>
-                    <option value="Indonesia">Indonesia</option>
-                    <option value="Vietnam">Vietnam</option>
-                    <option value="China">China</option>
-                    <option value="Sri Lanka">Sri Lanka</option>
-                    <option value="Other">Other</option>
                 </select>
 
                 <select id="status">

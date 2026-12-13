@@ -21,7 +21,8 @@ class DashboardController extends Controller
         $cadet = CadetProgram::where('status', 'active')->first();
         $vacancy = Vacancy::where('status', 'open')->first();
         $onboard_counts = DB::table('crews')->where('status', 'onboarded')->count();
+        $document_corrections = DB::table('crews')->where('status', 'document_correction')->count();
             
-        return view('admin.dashboard', compact('crews', 'notifications', 'cadet', 'vacancy', 'onboard_counts'));
+        return view('admin.dashboard', compact('crews', 'notifications', 'cadet', 'vacancy', 'onboard_counts', 'document_corrections'));
     }
 }

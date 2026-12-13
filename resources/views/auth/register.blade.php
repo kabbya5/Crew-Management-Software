@@ -62,7 +62,7 @@
 
             {{-- Password --}}
             <label for="password" style="margin-top:12px">
-                Create password (minimum 10 characters) *
+                Create password (minimum 8 characters) *
             </label>
 
             <input
@@ -70,7 +70,7 @@
                 name="password"
                 type="password"
                 placeholder="Create password"
-                minlength="10"
+                minlength="8"
                 autocomplete="new-password"
                 required
             >
@@ -90,7 +90,7 @@
                 name="password_confirmation"
                 type="password"
                 placeholder="Confirm password"
-                minlength="10"
+                minlength="8"
                 autocomplete="new-password"
                 required
             >
@@ -232,7 +232,6 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             await iti.promise;
         } catch (error) {
-            console.error("Phone utilities failed to load:", error);
             alert("Phone validation could not load. Please refresh the page.");
             return;
         }
@@ -256,6 +255,10 @@ document.addEventListener("DOMContentLoaded", function () {
         // Submit form
         registerForm.submit();
 
+    });
+
+    phoneInput.addEventListener("input", function () {
+        this.value = this.value.replace(/-/g, '');
     });
 
 });

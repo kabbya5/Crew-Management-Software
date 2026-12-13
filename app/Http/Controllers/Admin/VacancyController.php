@@ -115,12 +115,12 @@ class VacancyController extends Controller
                 $q->where('full_name', 'LIKE', "%{$search}%")
                     ->orWhere('mobile', 'LIKE', "%{$search}%")
                     ->orWhere('crew_id', 'LIKE', "%{$search}%")
-                    ->orWhere('rank_applied_for', 'LIKE', "%{$search}%");
+                    ->orWhere('rank_id', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('rank')) {
-            $query->where('rank_applied_for', $request->rank);
+            $query->where('rank_id', $request->rank);
         }
 
         if ($request->filled('nation')) {
@@ -139,6 +139,13 @@ class VacancyController extends Controller
             ->where('status', 'available_for_interview')
             ->orderBy('total_service_days', 'desc')
             ->paginate(20);
+
+        if ($request->ajax()) {
+            return view(
+                'admin.vacancies._crew_list',
+                compact('vacancy', 'crews')
+            )->render();
+        }
 
         return view('admin.vacancies.match', compact('vacancy', 'crews'));
     }

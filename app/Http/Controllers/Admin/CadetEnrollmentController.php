@@ -35,7 +35,7 @@ class CadetEnrollmentController extends Controller
      */
     public function candidates(Request $request, CadetProgram $program)
     {
-        $crews = Crew::whereNotNull('rank_applied_for')
+        $crews = Crew::whereNotNull('rank_id')
             ->whereDoesntHave('cadetEnrollments', function ($query) use ($program) {
                 $query->where('cadet_program_id', $program->id);
             })
@@ -55,7 +55,7 @@ class CadetEnrollmentController extends Controller
                     'full_name' => $crew->full_name,
                     'crew_id' => $crew->crew_id,
                     'mobile' => $crew->mobile,
-                    'rank_applied_for' => $crew->rank_applied_for,
+                    'rank' => $crew->rank->name ?? '',
                 ];
             })
         ]);
@@ -173,6 +173,18 @@ class CadetEnrollmentController extends Controller
     {
         $enrollment->update([
             'status' => 'cancelled',
+        ]);
+
+        return back()->with(
+            'success',
+            'Enrollment cancelled successfully.'
+        );
+    }
+
+    public function enroll(CadetProgramEnrollment $enrollment)
+    {
+        $enrollment->update([
+            'status' => 'enrolled',
         ]);
 
         return back()->with(

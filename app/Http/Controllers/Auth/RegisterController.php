@@ -60,7 +60,7 @@ class RegisterController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:10',
+                'min:8',
                 'confirmed',
             ],
 

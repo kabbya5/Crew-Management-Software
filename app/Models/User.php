@@ -29,4 +29,8 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function crew(){
+        return $this->hasOne(Crew::class);
+    }
 }

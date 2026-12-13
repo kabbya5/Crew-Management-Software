@@ -1,10 +1,13 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use App\Models\Crew;
 use App\Models\CrewApplication;
+use App\Models\CrewCorrectionItem;
+use App\Models\CrewDocument;
+use App\Models\CrewStcw;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -19,14 +22,14 @@ class CrewManagementController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'LIKE', "%{$search}%")
-                ->orWhere('mobile', 'LIKE', "%{$search}%")
-                ->orWhere('crew_id', 'LIKE', "%{$search}%")
-                ->orWhere('rank_applied_for', 'LIKE', "%{$search}%");
+                    ->orWhere('mobile', 'LIKE', "%{$search}%")
+                    ->orWhere('crew_id', 'LIKE', "%{$search}%")
+                    ->orWhere('rank_id', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('rank')) {
-            $query->where('rank_applied_for', $request->rank);
+            $query->where('rank_id', $request->rank);
         }
 
         if ($request->filled('nation')) {
@@ -46,15 +49,18 @@ class CrewManagementController extends Controller
         return view('admin.crews.index', compact('crews'));
     }
 
-    public function view(Crew $crew){
+    public function view(Crew $crew)
+    {
         return view('admin.crews.view', compact('crew'));
     }
 
-    public function correctionRequest(Crew $crew){
+    public function correctionRequest(Crew $crew)
+    {
         return view('admin.crews.correction_request', compact('crew'));
     }
 
-    public function correctionStore(Request $request, Crew $crew){
+    public function correctionStore(Request $request, Crew $crew)
+    {
         $validated = $request->validate([
             'id' => 'nullable|array',
             'id.*' => 'nullable|integer',
@@ -79,7 +85,6 @@ class CrewManagementController extends Controller
                     // Existing item
                     $crewRequest = $crew->correctionItems()
                         ->findOrFail($validated['id'][$index]);
-
                 } else {
 
                     // New item
@@ -99,11 +104,11 @@ class CrewManagementController extends Controller
             $removedRecords = $crew->correctionItems()
                 ->when(
                     !empty($submittedIds),
-                    fn ($query) => $query->whereNotIn('id', $submittedIds)
+                    fn($query) => $query->whereNotIn('id', $submittedIds)
                 )
                 ->when(
                     empty($submittedIds),
-                    fn ($query) => $query
+                    fn($query) => $query
                 )
                 ->get();
 
@@ -117,7 +122,8 @@ class CrewManagementController extends Controller
         return back()->with('success', 'Data saved successfully!');
     }
 
-    public function crewCorrectionsList(Request $request){
+    public function crewCorrectionsList(Request $request)
+    {
         $query = Crew::query();
 
         if ($request->filled('search')) {
@@ -125,14 +131,14 @@ class CrewManagementController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'LIKE', "%{$search}%")
-                ->orWhere('mobile', 'LIKE', "%{$search}%")
-                ->orWhere('crew_id', 'LIKE', "%{$search}%")
-                ->orWhere('rank_applied_for', 'LIKE', "%{$search}%");
+                    ->orWhere('mobile', 'LIKE', "%{$search}%")
+                    ->orWhere('crew_id', 'LIKE', "%{$search}%")
+                    ->orWhere('rank_id', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('rank')) {
-            $query->where('rank_applied_for', $request->rank);
+            $query->where('rank_id', $request->rank);
         }
 
         if ($request->filled('nation')) {
@@ -143,16 +149,17 @@ class CrewManagementController extends Controller
             $query->where('status', $request->status);
         }
 
-        $crews = $query->latest()->where('status','correction')->paginate(20)->withQueryString();
+        $crews = $query->latest()->where('status', 'correction')->paginate(20)->withQueryString();
 
         if ($request->ajax()) {
             return view('admin.crews._crew_list', compact('crews'))->render();
         }
 
-        return view('admin.crews.correction_list',compact('crews'));
+        return view('admin.crews.correction_list', compact('crews'));
     }
 
-    public function experience_list(Request $request){
+    public function experience_list(Request $request)
+    {
         $query = Crew::query();
 
         if ($request->filled('search')) {
@@ -160,14 +167,14 @@ class CrewManagementController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'LIKE', "%{$search}%")
-                ->orWhere('mobile', 'LIKE', "%{$search}%")
-                ->orWhere('crew_id', 'LIKE', "%{$search}%")
-                ->orWhere('rank_applied_for', 'LIKE', "%{$search}%");
+                    ->orWhere('mobile', 'LIKE', "%{$search}%")
+                    ->orWhere('crew_id', 'LIKE', "%{$search}%")
+                    ->orWhere('rank_id', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('rank')) {
-            $query->where('rank_applied_for', $request->rank);
+            $query->where('rank_id', $request->rank);
         }
 
         if ($request->filled('nation')) {
@@ -184,7 +191,7 @@ class CrewManagementController extends Controller
             return view('admin.crews._crew_list', compact('crews'))->render();
         }
 
-        return view('admin.crews.experience_list',compact('crews'));
+        return view('admin.crews.experience_list', compact('crews'));
     }
 
     public function updateStatus(Request $request, Crew $crew)
@@ -199,7 +206,7 @@ class CrewManagementController extends Controller
             'status' => $validated['status'],
         ];
 
-        if($validated['status'] === 'rollback'){
+        if ($validated['status'] === 'rollback') {
             $data['status'] = 'available_for_interview';
         }
 
@@ -212,7 +219,8 @@ class CrewManagementController extends Controller
         ]);
     }
 
-    public function print(Crew $crew){
+    public function print(Crew $crew)
+    {
         $crew->load([
             'nextOfKins',
             'documents',
@@ -237,5 +245,50 @@ class CrewManagementController extends Controller
             ->withQueryString();
 
         return view('admin.crews.onboarded_list', compact('applications'));
+    }
+
+    public function documentCorrections(Request $request)
+    {
+        $documents = CrewCorrectionItem::with('crew')
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.crews.document_corrections', compact('documents'));
+    }
+
+    public function documentCorrectionsAlert(Request $request)
+    {
+        $today = Carbon::today();
+        $next180Days = Carbon::today()->addDays(180);
+
+        // Crew Documents
+        $documents = CrewDocument::with('crew')
+            ->where('no_expiry', 0)
+            ->whereNotNull('expiry_date')
+            ->whereBetween('expiry_date', [$today, $next180Days])
+            ->get()
+            ->map(function ($item) {
+                $item->record_type = 'Document';
+                return $item;
+            });
+
+        // STCW Certificates
+        $stcws = CrewStcw::with('crew')
+            ->where('no_expiry', 0)
+            ->whereNotNull('expiry_date')
+            ->whereBetween('expiry_date', [$today, $next180Days])
+            ->get()
+            ->map(function ($item) {
+                $item->record_type = 'STCW';
+                return $item;
+            });
+
+        // Combine both collections
+        $expiringItems = $documents->concat($stcws)
+            ->sortBy('expiry_date')
+            ->values();
+
+        return view('admin.crews.expiring_documents', compact('expiringItems'));
     }
 }

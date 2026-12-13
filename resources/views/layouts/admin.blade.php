@@ -14,6 +14,7 @@
 
     <link rel="stylesheet" href="{{ asset('asset/tostar/tostar-2.1.css') }}">
     <link href="{{ asset('asset/select2/select2.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
     @yield('link')
 
@@ -171,6 +172,39 @@
             font-size: 13px;
         }
 
+        .select2-container {
+            width: 100% !important;
+        }
+
+        .select2-container .select2-selection--single {
+            height: auto !important;
+            min-height: 42px;
+            padding: 0 !important;
+            border: 1px solid #cbd9e2 !important;
+            border-radius: 6px !important;
+            background: white !important;
+            display: flex;
+            align-items: center;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            padding: 10px 11px !important;
+            color: var(--ink) !important;
+            line-height: normal !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 100% !important;
+            right: 8px !important;
+        }
+
+        /* Focus effect */
+        .select2-container--default.select2-container--focus .select2-selection--single,
+        .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: var(--ink) !important;
+            outline: none;
+        }
+
         @media (max-width: 600px) {
             .notification-dropdown {
                 position: fixed;
@@ -195,35 +229,52 @@
 
         <nav id="nav">
             <small>MASTER DATA</small>
-            <a class="btn" href="{{ route('admin.dashboard') }}">Overview</a>
-            <a class="btn" href="{{ route('admin.crews.index') }}">Crewdatabase</a>
+            <a class="btn {{ Route::is('admin.dashboard') ? 'active' : '' }}"
+                href="{{ route('admin.dashboard') }}">Overview</a>
+            <a class="btn {{ Route::is('admin.crews.index') ? 'active' : '' }}"
+                href="{{ route('admin.crews.index') }}">Crewdatabase</a>
 
             <small>RECRUITMENT</small>
 
-            <a class="btn" href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
-            <a href="{{ route('admin.crews.experience.list') }}" class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced recruitment</a>
-            <a href="{{ route('admin.vacancies.index') }}" id="nav-vacancies" class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; matching</a>
-            <a href="{{ route('admin.application.joining.index') }}" class="btn {{ Route::is('admin.application.joining.*') ? 'active' : '' }}">Applications &amp;
+            <a class="btn {{ Route::is('admin.cadet.program.view') ? 'active' : '' }}"
+                href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
+            <a href="{{ route('admin.crews.experience.list') }}"
+                class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced recruitment</a>
+            <a href="{{ route('admin.vacancies.index') }}" id="nav-vacancies"
+                class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; matching</a>
+            <a href="{{ route('admin.application.joining.index') }}"
+                class="btn {{ Route::is('admin.application.joining.*') ? 'active' : '' }}">Applications &amp;
                 joining</a>
 
-            <small> Others </small>
-
-            <a href="{{ route('admin.ranks.index') }}" class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
-                positions
-            </a>
 
             <small>CREW LIFECYCLE</small>
 
-            <a href="{{ route('admin.crews.onboarded') }}" class="btn {{ Route::is('admin.crews.onboarded') ? 'active' : '' }}">Onboard &amp;
+            <a href="{{ route('admin.crews.onboarded') }}"
+                class="btn {{ Route::is('admin.crews.onboarded') ? 'active' : '' }}">Onboard &amp;
                 contracts
             </a>
-                <button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
+            <button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
                 dispatch</button><button id="nav-rejoining" onclick="go('rejoining')">Sign-off &amp;
-                rejoining</button><button id="nav-alerts" onclick="go('alerts')">Documents &amp;
-                alerts</button><small>COORDINATION</small><button id="nav-tasks" onclick="go('tasks')">Next-action
+                rejoining</button>
+            <a href="{{ route('admin.crews.document.corrections') }}"
+                class="btn {{ Route::is('admin.crews.document.corrections*') ? 'active' : '' }}">Documents &amp;
+                alerts</a>
+            <small>COORDINATION</small><button id="nav-tasks" onclick="go('tasks')">Next-action
                 queue</button><button id="nav-logs" onclick="go('logs')">Coordination log</button><button
                 id="nav-reports" onclick="go('reports')">Reports &amp;
-                backup</button><small>IMPLEMENTATION</small><button id="nav-settings" onclick="go('settings')">Company
+                backup</button>
+
+            <small> Others </small>
+
+            <a href="{{ route('admin.ranks.index') }}"
+                class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
+                positions
+            </a>
+
+            <small>IMPLEMENTATION</small>
+
+
+            <button id="nav-settings" onclick="go('settings')">Company
                 &amp; roles</button><button id="nav-developer" onclick="go('developer')">Developer
                 handover</button><button id="nav-guide" onclick="go('guide')">ব্যবহার নির্দেশিকা</button>
         </nav>
@@ -350,7 +401,7 @@
 
     <script src="{{ asset('asset/jquery/jquery-4.0.js') }}"></script>
     <script src="{{ asset('asset/tostar/tostar-2.1.js') }}"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
     <script src="{{ asset('asset/select2/select2.js') }}"></script>
 
     <script>
@@ -428,6 +479,36 @@
                 toastr.error(@json($error));
             @endforeach
         @endif
+
+        $(document).ready(function() {
+
+            let $nation = $('#nation');
+
+            // Get all country data from intl-tel-input
+            let countries = window.intlTelInput.getCountryData();
+
+            // Sort alphabetically
+            countries.sort((a, b) => a.name.localeCompare(b.name));
+
+            // Add all countries
+            $.each(countries, function(index, country) {
+
+                $nation.append(
+                    $('<option>', {
+                        value: country.name,
+                        text: country.name
+                    })
+                );
+
+            });
+
+            $nation.select2({
+                placeholder: 'Select / blank',
+                allowClear: true,
+                width: '100%'
+            });
+
+        });
     </script>
 
     @yield('js')

@@ -9,13 +9,13 @@ use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\VacancyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetRequestController;
+use App\Models\CadetProgram;
+use App\Models\Vacancy;
 
 Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route('home');
-    }
-
-    return redirect()->route('login');
+    $vacancies = Vacancy::orderBy('id', 'desc')->paginate(15);
+    $cadets = CadetProgram::orderBy('id', 'desc')->paginate(15);
+    return view('welcome', compact('vacancies', 'cadets'));
 });
 
 use App\Http\Controllers\CrewController;
@@ -81,12 +81,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [HomeController::class, 'account'])->name('account');
     Route::post('/account/phone/number/update', [HomeController::class, 'phoneUpdate'])->name('account.phone.update');
     Route::post('/account/password.update', [HomeController::class, 'passwordUpdate'])->name('account.password.update');
+
+    Route::get('/cadet/program',[HomeController::class, 'cadet'])->name('cadets');
+    Route::get('/vacancy', [HomeController::class, 'vacancy'])->name('vacancies');
+    Route::get('/vacancy/details/{vacancy}', [HomeController::class, 'vacancyDetails'])->name('vacancy.details');
+    Route::get('/cadet/program/details/{cadet}', [HomeController::class, 'cadetDetails'])->name('cadet.details');
+
+    Route::get('/vacancy/apply/{vacancy}', [HomeController::class, 'vacancyApply'])->name('vacancy.apply');
+     Route::get('/cadet/program/apply/{cadet}', [HomeController::class, 'cadetApply'])->name('cadet.apply');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index');
     Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded');
+    Route::get('/crews/document/corrections', [CrewManagementController::class, 'documentCorrections'])->name('crews.document.corrections');
+    Route::get('/crews/document/corrections/alert', [CrewManagementController::class, 'documentCorrectionsAlert'])->name('crews.document.corrections.alert');
     Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list');
     Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view');
     Route::get('/crews/{crew}/print', [CrewManagementController::class, 'print'])->name('crews.print');
@@ -108,8 +118,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::controller(CadetEnrollmentController::class)->prefix('cadet/enrollments')->name('cadet.enrollments.')->group(function(){
         Route::post('/enroll/{cadet}', 'store')->name('store');
-        Route::post('/cancel/{cadet}', 'cancel')->name('cancel');
         Route::get('/candidates/{cadet}', 'candidates')->name('candidates');
+        Route::post('/cancel/{enrollment}', 'cancel')->name('cancel');
+        Route::post('/enrollment/{enrollment}', 'enroll')->name('enroll');
         Route::patch('/update/{enrollment}', 'update')->name('update');
         Route::get('/{enrollment}/attendance', 'attendance')->name('attendance');
         Route::post('/{enrollment}/attendance', 'storeAttendance')->name('attendance.store');

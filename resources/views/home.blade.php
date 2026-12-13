@@ -9,7 +9,7 @@
             @endif
             <h1>Welcome, {{auth()->user()->name}}</h1>
             @if($crew)
-            <p>{{$crew->rank_applied_for}} · {{$crew->nationality}} · {{ ucfirst($crew->status) }} Verification</p>
+            <p>{{$crew->rank->name}} · {{$crew->nationality}} · {{ ucfirst($crew->status) }} Verification</p>
             @endif
 
             <div class="actions">

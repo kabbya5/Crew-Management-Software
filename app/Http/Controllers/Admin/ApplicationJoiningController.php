@@ -31,7 +31,7 @@ class ApplicationJoiningController extends Controller
         // Rank filter
         if ($request->filled('rank')) {
             $query->whereHas('crew', function ($q) use ($request) {
-                $q->where('rank_applied_for', $request->rank);
+                $q->where('rank_id', $request->rank);
             });
         }
 

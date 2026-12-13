@@ -18,10 +18,10 @@
                 <h1>{{ $cadet->capacity }}</h1>
             </div>
             <div class="card"><small>Deck seats</small>
-                <h1>{{ $cadet->enrollments()->where('cadet_type', 'deck')->count() ?? 0 }} / {{ $cadet->deck_seats }}</h1>
+                <h1>{{ $cadet->enrollments()->where('status','enrolled')->where('cadet_type', 'deck')->count() ?? 0 }} / {{ $cadet->deck_seats }}</h1>
             </div>
             <div class="card"><small>Engine seats</small>
-                <h1>{{ $cadet->enrollments()->where('cadet_type', 'engine')->count() ?? 0 }} / {{ $cadet->engine_seats }}
+                <h1>{{ $cadet->enrollments()->where('status','enrolled')->where('cadet_type', 'engine')->count() ?? 0 }} / {{ $cadet->engine_seats }}
                 </h1>
             </div>
             <div class="card"><small>Package BDT</small>
@@ -63,14 +63,31 @@
             <div class="card">
                 <div class="row">
                     <div>
-                        <h2>{{ $enrollment->crew->full_name }} <small>{{ ucfirst($enrollment->cadet_type) }} Cadet</small>
+                        <h2>{{ $enrollment->crew->full_name }} <small>{{ ucfirst($enrollment->cadet_type) }} Cadet 
+                            <small class="good">{{$enrollment->status == 'enrolled' ? "(Enrolled)" : ''}}</small></small>
                         </h2><span class="badge ">{{ ucfirst($enrollment->status) }}</span><span
-                            class="badge ">{{ $enrollment->crew->rank_applied_for ?? 'None' }}</span>
+                            class="badge ">{{ $enrollment->crew->rank->name ?? 'None' }}</span>
                     </div>
                     <div class="actions">
                         <a href="{{ route('admin.crews.view', $enrollment->crew_id) }}" class="btn">Profile</a>
-                        <button class="btn update-form modal-btn" data-target=".program-edit" data-enrolment='@json($enrollment)' data-url="{{route('admin.cadet.enrollments.update', $enrollment->id)}}"> Program details </button>
-                        <a href="{{ route('admin.cadet.enrollments.attendance', $enrollment->id) }}" class="btn">Attendance</a>
+                        <button class="btn update-form modal-btn" data-target=".program-edit"
+                            data-enrolment='@json($enrollment)'
+                            data-url="{{ route('admin.cadet.enrollments.update', $enrollment->id) }}"> Program details
+                        </button>
+                        <a href="{{ route('admin.cadet.enrollments.attendance', $enrollment->id) }}"
+                            class="btn">Attendance</a>
+
+                        @if($enrollment->status == 'pending')
+                        <form action="{{route('admin.cadet.enrollments.cancel', $enrollment->id)}}" method="post">
+                            @csrf
+                            <button type="submit" class="btn danger"> Cancel </button>
+                        </form>
+
+                        <form action="{{route('admin.cadet.enrollments.enroll', $enrollment->id)}}" method="post">
+                            @csrf
+                            <button type="submit" class="btn good"> Enroll </button>
+                        </form>
+                        @endif 
                     </div>
                 </div>
                 <div class="grid three" style="margin-top:15px">
@@ -84,7 +101,10 @@
                             date</small><br><b>{{ $enrollment->arrival_date?->format('d M Y') ?? 'Arrival not recorded' }}</b>
                     </div>
                 </div>
-                <p class="muted">Visa: {{ ucfirst($enrollment->visa_status)}} · Medical: {{ ucfirst($enrollment->medical_status)}} · Accommodation: {{ ucfirst($enrollment->accommodation_status)}} · Food: {{ ucfirst($enrollment->food_status)}} · Interview: {{ ucfirst($enrollment->interview_status)}}</p>
+                <p class="muted">Visa: {{ ucfirst($enrollment->visa_status) }} · Medical:
+                    {{ ucfirst($enrollment->medical_status) }} · Accommodation:
+                    {{ ucfirst($enrollment->accommodation_status) }} · Food: {{ ucfirst($enrollment->food_status) }} ·
+                    Interview: {{ ucfirst($enrollment->interview_status) }}</p>
             </div>
         @endforeach
 
@@ -454,37 +474,37 @@
             @endif
         });
 
-        $(document).on('click', '.update-form', function () {
+        $(document).on('click', '.update-form', function() {
 
-    const url = $(this).data('url');
-    const enrollment = $(this).data('enrolment');
+            const url = $(this).data('url');
+            const enrollment = $(this).data('enrolment');
 
-    // Set form action URL
-    $('#editor-enrolment').attr('action', url);
+            // Set form action URL
+            $('#editor-enrolment').attr('action', url);
 
-    // Populate form fields
-    $('#f-arrival').val(enrollment.arrival_date?.substring(0, 10) ?? '');
-    $('#f-visa').val(enrollment.visa_status ?? 'Pending');
-    $('#f-medical').val(enrollment.medical_status ?? 'Pending');
-    $('#f-admission').val(enrollment.admission_status ?? 'Pending');
-    $('#f-accommodation').val(enrollment.accommodation_status ?? 'Pending');
-    $('#f-food').val(enrollment.food_status ?? 'Pending');
-    $('#f-training').val(enrollment.training_status ?? 'Not started');
-    $('#f-interview').val(enrollment.interview_status ?? 'Pending');
+            // Populate form fields
+            $('#f-arrival').val(enrollment.arrival_date?.substring(0, 10) ?? '');
+            $('#f-visa').val(enrollment.visa_status ?? 'Pending');
+            $('#f-medical').val(enrollment.medical_status ?? 'Pending');
+            $('#f-admission').val(enrollment.admission_status ?? 'Pending');
+            $('#f-accommodation').val(enrollment.accommodation_status ?? 'Pending');
+            $('#f-food').val(enrollment.food_status ?? 'Pending');
+            $('#f-training').val(enrollment.training_status ?? 'Not started');
+            $('#f-interview').val(enrollment.interview_status ?? 'Pending');
 
-    $('#f-joining').val(enrollment.joining_note ?? '');
-    $('#f-paid').val(enrollment.paid_amount ?? '');
+            $('#f-joining').val(enrollment.joining_note ?? '');
+            $('#f-paid').val(enrollment.paid_amount ?? '');
 
-    // Checkbox
-    $('#f-policyAccepted').prop('checked', Boolean(enrollment.policy_accepted));
+            // Checkbox
+            $('#f-policyAccepted').prop('checked', Boolean(enrollment.policy_accepted));
 
-    // Refund / Extension
-    $('#f-exception').val(enrollment.exception_status ?? 'None');
-    $('#f-extension').val(enrollment.extension_date?.substring(0, 10) ?? '');
-    $('#f-refund').val(enrollment.refund_amount ?? '');
-    $('#f-exceptionNote').val(enrollment.exception_note ?? '');
+            // Refund / Extension
+            $('#f-exception').val(enrollment.exception_status ?? 'None');
+            $('#f-extension').val(enrollment.extension_date?.substring(0, 10) ?? '');
+            $('#f-refund').val(enrollment.refund_amount ?? '');
+            $('#f-exceptionNote').val(enrollment.exception_note ?? '');
 
-});
+        });
 
         function openModal() {
 

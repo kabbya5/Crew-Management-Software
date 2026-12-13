@@ -24,15 +24,6 @@
 
                 <select id="nation">
                     <option value="">Select Nationality </option>
-                    <option value="Bangladesh">Bangladesh</option>
-                    <option value="India">India</option>
-                    <option value="Myanmar">Myanmar</option>
-                    <option value="Philippines">Philippines</option>
-                    <option value="Indonesia">Indonesia</option>
-                    <option value="Vietnam">Vietnam</option>
-                    <option value="China">China</option>
-                    <option value="Sri Lanka">Sri Lanka</option>
-                    <option value="Other">Other</option>
                 </select>
 
                 <select id="status">
