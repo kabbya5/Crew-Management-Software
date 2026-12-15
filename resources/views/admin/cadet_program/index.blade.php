@@ -115,6 +115,26 @@
                         </select>
                     </div>
 
+                    <div class="form-group">
+                        <label for="f-start-date">Start Date</label>
+                        <input
+                            type="date"
+                            id="f-start-date"
+                            name="start_date"
+                            value="{{ old('start_date') }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="f-end-date">End Date</label>
+                        <input
+                            type="date"
+                            id="f-end-date"
+                            name="end_date"
+                            value="{{ old('end_date') }}"
+                        >
+                    </div>
+
 
 
                     {{-- Description --}}
@@ -136,7 +156,9 @@
 @endsection
 
 @section('js')
+
     <script>
+        
         $(document).ready(function() {
             let timer;
 
@@ -235,6 +257,8 @@
             // Update modal title and button
             $('#modal-title').text('Edit Batch Configuration');
             $('#submit-btn').text('Update changes');
+            $('#f-start-date').val(cadet.start_date?.substring(0, 10));
+            $('#f-end-date').val(cadet.end_date?.substring(0, 10));
 
             // Hide previous errors
             $('#formerror').hide().empty();

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CadetProgram;
 use App\Models\Crew;
+use App\Models\Vacancy;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
@@ -108,5 +110,98 @@ class HomeController extends Controller
         $user->save();
 
         return back()->with('success', 'Password updated successfully.');
+    }
+
+    public function vacancy(){
+        $vacancies = Vacancy::orderBy('id', 'desc')->paginate(15);
+        return view('vacancy.index', compact('vacancies'));
+    }
+
+    public function cadet(){
+        $cadets = CadetProgram::orderBy('id', 'desc')->paginate(15);
+        return view('cadet.index', compact('cadets'));
+    }
+
+    public function vacancyDetails(Vacancy $vacancy){
+        return view('vacancy.details', compact('vacancy'));
+    }
+
+    public function vacancyApply(Vacancy $vacancy)
+    {
+        $user = auth()->user();
+
+        // 1. Check crew profile
+        $crew = $user->crew;
+
+        if (!$crew) {
+            return redirect()
+                ->route('crews.create')
+                ->with('error', 'Please complete your crew profile first.');
+        }
+
+        // 2. Check required documents
+        if (!$crew->documents()->exists()) {
+            return redirect()
+                ->route('crews.create.document', $crew->id)
+                ->with('error', 'Please upload your documents first.');
+        }
+
+        // 3. Check existing application
+        $application = $vacancy->applications()
+            ->where('crew_id', $crew->id)
+            ->first();
+
+        if ($application) {
+            return back()->with('error', 'You have already applied for this vacancy.');
+        }
+
+        // 4. Create application
+        $vacancy->applications()->create([
+            'crew_id' => $crew->id,
+        ]);
+
+        return back()->with('success', 'Your application has been submitted successfully.');
+    }
+
+    public function cadetDetails(CadetProgram $cadet){
+        return view('cadet.details', compact('cadet'));
+    }
+
+    public function cadetApply(CadetProgram $cadet)
+    {
+        $user = auth()->user();
+
+        // 1. Check crew profile
+        $crew = $user->crew;
+
+        if (!$crew) {
+            return redirect()
+                ->route('crews.create')
+                ->with('error', 'Please complete your crew profile first.');
+        }
+
+        // 2. Check required documents
+        if (!$crew->documents()->exists()) {
+            return redirect()
+                ->route('crews.create.document', $crew->id)
+                ->with('error', 'Please upload your documents first.');
+        }
+
+        // 3. Check existing application
+        $enroll = $cadet->enrollments()
+            ->where('crew_id', $crew->id)
+            ->first();
+
+        if ($enroll) {
+            return back()->with('error', 'You have already applied for this program.');
+        }
+
+        // 4. Create application
+        $cadet->enrollments()->create([
+            'crew_id' => $crew->id,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('success', 'Your application has been submitted successfully.');
     }
 }

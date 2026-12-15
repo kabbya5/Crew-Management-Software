@@ -9,7 +9,12 @@ use Illuminate\Http\Request;
 class CadetProgramController extends Controller
 {
     public function active(){
-        return view('admin.cadet_program.view');
+        $cadet = CadetProgram::where('status', 'active')->first();
+        if(!$cadet){
+            $cadet = CadetProgram::orderBy('id','desc')->first();
+        }
+
+        return redirect()->route('admin.cadet.program.view', $cadet->id);
     }
 
     public function index(Request $request){
@@ -46,11 +51,13 @@ class CadetProgramController extends Controller
             'deck_seats'     => 'required|integer|min:0',
             'engine_seats'   => 'required|integer|min:0',
             'package_amount' => 'required|numeric|min:0',
+            'start_date' => 'required|date',
+            'end_date'   => 'required|date|after_or_equal:start_date',
         ]);
 
         $validated['capacity'] = $validated['deck_seats'] + $validated['engine_seats'];
 
-            
+        
         try {
             CadetProgram::create($validated);
 
@@ -75,6 +82,8 @@ class CadetProgramController extends Controller
             'engine_seats'   => 'required|integer|min:0',
             'package_amount' => 'required|numeric|min:0',
             'status'         => 'required|in:new,active,finished',
+            'start_date' => 'required|date',
+            'end_date'   => 'required|date|after_or_equal:start_date',
         ]);
 
         try {
@@ -91,5 +100,9 @@ class CadetProgramController extends Controller
                 ->with('error', 'Failed to update cadet program. Please try again.')
                 ->withInput();
         }
+    }
+
+    public function view(CadetProgram $cadet){
+        return view('admin.cadet_program.view', compact('cadet'));
     }
 }

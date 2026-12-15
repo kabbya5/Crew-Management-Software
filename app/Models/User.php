@@ -29,4 +29,35 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function crew()
+    {
+        return $this->hasOne(Crew::class);
+    }
+
+    public function roles()
+    {
+        return $this->belongsToMany(
+            Role::class,
+            'user_roles'
+        );
+    }
+
+    public function hasRole($role)
+    {
+        return $this->roles()
+            ->where('slug', $role)
+            ->where('status', true)
+            ->exists();
+    }
+
+    public function hasPermission($permission)
+    {
+        return $this->roles()
+            ->where('roles.status', true)
+            ->whereHas('permissions', function ($query) use ($permission) {
+                $query->where('permissions.slug', $permission);
+            })
+            ->exists();
+    }
 }

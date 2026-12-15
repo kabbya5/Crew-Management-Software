@@ -18,7 +18,7 @@
                     <div class="cvtitle">
                         <div>
                             <h2 id="pName" style="text-transform: uppercase">{{$crew->full_name}}</h2>
-                            <div class="subtitle" id="pRank">{{$crew->rank_applied_for}}</div>
+                            <div class="subtitle" id="pRank">{{$crew->rank->name}}</div>
                             <div class="status">Crew ID: <span id="pId">{{$crew->crew_id}}</span> · <span
                                     id="pNation">{{$crew->nationality}}</span>
                                 </div>
@@ -72,7 +72,7 @@
                     <section class="cvSection">
                         <h3>04 · Professional Summary</h3>
                         <div class="cvfields" id="pProfessional">
-                            <div class="item"><b>Present Rank</b><span>{{$crew->rank_applied_for}}</span></div>
+                            <div class="item"><b>Present Rank</b><span>{{$crew->rank->name}}</span></div>
                             <div class="item"><b>Availability</b><span> {{ \Carbon\Carbon::parse($crew->available_from)->format('d/m/Y') }}</span></div>
                             <div class="item"><b>English Proficiency</b><span>{{$crew->english_proficiency}}</span></div>
                             <div class="item"><b>Chinese Proficiency</b><span>{{$crew->chinese_proficiency}}</span></div>

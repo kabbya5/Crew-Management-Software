@@ -1,17 +1,24 @@
 <?php
 
+use App\Http\Controllers\Admin\ApplicationJoiningController;
+use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RankController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VacancyController;
+use App\Http\Controllers\Admin\VesselController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetRequestController;
+use App\Models\CadetProgram;
+use App\Models\Vacancy;
 
 Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route('home');
-    }
-
-    return redirect()->route('login');
+    $vacancies = Vacancy::orderBy('id', 'desc')->paginate(15);
+    $cadets = CadetProgram::orderBy('id', 'desc')->paginate(15);
+    return view('welcome', compact('vacancies', 'cadets'));
 });
 
 use App\Http\Controllers\CrewController;
@@ -77,17 +84,28 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [HomeController::class, 'account'])->name('account');
     Route::post('/account/phone/number/update', [HomeController::class, 'phoneUpdate'])->name('account.phone.update');
     Route::post('/account/password.update', [HomeController::class, 'passwordUpdate'])->name('account.password.update');
+
+    Route::get('/cadet/program', [HomeController::class, 'cadet'])->name('cadets');
+    Route::get('/vacancy', [HomeController::class, 'vacancy'])->name('vacancies');
+    Route::get('/vacancy/details/{vacancy}', [HomeController::class, 'vacancyDetails'])->name('vacancy.details');
+    Route::get('/cadet/program/details/{cadet}', [HomeController::class, 'cadetDetails'])->name('cadet.details');
+
+    Route::get('/vacancy/apply/{vacancy}', [HomeController::class, 'vacancyApply'])->name('vacancy.apply');
+    Route::get('/cadet/program/apply/{cadet}', [HomeController::class, 'cadetApply'])->name('cadet.apply');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
-    Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index');
+    Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index')->middleware('permission:crews.view');
+    Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded');
+    Route::get('/crews/document/corrections', [CrewManagementController::class, 'documentCorrections'])->name('crews.document.corrections');
+    Route::get('/crews/document/corrections/alert', [CrewManagementController::class, 'documentCorrectionsAlert'])->name('crews.document.corrections.alert');
     Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list');
     Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view');
     Route::get('/crews/{crew}/print', [CrewManagementController::class, 'print'])->name('crews.print');
     Route::get('/crews/cv/correction/request/{crew}', [CrewManagementController::class, 'correctionRequest'])->name('crews.correction');
     Route::post('/crew/cv/correction/request/{crew}/stoe', [CrewManagementController::class, 'correctionStore'])->name('crews.correction.store');
-    Route::patch('/crews/{crew}/status', [CrewManagementController::class, 'updateStatus'])->name('crews.status.update');
+    Route::get('/crews/{crew}/status', [CrewManagementController::class, 'updateStatus'])->name('crews.status.update');
 
     Route::get('/crews/corrections/list', [CrewManagementController::class, 'crewCorrectionsList'])->name('crews.correction.list');
 
@@ -101,6 +119,101 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{cadet}/delete', 'destroy')->name('destroy');
     });
 
+    Route::controller(CadetEnrollmentController::class)->prefix('cadet/enrollments')->name('cadet.enrollments.')->group(function () {
+        Route::post('/enroll/{cadet}', 'store')->name('store');
+        Route::get('/candidates/{cadet}', 'candidates')->name('candidates');
+        Route::post('/cancel/{enrollment}', 'cancel')->name('cancel');
+        Route::post('/enrollment/{enrollment}', 'enroll')->name('enroll');
+        Route::patch('/update/{enrollment}', 'update')->name('update');
+        Route::get('/{enrollment}/attendance', 'attendance')->name('attendance');
+        Route::post('/{enrollment}/attendance', 'storeAttendance')->name('attendance.store');
+        Route::patch('/{enrollment}/attendance/{attendance}', 'updateAttendance')->name('attendance.update');
+        Route::delete('/{enrollment}/attendance/{attendance}', 'destroy')->name('attendance.destroy');
+    });
+
+    Route::resource('vacancies', VacancyController::class);
+    Route::get('/vacancies/{vacancy}/match', [VacancyController::class, 'match'])->name('vacancies.match');
+    Route::post('/vacancies/{vacancy}/apply/{crew}', [VacancyController::class, 'apply'])->name('vacancy.application');
+    Route::get('/vacancies/{vacancy}/applications', [VacancyController::class, 'applications'])->name('vacancies.applications');
+
+    Route::controller(ApplicationJoiningController::class)->prefix('application/joining')->name('application.joining.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{application}', 'view')->name('show');
+        Route::put('/{application}/update', 'update')->name('update');
+        Route::get('/onboard', 'onboard')->name('onboard');
+    });
+
+    Route::controller(RoleController::class)
+        ->prefix('roles')
+        ->name('roles.')
+        ->group(function () {
+
+            Route::get('/', 'index')
+                // ->middleware('permission:roles.view')
+                ->name('index');
+
+            Route::post('/store', 'store')
+                ->middleware('permission:roles.create')
+                ->name('store');
+
+            Route::put('/{role}/update', 'update')
+                ->middleware('permission:roles.edit')
+                ->name('update');
+
+            Route::delete('/{role}/delete', 'destroy')
+                ->middleware('permission:roles.delete')
+                ->name('destroy');
+        });
+
+    Route::controller(VesselController::class)
+        ->prefix('vessels')
+        ->name('vessels.')
+        ->group(function () {
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:vessels.view');
+
+        Route::post('/', 'store')
+            ->name('store')
+            ->middleware('permission:vessels.create');
+
+        Route::put('/{vessel}', 'update')
+            ->name('update')
+            ->middleware('permission:vessels.edit');
+        
+        Route::put('/{vessel}/delete', 'destroy')
+            ->name('destroy')
+            ->middleware('permission:vessels.delete');
+    });
+
+    Route::controller(UserController::class)
+        ->prefix('users')
+        ->name('users.')
+        ->group(function () {
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:users.view');
+
+        Route::post('/', 'store')
+            ->name('store')
+            ->middleware('permission:users.create');
+
+        Route::put('/{user}', 'update')
+            ->name('update')
+            ->middleware('permission:users.edit');
+        
+        Route::put('/{user}/roles', 'updateRoles')
+            ->name('roles.update')
+            ->middleware('permission:users.edit');
+    });
+
+    Route::resource('ranks', RankController::class)
+        ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::get('/ajax/vessels', [VesselController::class, 'search'])
+    ->name('ajax.vessels');
 
     Route::get('/notifications/{id}/read', function ($id) {
         $notification = auth()->user()

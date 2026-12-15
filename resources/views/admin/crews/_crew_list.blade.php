@@ -15,7 +15,7 @@
             @foreach ($crews as $crew)
                 <tr>
                     <td><b>{{ $crew->full_name }}</b><br><small>{{ $crew->crew_id }}</small></td>
-                    <td>{{ $crew->rank_applied_for }}<br>{{ $crew->nationality }}</td>
+                    <td>{{ $crew->rank->name }}<br>{{ $crew->nationality }}</td>
                     <td>{{ $crew->mobile }}</td>
                     <td>
                         @if($crew->total_service_days >= 180)

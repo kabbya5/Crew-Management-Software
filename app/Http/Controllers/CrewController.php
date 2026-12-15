@@ -47,7 +47,7 @@ class CrewController extends Controller
             'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             'place_of_birth' => 'nullable|string|max:255',
             'full_name' => 'required|string|max:255',
-            'rank_applied_for' => 'required|string|max:255',
+            'rank_id' => 'required|exists:ranks,id',
             'date_of_birth' => 'required|date|before:today',
             'gender' => 'required|in:Male,Female,Other',
 
@@ -134,7 +134,7 @@ class CrewController extends Controller
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'place_of_birth' => 'nullable|string|max:255',
             'full_name' => 'required|string|max:255',
-            'rank_applied_for' => 'required|string|max:255',
+            'rank_id' => 'required|exists:ranks,id',
             'date_of_birth' => 'required|date|before:today',
             'gender' => 'required|in:Male,Female,Other',
 

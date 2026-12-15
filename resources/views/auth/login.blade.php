@@ -198,6 +198,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    phoneInput.addEventListener("input", function () {
+        this.value = this.value.replace(/-/g, '');
+    });
+
 });
 </script>
 

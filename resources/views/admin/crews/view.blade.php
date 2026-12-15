@@ -20,16 +20,12 @@
                                     Verify Document
                                 </option>
 
-                                <option value="shortlist" @selected($crew->status == 'shortlist')>
-                                    Shortlisted
+                                <option value="available_for_interview" @selected($crew->status == 'available_for_interview')>
+                                    Available for Interview
                                 </option>
 
-                                <option value="interview" @selected($crew->status == 'interview')>
-                                    Interview
-                                </option>
-
-                                <option value="ready_to_join" @selected($crew->status == 'ready_to_join')>
-                                    Ready to Join
+                                <option value="applied" @selected($crew->status == 'applied')>
+                                    Applied
                                 </option>
 
                                 <option value="rollback" @selected($crew->status == 'rollback')>
@@ -66,7 +62,7 @@
                     <div class="cvtitle">
                         <div>
                             <h2 id="pName" style="text-transform: uppercase">{{ $crew->full_name }}</h2>
-                            <div class="subtitle" id="pRank">{{ $crew->rank_applied_for }}</div>
+                            <div class="subtitle" id="pRank">{{ $crew->rank->name }}</div>
                             <div class="status">Crew ID: <span id="pId">{{ $crew->crew_id }}</span> · <span
                                     id="pNation">{{ $crew->nationality }}</span>
                             </div>
@@ -122,7 +118,7 @@
                     <section class="cvSection">
                         <h3>04 · Professional Summary</h3>
                         <div class="cvfields" id="pProfessional">
-                            <div class="item"><b>Present Rank</b><span>{{ $crew->rank_applied_for }}</span></div>
+                            <div class="item"><b>Present Rank</b><span>{{  $crew->rank->name}}</span></div>
                             <div class="item"><b>Availability</b><span>
                                     {{ \Carbon\Carbon::parse($crew->available_from)->format('d/m/Y') }}</span></div>
                             <div class="item"><b>English Proficiency</b><span>{{ $crew->english_proficiency }}</span>
@@ -220,7 +216,7 @@
                                         }
                                     @endphp
                                     <tr>
-                                        <td>{{ $service->rank }}</td>
+                                        <td>{{  $crew->rank->name }}</td>
                                         <td>{{ $service->vessel_name }}</td>
                                         <td>{{ $service->vessel_type }}</td>
                                         <td>{{ $service->dwt_bhp }}</td>
@@ -280,21 +276,41 @@
                             </tbody>
                         </table>
                     </section>
-                    <section class="cvSection">
-                        <h3>08 · Remarks / Availability</h3>
-                        <div class="cvfields" id="pRemarks">
-                            <div class="item">
-                                <b>Available From</b>
-                                <span>{{ $crew->available_from ? \Carbon\Carbon::parse($crew->available_from)->format('d/m/Y') : '-' }}</span>
-                            </div>
-                            <div class="item">
-                                <b>Remarks</b>
-                                <span>
-                                    {{ $crew->remarks }}
-                                </span>
-                            </div>
-                        </div>
-                    </section>
+                    
+                    @if($crew->cadetEnrollments()->count() > 0)
+                        <section class="cvSection">
+                            <h3>09 · Cadet Program </h3>
+                            <table class="cvtable">
+                                <colgroup>
+                                    <col style="width:44%">
+                                    <col style="width:18%">
+                                    <col style="width:17%">
+                                    <col style="width:21%">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Program Name</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th> Attendance </th>
+                                        <th> Action </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pCadetEnrollments">
+                                    @foreach ($crew->cadetEnrollments as $enrollment)
+                                        <tr>
+                                            <td>{{ $enrollment->cadet->name ?? 'N/A' }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->start_date)->format('d/m/Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->end_date)->format('d/m/Y') }}</td>
+                                            <td>{{ $enrollment->attendance_percentage ?? 0 }}%</td>
+                                            <td>{{ $enrollment->attendance_percentage ?? 0 }}%</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </section>
+                    @endif
+
                     <div class="cvfooter"><span id="pFooter">Central Crew Database · Confidential Recruitment
                             Document</span><span>Generated from Crew Profile • Sample CV</span></div>
                 </div>
@@ -324,7 +340,7 @@ $(document).ready(function () {
 
         $.ajax({
             url: url,
-            type: 'PATCH',
+            type: 'get',
 
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
