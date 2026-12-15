@@ -31,59 +31,56 @@
                 <b>{{ $onboard_counts }}</b>
                 <small>Open records →</small>
             </a>
-            <a href="{{ route('admin.crews.document.corrections') }}" class="kpi card" onclick="go('alerts')">Action required<b>{{ $document_corrections }}</b>
+            <a href="{{ route('admin.crews.document.corrections') }}" class="kpi card" onclick="go('alerts')">Action
+                required<b>{{ $document_corrections }}</b>
                 <small>Openrecords→</small>
             </a>
         </div>
 
         <div class="grid">
             @php
-                $enrolled = $cadet->enrollments()
-                    ->where('status', 'enrolled')
-                    ->count();
+                $enrolled = $cadet->enrollments()->where('status', 'enrolled')->count();
 
                 $capacity = $cadet->capacity ?? 0;
 
                 $remaining = max(0, $capacity - $enrolled);
 
-                $percentage = $capacity > 0
-                    ? min(100, ($enrolled / $capacity) * 100)
-                    : 0;
+                $percentage = $capacity > 0 ? min(100, ($enrolled / $capacity) * 100) : 0;
             @endphp
             <div class="card">
 
-    <div class="eyebrow">
-        {{ $cadet->name }}
-    </div>
+                <div class="eyebrow">
+                    {{ $cadet->name }}
+                </div>
 
-    <h2>
-        {{ $cadet->capacity }} seats •
-        {{ $cadet->deck_seats }} Deck +
-        {{ $cadet->engine_seats }} Engine
-    </h2>
+                <h2>
+                    {{ $cadet->capacity }} seats •
+                    {{ $cadet->deck_seats }} Deck +
+                    {{ $cadet->engine_seats }} Engine
+                </h2>
 
-    <p>
-        {{ $cadet->start_date ? \Carbon\Carbon::parse($cadet->start_date)->format('d M Y') : 'TBA' }}
-        -
-        {{ $cadet->end_date ? \Carbon\Carbon::parse($cadet->end_date)->format('d M Y') : 'TBA' }}
-        ·
-        BDT {{ number_format($cadet->package_amount) }} per cadet
-    </p>
+                <p>
+                    {{ $cadet->start_date ? \Carbon\Carbon::parse($cadet->start_date)->format('d M Y') : 'TBA' }}
+                    -
+                    {{ $cadet->end_date ? \Carbon\Carbon::parse($cadet->end_date)->format('d M Y') : 'TBA' }}
+                    ·
+                    BDT {{ number_format($cadet->package_amount) }} per cadet
+                </p>
 
-    <div class="progress">
-        <span style="width: {{ $percentage }}%"></span>
-    </div>
+                <div class="progress">
+                    <span style="width: {{ $percentage }}%"></span>
+                </div>
 
-    <p>
-        {{ $enrolled }} enrolled;
-        {{ $remaining }} seats remaining.
-    </p>
+                <p>
+                    {{ $enrolled }} enrolled;
+                    {{ $remaining }} seats remaining.
+                </p>
 
-    <a class="btn" href="{{ route('admin.cadet.program.active') }}">
-        Open cadet workspace
-    </a>
+                <a class="btn" href="{{ route('admin.cadet.program.active') }}">
+                    Open cadet workspace
+                </a>
 
-</div>
+            </div>
             <div class="card">
                 <div class="eyebrow">Experienced seafarers</div>
                 <h2>Officers · Engineers · Crew</h2><span class="badge good">No Service Charge</span>

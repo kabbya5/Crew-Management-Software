@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Vacancy;
 use App\Models\Crew;
+use App\Models\Vessel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -13,9 +14,10 @@ class VacancyController extends Controller
 {
     public function index()
     {
+        $vessels = Vessel::orderBy('id', 'desc')->limit(20)->get();
         $vacancies = Vacancy::latest()->paginate(15);
 
-        return view('admin.vacancies.index', compact('vacancies'));
+        return view('admin.vacancies.index', compact('vacancies', 'vessels'));
     }
 
     public function create()
@@ -72,11 +74,9 @@ class VacancyController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'client' => ['required', 'string', 'max:255'],
-            'vessel' => ['required', 'string', 'max:255'],
-            'imo' => ['nullable', 'digits:7'],
+            'vessel_id' => ['required', 'string', 'max:255'],
 
             'rank_id' => ['required', 'exists:ranks,id'],
-            'type' => ['nullable', 'string', 'max:255'],
             'nationality' => ['nullable', 'string', 'max:100'],
 
             'min_months' => ['nullable', 'numeric', 'min:0'],

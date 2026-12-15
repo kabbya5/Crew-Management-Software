@@ -79,7 +79,7 @@
                                         </small>
                                         <br>
                                         <small>
-                                            {{ $application->vacancy->vessel }}
+                                            {{ $application->vacancy->vessel->name ?? '' }}
                                         </small>
                                     @else
                                         <span class="muted">No vacancy assigned</span>

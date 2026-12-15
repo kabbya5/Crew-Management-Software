@@ -17,7 +17,7 @@
                     <thead>
                         <tr>
                             <th>Vacancy / Principal</th>
-                            <th>Rank / Vessel</th>
+                            <th>Rank / Vessel / Imo </th>
                             <th>Salary / Joining</th>
                             <th>Positions / Status</th>
                             <th style="width: fit-content;text-align: center;">Actions</th>
@@ -36,8 +36,9 @@
 
                                 <td>
                                     {{ $vacancy->rank->name }}<br>
-                                    {{ $vacancy->vessel }}
-                                    · {{ $vacancy->type }}
+                                    {{ $vacancy->vessel->name?? '' }}
+                                    · {{ $vacancy->vessel->vessel_type ?? '' }}
+                                    ({{$vacancy->vessel->imo_number}})
                                 </td>
 
                                 <td>
@@ -69,6 +70,7 @@
 
                                         <button data-url="{{ route('admin.vacancies.update', $vacancy->id) }}"
                                             data-vacancy="{{ json_encode($vacancy) }}" type="button"
+                                            data-vessel-name="{{ $vacancy->vessel?->name }}"
                                             class="btn primary modal-btn" data-target=".vacancy-modal">
                                             Edit
                                         </button>
@@ -144,12 +146,15 @@
 
                     <div>
                         <label>Vessel name *</label>
-                        <input id="f-vessel" name="vessel" required>
-                    </div>
+                        <select id="f-vessel" name="vessel_id" required>
+                            <option value="">Select Vessel</option>
 
-                    <div>
-                        <label>IMO (7 digits)</label>
-                        <input id="f-imo" name="imo" maxlength="7">
+                            @foreach($vessels as $vessel)
+                                <option value="{{ $vessel->id }}">
+                                    {{ $vessel->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div>
@@ -157,15 +162,6 @@
                         <select id="f-rank_id" name="rank_id" required>
                             @foreach ($ranks as $rank)
                                 <option value="{{ $rank->id }}">{{ $rank->name }}</option>                                    
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Vessel type</label>
-                        <select id="f-type" name="type">
-                            @foreach (['Bulk Carrier', 'General Cargo', 'Container Ship', 'Oil Tanker', 'Chemical Tanker', 'LNG Carrier', 'LPG Carrier', 'Tug', 'Barge', 'Offshore Vessel', 'Other'] as $type)
-                                <option value="{{ $type }}">{{ $type }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -238,74 +234,143 @@
 @endsection
 @section('js')
     <script>
-        $(document).on('click', '.modal-btn', function() {
 
-            let vacancy = $(this).data('vacancy') || {};
+$(document).ready(function () {
 
-            let isEdit = !!vacancy.id;
+    const $modal = $('.vacancy-modal');
+    const $form = $('#editor');
+    const $vessel = $('#f-vessel');
 
-            let $modal = $('.vacancy-modal');
-            let $form = $modal.find('#editor');
+    // Initialize Select2 only once
+    $vessel.select2({
+        placeholder: 'Search vessel name...',
+        allowClear: true,
+        width: '100%',
+        dropdownParent: $modal,
 
-            // Reset form
-            $form[0].reset();
+        ajax: {
+            url: "{{ route('admin.ajax.vessels') }}",
+            dataType: 'json',
+            delay: 300,
 
-            $('#formerror').html('');
+            data: function (params) {
+                return {
+                    q: params.term || '',
+                    page: params.page || 1
+                };
+            },
 
-            // Set form action
-            $form.attr(
-                'action',
-                isEdit ?
-                $(this).data('url') :
-                "{{ route('admin.vacancies.store') }}"
-            );
+            processResults: function (data) {
+                return {
+                    results: data.results,
+                    pagination: data.pagination
+                };
+            },
 
-            // Set HTTP method
-            $('#form-method').val(isEdit ? 'PUT' : 'POST');
+            cache: true
+        },
 
-            // Modal title
-            $('#modal-title').text(
-                isEdit ? 'Edit vacancy' : 'New vacancy'
-            );
+        minimumInputLength: 1
+    });
 
-            // Submit button
-            $('#submit-btn').text(
-                isEdit ? 'Update vacancy' : 'Save vacancy'
-            );
 
-            // Field mapping
-            let fields = {
-                title: 'title',
-                client: 'client',
-                vessel: 'vessel',
-                imo: 'imo',
-                rank_id: 'rank_id',
-                type: 'type',
-                nationality: 'nationality',
-                min_months: 'min_months',
-                salary: 'salary',
-                slots: 'slots',
-                joining: 'joining',
-                contract_months: 'contract_months',
-                port: 'port',
-                status: 'status',
-                notes: 'notes',
-            };
+    // Open modal
+    $(document).on('click', '.modal-btn', function () {
 
-            // Populate form
-            $.each(fields, function(inputName, dbField) {
+        let vacancy = $(this).data('vacancy') || {};
+        let vesselName = $(this).data('vessel-name') || '';
 
-                let value = vacancy[dbField] ?? '';
+        let isEdit = !!vacancy.id;
 
-                if (inputName === 'joining' && value) {
-                    value = value.substring(0, 10);
-                }
+        let $button = $(this);
 
-                $form.find('[name="' + inputName + '"]').val(value);
-            });
+        // Reset form
+        $form[0].reset();
 
-            // Open modal
-            $modal[0].showModal();
+        $('#formerror').html('');
+
+        // Reset Select2
+        $vessel.val(null).trigger('change');
+
+        // Form action
+        $form.attr(
+            'action',
+            isEdit
+                ? $button.data('url')
+                : "{{ route('admin.vacancies.store') }}"
+        );
+
+        // HTTP method
+        $('#form-method').val(isEdit ? 'PUT' : 'POST');
+
+        // Modal title
+        $('#modal-title').text(
+            isEdit ? 'Edit vacancy' : 'New vacancy'
+        );
+
+        // Submit button
+        $('#submit-btn').text(
+            isEdit ? 'Update vacancy' : 'Save vacancy'
+        );
+
+        // Field mapping
+        let fields = {
+            title: 'title',
+            client: 'client',
+            rank_id: 'rank_id',
+            type: 'type',
+            nationality: 'nationality',
+            min_months: 'min_months',
+            salary: 'salary',
+            slots: 'slots',
+            joining: 'joining',
+            contract_months: 'contract_months',
+            port: 'port',
+            status: 'status',
+            notes: 'notes'
+        };
+
+        // Populate normal fields
+        $.each(fields, function (inputName, dbField) {
+
+            let value = vacancy[dbField] ?? '';
+
+            if (inputName === 'joining' && value) {
+                value = value.substring(0, 10);
+            }
+
+            $form.find('[name="' + inputName + '"]').val(value);
+
         });
+
+        // Set existing vessel in edit mode
+        if (isEdit && vacancy.vessel_id) {
+
+            let option = new Option(
+                vesselName,
+                vacancy.vessel_id,
+                true,
+                true
+            );
+
+            $vessel.append(option).trigger('change');
+
+        }
+
+        // Open modal
+        $modal[0].showModal();
+
+    });
+
+
+    // Close modal
+    window.closeModal = function () {
+
+        $modal[0].close();
+
+    };
+
+});
+
     </script>
 @endsection

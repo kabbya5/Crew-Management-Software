@@ -10,10 +10,8 @@ class Vacancy extends Model
         'vacancy_code',
         'title',
         'client',
-        'vessel',
-        'imo',
+        'vessel_id',
         'rank_id',
-        'type',
         'nationality',
         'min_months',
         'salary',
@@ -48,6 +46,10 @@ class Vacancy extends Model
     public function rank()
     {
         return $this->belongsTo(Rank::class);
+    }
+
+    public function vessel(){
+        return $this->belongsTo(Vessel::class);
     }
 
     public function applications()

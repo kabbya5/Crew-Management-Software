@@ -64,15 +64,6 @@
 
                 <select id="nation">
                     <option value="">Select Nationality </option>
-                    <option value="Bangladesh">Bangladesh</option>
-                    <option value="India">India</option>
-                    <option value="Myanmar">Myanmar</option>
-                    <option value="Philippines">Philippines</option>
-                    <option value="Indonesia">Indonesia</option>
-                    <option value="Vietnam">Vietnam</option>
-                    <option value="China">China</option>
-                    <option value="Sri Lanka">Sri Lanka</option>
-                    <option value="Other">Other</option>
                 </select>
 
                 <select id="status">
@@ -227,13 +218,14 @@
                             <option value="cv_screening">CV Screening</option>
                             <option value="shortlist">Shortlist</option>
                             <option value="interview">Interview</option>
+                            <option value="withdrawn">Withdrawn</option>
                             <option value="principal_approval">Principal Approval</option>
                             <option value="medical_documents">Medical & Documents</option>
                             <option value="ready">Ready to Join</option>
                             <option value="sign_on">Actual Sign-on</option>
+                           
+                            <option value="onboarded">Onboarded</option>
                             <option value="rejected">Rejected</option>
-                            <option value="withdrawn">Withdrawn</option>
-                             <option value="onboarded">Onboarded</option>
                         </select>
                     </div>
 

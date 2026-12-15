@@ -54,13 +54,16 @@
 
         .career-sections {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
             gap: 10px;
         }
 
         /* Section header */
         .career-section {
+            width: 100%;
+            max-width: 48%;
             margin-bottom: 50px;
-            min-width: 50%;
             background: #fff;
             border: 1px solid #e8ecf2;
             border-radius: 15px;
@@ -242,6 +245,7 @@
             }
 
             .career-section {
+                max-width: 100%;
                 margin-bottom: 15px;
                 padding: 10px;
             }
@@ -333,7 +337,7 @@
                                     <span class="job-type">Full-time</span>
                                 </div>
 
-                                <h3>{{ $vacancy->title }} - {{ $vacancy->type }} ({{ $vacancy->vessel }})</h3>
+                                <h3>{{ $vacancy->title }} - {{ $vacancy->vessel->vessel_type ?? '' }} ({{ $vacancy->vessel->name ?? '' }})</h3>
 
                                 <div class="company-name">
                                     Excel Technologies Ltd.
@@ -382,7 +386,6 @@
                                     @endif
                                 </div>
                             </a>
-
                         </div>
                     </section>
                 @endforeach

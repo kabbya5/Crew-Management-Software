@@ -640,7 +640,7 @@
                                     <rect x="3" y="7" width="18" height="14" rx="2" />
                                     <path d="M8 7V4h8v3M3 12h18" />
                                 </svg>
-                                {{ $vacancy->type }}
+                                {{ $vacancy->vessel->vessel_type ?? '' }}
                             </span>
 
                             <span>
@@ -683,7 +683,7 @@
                             We are currently accepting applications for
                             <strong>{{ $rankName }}</strong>
                             onboard the vessel
-                            <strong>{{ $vacancy->vessel }}</strong>.
+                            <strong>{{ $vacancy->vessel->name ?? '' }}</strong>.
                         </p>
                     </section>
 
@@ -696,21 +696,21 @@
                             <li>
                                 <span class="check">✓</span>
                                 <span>
-                                    Vessel Name: {{ $vacancy->vessel }}
+                                    Vessel Name: {{ $vacancy->vessel->name ?? '' }}
                                 </span>
                             </li>
 
                             <li>
                                 <span class="check">✓</span>
                                 <span>
-                                    Vessel Type: {{ $vacancy->type }}
+                                    Vessel Type: {{ $vacancy->vessel->vessel_type ?? '' }}
                                 </span>
                             </li>
 
                             <li>
                                 <span class="check">✓</span>
                                 <span>
-                                    IMO Number: {{ $vacancy->imo }}
+                                    IMO Number: {{ $vacancy->vessel->imo_number ?? '' }}
                                 </span>
                             </li>
 
@@ -932,7 +932,7 @@
 
                             <div>
                                 <small>Vessel</small>
-                                <strong>{{ $vacancy->vessel }}</strong>
+                                <strong>{{ $vacancy->vessel->name ?? '' }}</strong>
                             </div>
                         </div>
 

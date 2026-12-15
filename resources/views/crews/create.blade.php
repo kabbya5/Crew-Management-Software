@@ -29,8 +29,6 @@
     <div class="sectiontop">
         <div>
             <h2>01. Crew CV Entry</h2>
-            <p>CV-তে যে তথ্য থাকবে, এখানেই সেটি লিখবেন। Main Database-এ একই তথ্য সংরক্ষিত হবে (software development
-                stage)।</p>
         </div>
         @if ($crew->id)
             <a href="{{ route('crews.create.document', $crew->id) }}" class="btn primary">
@@ -41,7 +39,6 @@
     </div>
     <div class="panel">
         <h3>Personal Information &amp; Crew Photo</h3>
-        <p class="lead">নিচে শুধু fictitious demo data দেওয়া আছে, real crew তথ্য নয়।</p>
 
         <div class="photoUploadPanel">
 
@@ -56,15 +53,14 @@
 
             <div class="photoUploadInfo">
 
-                <strong>Crew Personal Photo / সিফেয়ারারের ব্যক্তিগত ছবি</strong>
+                <strong>Crew Personal Photo</strong>
 
                 <p>
-                    এখানে crew-এর passport-style photo upload করবেন।
-                    এই ছবি automatically CV-এর top-right corner-এ যাবে।
+                    Crew passport-style photo upload
                 </p>
 
                 <label class="btn primary photoChooseLabel" for="crewPersonalPhotoInput">
-                    Choose Photo / ছবি আপলোড করুন
+                    Choose Photo
                 </label>
 
                 <input id="crewPersonalPhotoInput" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
@@ -79,11 +75,6 @@
 
                 <div class="muted" id="crewPhotoNote">
                     {{ !empty($crew->photo) ? 'Existing photo • Upload to replace' : 'No photo selected • Optional • JPG / PNG / WEBP • up to 5 MB' }}
-                </div>
-
-                <div class="muted">
-                    Production software: photo file will be securely saved under
-                    the permanent Crew ID and included in CV exports.
                 </div>
 
                 @error('photo')

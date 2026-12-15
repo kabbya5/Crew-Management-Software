@@ -101,7 +101,7 @@
             </div>
 
             <a href="{{route('crews.create.contact',$crew->id)}}" class="btn primary">
-                Emergency Contacts
+                Next Emergency Contact →
             </a>
         </div>
 
@@ -126,9 +126,6 @@
             <div class="listheader">
                 <div>
                     <h3>STCW & Maritime Training Certificates</h3>
-                    <p class="lead">
-                        একজন Mariner-এর একাধিক course থাকবে। Entry row যত খুশি Add করা যাবে।
-                    </p>
                 </div>
 
                 <button type="button" class="btn primary" id="addCourse">
@@ -247,12 +244,6 @@
 
             </div>
 
-            <div class="layout-help">
-                Expiry date না থাকলে “No Fixed Expiry / N/A” টিক দিন।
-                Renewal frequency সব certificate-এর জন্য এক নয়;
-                issuing authority/flag requirements অনুযায়ী যাচাই করতে হবে।
-            </div>
-
             <div class="d-flex justify-content-between mt-4">
 
                 <a href="{{ route('crews.create.service.recored', $crew->id) }}" class="btn">
@@ -260,7 +251,7 @@
                 </a>
 
                 <button type="submit" class="btn primary">
-                    Next Emergency Contact →
+                    Save STCW Course
                 </button>
 
             </div>

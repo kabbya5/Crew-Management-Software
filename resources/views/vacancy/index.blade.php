@@ -333,7 +333,7 @@
                                     <span class="job-type">Full-time</span>
                                 </div>
 
-                                <h3>{{ $vacancy->title }} - {{ $vacancy->type }} ({{ $vacancy->vessel }})</h3>
+                                <h3>{{ $vacancy->title }} - {{ $vacancy->vessel->vessel_type ?? '' }} ({{ $vacancy->vessel->name ?? '' }})</h3>
 
                                 <div class="company-name">
                                     Excel Technologies Ltd.

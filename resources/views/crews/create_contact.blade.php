@@ -218,7 +218,7 @@
             <div class="nokgrid">
 
                 <div class="mini-field">
-                    <label>Full Name / নাম</label>
+                    <label>Full Name </label>
 
                     <input type="text" name="contacts[__INDEX__][name]" placeholder="Enter full name" required>
                 </div>

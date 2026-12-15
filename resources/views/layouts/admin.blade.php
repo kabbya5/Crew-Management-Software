@@ -253,6 +253,8 @@
                 class="btn {{ Route::is('admin.crews.onboarded') ? 'active' : '' }}">Onboard &amp;
                 contracts
             </a>
+
+            <small> PAYROLL </small>
             <button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
                 dispatch</button><button id="nav-rejoining" onclick="go('rejoining')">Sign-off &amp;
                 rejoining</button>
@@ -264,11 +266,23 @@
                 id="nav-reports" onclick="go('reports')">Reports &amp;
                 backup</button>
 
+            <small> Role & Permission </small>
+                <a href="{{route('admin.users.index')}}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}"> Users </a>
+
+                <a href="{{ route('admin.roles.index') }}"
+                    class="btn {{ Route::is('admin.roles.*') ? 'active' : '' }}">
+                    Role
+                </a>
+
             <small> Others </small>
 
             <a href="{{ route('admin.ranks.index') }}"
                 class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
                 positions
+            </a>
+
+            <a href="{{ route('admin.vessels.index') }}"
+                class="btn {{ Route::is('admin.vessels.*') ? 'active' : '' }}"> Vessels
             </a>
 
             <small>IMPLEMENTATION</small>
@@ -299,7 +313,7 @@
             <div class="actions">
 
                 <span class="badge warn">
-                    LOCAL DEMO
+                    {{auth()->user()->name}}
                 </span>
 
                 <!-- Notification -->

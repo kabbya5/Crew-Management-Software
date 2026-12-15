@@ -6,7 +6,7 @@
                 <div class="cvpage">
                     <div class="" style="display: flex;justify-content:end;margin-bottom:10px">
                         <div class="field" style="margin-right: 10px;width:150px">
-                            <select class="crew-status" data-id="{{ $crew->id }}"
+                            <select  class="crew-status" data-id="{{ $crew->id }}"
                                 data-url="{{ route('admin.crews.status.update', $crew->id) }}">
                                 <option value="pending" @selected($crew->status == 'pending')>
                                     Pending
@@ -339,43 +339,55 @@ $(document).ready(function () {
         message.text('Updating...').css('color', '#666');
 
         $.ajax({
-    url: url,
-    type: 'PATCH',
+            url: url,
+            type: 'get',
 
-    headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-        'Accept': 'application/json'
-    },
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'Accept': 'application/json'
+            },
 
-    data: {
-        status: newStatus
-    },
+            data: {
+                status: newStatus
+            },
 
-    dataType: 'json',
-    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
-    processData: true,
+            success: function (response) {
 
-    success: function (response) {
-        console.log(response);
-        select.data('previous', newStatus);
-        message.text(response.message).css('color', 'green');
-    },
+                select.data('previous', newStatus);
 
-    error: function (xhr) {
-        console.log('Request data:', newStatus);
-        console.log('Response:', xhr.responseJSON);
+                message
+                    .text(response.message)
+                    .css('color', 'green');
 
-        select.val(previousValue);
+            },
 
-        message.text(
-            xhr.responseJSON?.message || 'Something went wrong!'
-        ).css('color', 'red');
-    },
+            error: function (xhr) {
 
-    complete: function () {
-        select.prop('disabled', false);
-    }
-});
+                select.val(previousValue);
+
+                let errorMessage = 'Something went wrong!';
+
+                if (xhr.responseJSON) {
+                    errorMessage = xhr.responseJSON.message
+                        || errorMessage;
+                }
+
+                message
+                    .text(errorMessage)
+                    .css('color', 'red');
+
+            },
+
+            complete: function () {
+
+                select.prop('disabled', false);
+
+                setTimeout(function () {
+                    message.text('');
+                }, 3000);
+
+            }
+        });
 
     });
 

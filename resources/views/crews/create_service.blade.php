@@ -74,7 +74,7 @@
         </div>
 
         <a href="{{route('crews.create.stcw',$crew->id)}}" class="btn primary">
-            STCW Course
+            Next STCW Course →
         </a>
     </div>
 
@@ -187,7 +187,7 @@
 
                         {{-- DWT / BHP --}}
                         <div class="mini-field">
-                            <label>DWT / BHP</label>
+                            <label>DWT</label>
 
                             <input
                                 type="text"
@@ -223,13 +223,13 @@
 
                         {{-- Main Engine --}}
                         <div class="mini-field">
-                            <label>Main Engine / BHP / GRT (Optional)</label>
+                            <label>Deck (GRT) / Engine (BHP)</label>
 
                             <input
                                 type="text"
                                 name="services[{{ $index }}][main_engine]"
                                 value="{{ $service['main_engine'] ?? '' }}"
-                                placeholder="BHP / kW, engine make, GRT"
+                                placeholder="BHP / kW, GRT"
                             >
                         </div>
 
@@ -282,12 +282,6 @@
 
         <div class="total" id="seaTotals">
             Total Recorded Sea Service: 0 days
-        </div>
-
-        <div class="layout-help">
-            Duration calculation: Sign On থেকে Sign Off পর্যন্ত
-            calendar months + remaining days দেখানো হবে।
-            Sign Off blank হলে Onboard / Ongoing দেখাবে।
         </div>
 
     </div>

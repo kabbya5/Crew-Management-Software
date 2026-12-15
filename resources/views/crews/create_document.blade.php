@@ -16,7 +16,6 @@
     <div class="sectiontop">
         <div>
             <h2>02. Crew CV Entry</h2>
-            <p>CV-তে যে তথ্য থাকবে, এখানেই সেটি লিখবেন। Main Database-এ একই তথ্য সংরক্ষিত হবে (software development stage)।</p>
         </div>
 
         <a href="{{route('crews.create.service.recored', $crew->id)}}" type="button" class="btn primary">
