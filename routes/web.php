@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
@@ -214,6 +215,47 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/ajax/vessels', [VesselController::class, 'search'])
     ->name('ajax.vessels');
+
+Route::controller(PayrollController::class)
+    ->prefix('payrolls')
+    ->name('payrolls.')
+    ->group(function () {
+
+        Route::get('/application/{application}/submited', 'aplicationSubmit')
+            ->middleware('permission:payrolls.create')->name('submited');
+        
+        Route::get('/application/{application}/completed', 'completedSalary')->name('completed')
+            ->middleware('permission:payrolls.conplete_contact');
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:payrolls.view');
+
+
+        Route::get('/fleet/summary', 'fleetSummary')
+            ->name('fleet.summary')
+            ->middleware('permission:payrolls.view');
+
+        Route::get('/vessels', 'vesselSummary')->name('vessel.summary')
+            ->middleware('permission:payrolls.view');
+
+        Route::put('/update/{salary}', 'update')
+            ->name('update')
+            ->middleware('permission:payrolls.edit');
+
+        Route::get('/individual/payroll', 'individualPayroll')
+            ->name('individual')
+            ->middleware('permission:payrolls.view');
+
+        Route::get('/lists', 'lists')->name('lists')
+            ->middleware('permission:payrolls.view');
+
+        Route::get('/show/{salary}', 'show')->name('show')
+            ->middleware('permission:payrolls.view');
+
+        Route::get('/export/excel','export')->name('export.excel')->middleware('permission:payrolls.view');
+
+    });
 
     Route::get('/notifications/{id}/read', function ($id) {
         $notification = auth()->user()

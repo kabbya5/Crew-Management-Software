@@ -177,7 +177,7 @@
                                 </h2>
 
                                 <div class="subtitle" id="pRank">
-                                    {{ $crew->rank_applied_for }}
+                                    {{ $crew->rank->name }}
                                 </div>
 
                                 <div class="status">

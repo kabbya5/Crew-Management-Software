@@ -254,17 +254,32 @@
                 contracts
             </a>
 
-            <small> PAYROLL </small>
-            <button id="nav-payroll" onclick="go('payroll')">Payroll &amp;
-                dispatch</button><button id="nav-rejoining" onclick="go('rejoining')">Sign-off &amp;
-                rejoining</button>
             <a href="{{ route('admin.crews.document.corrections') }}"
                 class="btn {{ Route::is('admin.crews.document.corrections*') ? 'active' : '' }}">Documents &amp;
                 alerts</a>
-            <small>COORDINATION</small><button id="nav-tasks" onclick="go('tasks')">Next-action
-                queue</button><button id="nav-logs" onclick="go('logs')">Coordination log</button><button
-                id="nav-reports" onclick="go('reports')">Reports &amp;
-                backup</button>
+
+            <small> PAYROLL </small>
+            <a href="{{route('admin.payrolls.index')}}" class="btn {{ Route::is('admin.payrolls.index') ? 'active' : '' }}">
+                Payroll Overview
+            </a>
+
+            <a href="{{route('admin.payrolls.vessel.summary')}}" class="btn {{ Route::is('admin.payrolls.vessel.summary') ? 'active' : '' }}">
+                Ship-wish Payroll
+            </a>
+
+
+            <a href="{{route('admin.payrolls.individual')}}" class="btn {{ Route::is('admin.payrolls.individual') ? 'active' : '' }}">
+                individual Payroll
+            </a>
+
+             <a href="{{route('admin.payrolls.fleet.summary')}}" class="btn {{ Route::is('admin.payrolls.fleet.summary') ? 'active' : '' }}"> Fleet Summary </a>
+             
+            <a href="{{route('admin.payrolls.lists')}}" class="btn {{ Route::is('admin.payrolls.lists') ? 'active' : '' }}">
+                Dispatch & Approvals
+            </a>
+
+           
+
 
             <small> Role & Permission </small>
                 <a href="{{route('admin.users.index')}}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}"> Users </a>

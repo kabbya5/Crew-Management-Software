@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Vacancy;
 use App\Models\Crew;
+use App\Models\Salary;
 use App\Models\Vessel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class VacancyController extends Controller
 {
@@ -47,13 +50,78 @@ class VacancyController extends Controller
     {
         $validated = $this->validateVacancy($request);
 
-        // Do not allow editing joined positions through this form.
         $validated['slots'] = max(
             (int) $validated['slots'],
             $vacancy->joined
         );
 
-        $vacancy->update($validated);
+        DB::transaction(function () use ($validated, $vacancy) {
+
+            // Update vacancy first
+            $vacancy->update($validated);
+
+            // Generate salaries only when vacancy becomes Closed
+            if ($validated['status'] === 'Closed'){
+
+                $applications = $vacancy->applications()
+                    ->where('status', 'onboarded')
+                    ->with('crew')
+                    ->get();
+                foreach ($applications as $application) {
+
+                    if (!$application->crew) {
+                        continue;
+                    }
+
+                    $monthlySalary = (float) $application->salary;
+                    $contractMonths = (int) $vacancy->contract_months;
+
+                    if ($monthlySalary <= 0 || $contractMonths <= 0) {
+                        continue;
+                    }
+
+                    $joiningDate = $application->expected_joining
+                        ? Carbon::parse($application->expected_joining)
+                        : now();
+
+                    // Calculate contract salary
+                    $contractSalary = $monthlySalary * $contractMonths;
+
+                    // Prevent duplicate salary
+                    $sallary = Salary::firstOrCreate(
+                        [
+                            'application_id' => $application->id,
+                            'month' => $joiningDate->month,
+                            'year' => $joiningDate->year,
+                        ],
+                        [
+                            'user_id' => $application->crew->user_id,
+                            'crew_id' => $application->crew_id,
+                            'vacancy_id' => $vacancy->id,
+                            'vessel_id' => $vacancy->vessel_id,
+
+                            'contract_salary' => $contractSalary,
+                            'contract_months' => $contractMonths,
+
+                            'basic_salary' => $monthlySalary,
+                            'allowance' => 0,
+                            'bonus' => 0,
+                            'overtime' => 0,
+
+                            'gross_salary' => $monthlySalary,
+                            'deduction' => 0,
+                            'advance_deduction' => 0,
+                            'net_salary' => $monthlySalary,
+
+                            'paid_amount' => 0,
+                            'currency' => 'USD',
+                            'status' => 'draft',
+                            'day' => now()->toDateString(),
+                        ]
+                    );
+                }
+            }
+        });
 
         return redirect()
             ->route('admin.vacancies.index')
@@ -130,7 +198,7 @@ class VacancyController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-                
+
         $crews = $query->where('rank_id', $vacancy->rank_id)
             ->when($vacancy->nationality !== 'Any', function ($query) use ($vacancy) {
                 $query->where('nationality', $vacancy->nationality);
