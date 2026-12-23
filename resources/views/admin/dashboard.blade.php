@@ -23,7 +23,7 @@
             </a>
             <a class="kpi card" href="{{ route('admin.application.joining.index') }}">
                 Open applications
-                <b>{{ $vacancy->applications->count() ?? 0 }}</b>
+                <b>{{ $vacancy?->applications?->count() ?? 0 }}</b>
                 <small>Open records →</small>
             </a>
             <a class="kpi card" href="{{ route('admin.crews.onboarded') }}">

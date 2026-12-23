@@ -5,7 +5,8 @@
     --ink: #1c3447;
     --muted: #607788;
     --line: #dce5eb;
-    --amber: #9c6514
+    --amber: #9c6514;
+    --teal2: #0c6f75;
 }
 
 * {
@@ -60,7 +61,8 @@ a:focus-visible {
 }
 
 .btn.danger {
-    color: #a83643
+    background: #a83643;
+    color: white;
 }
 
 aside {
@@ -130,6 +132,88 @@ header strong {
     padding: 26px 30px;
     max-width: 1600px;
     margin: auto
+}
+
+.filterbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-bottom: 17px;
+}
+
+.filterbar .btn{
+    margin-top: 13px;
+}
+
+.barrow {
+    margin: 14px 0;
+}
+
+.tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: #eaf1f5;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.tag.warn {
+    background: #fff1d7;
+    color: #935c0a;
+}
+.tag.blue {
+    background: #e6f2fc;
+    color: #28649a;
+}
+
+.barrow .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.bar {
+    height: 9px;
+    background: #e8eff2;
+    border-radius: 9px;
+    overflow: hidden;
+    margin-top: 7px;
+}
+
+.bar span {
+    background: var(--teal);
+    height: 100%;
+    display: block;
+}
+
+.bar.orange span
+ {
+    background: #d59b47;
+}
+
+.btn.link {
+    border: 0;
+    background: transparent;
+    color: var(--teal);
+    font-weight: 750;
+    padding: 0;
+}
+
+.kpi .k-title {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kpi .foot {
+    font-size: 11px;
+    color: var(--muted);
 }
 
 .eyebrow {
@@ -427,6 +511,32 @@ dialog::backdrop {
     border-radius: 6px;
     flex: 1;
     min-width: 120px
+}
+
+.step.on {
+    background: #e3f3f2;
+    color: var(--teal2);
+    border-color: #9bd2cd;
+}
+
+.statline
+ {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid #e7eef2;
+    padding: 10px 0;
+}
+@media (max-width: 1150px) {
+    .split {
+        grid-template-columns: 1fr;
+    }
+}
+
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: 18px;
 }
 
 .step b {

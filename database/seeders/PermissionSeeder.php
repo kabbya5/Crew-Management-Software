@@ -55,13 +55,16 @@ class PermissionSeeder extends Seeder
                 'attendance_delete',
             ],
             
-            'payroll' => [
+            'payrolls' => [
                 'view',
                 'create',
                 'edit',
                 'delete',
+                'conplete_contact',
+                'daft',
                 'authorize',
                 'approve',
+                'confirm',
                 'finance_dispatch',
             ],
 
@@ -72,7 +75,6 @@ class PermissionSeeder extends Seeder
                 'edit',
                 'delete',
             ],
-            
 
             'users' => [
                 'view',

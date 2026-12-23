@@ -128,4 +128,9 @@ class Crew extends Model
     {
         return $this->hasMany(CrewApplication::class);
     }
+
+    public function salaries()
+    {
+        return $this->hasMany(Salary::class, 'crew_id');
+    }
 }

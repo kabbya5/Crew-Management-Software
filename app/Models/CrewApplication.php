@@ -50,4 +50,9 @@ class CrewApplication extends Model
         return $this->hasMany(CrewApplicationLog::class, 'application_id')
             ->latest();
     }
+
+    public function salary()
+    {
+        return $this->hasOne(Salary::class, 'application_id');
+    }
 }

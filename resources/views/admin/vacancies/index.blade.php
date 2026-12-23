@@ -67,13 +67,19 @@
                                     <div class="actions"
                                         style="display:flex;align-items: center; gap: 0.5rem; width: fit-content; justify-content: center; margin: 0 auto;">
 
-
-                                        <button data-url="{{ route('admin.vacancies.update', $vacancy->id) }}"
-                                            data-vacancy="{{ json_encode($vacancy) }}" type="button"
-                                            data-vessel-name="{{ $vacancy->vessel?->name }}"
-                                            class="btn primary modal-btn" data-target=".vacancy-modal">
-                                            Edit
-                                        </button>
+                                        @if($vacancy->status != 'Closed')
+                                            @if(auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vacancies.edit'))
+                                                <button
+                                                    data-url="{{ route('admin.vacancies.update', $vacancy->id) }}"
+                                                    data-vacancy="{{ json_encode($vacancy) }}"
+                                                    data-vessel-name="{{ $vacancy->vessel?->name }}"
+                                                    type="button"
+                                                    class="btn primary modal-btn"
+                                                    data-target=".vacancy-modal">
+                                                    Edit
+                                                </button>
+                                            @endif
+                                        @endif
 
                                         @if($vacancy->applications->count() > 0)
                                             <a href="{{ route('admin.vacancies.applications', $vacancy->id) }}"
@@ -81,6 +87,8 @@
                                                 Candidates
                                             </a>
                                         @else
+                                        @if($vacancy->status != 'Clased')
+                                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vacancies.delete'))
                                         <form action="{{ route('admin.vacancies.destroy', $vacancy->id) }}" method="POST"
                                             onsubmit="return confirm('Are you sure you want to delete this vacancy?')">
                                             @csrf
@@ -90,6 +98,8 @@
                                                 Delete
                                             </button>
                                         </form>
+                                        @endif
+                                        @endif
                                         @endif
 
                                         @if($vacancy->status != 'Closed')
