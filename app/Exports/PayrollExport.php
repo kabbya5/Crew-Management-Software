@@ -18,13 +18,15 @@ class PayrollExport implements Export, WithMultipleSheets
         $total,
         $monthName,
         $year,
-        $vesselName
+        $vesselName,
+        $company,
     ) {
         $this->salaries = $salaries;
         $this->total = $total;
         $this->monthName = $monthName;
         $this->year = $year;
         $this->vesselName = $vesselName;
+        $this->company = $company;
     }
 
     public function sheets(): array
@@ -35,7 +37,8 @@ class PayrollExport implements Export, WithMultipleSheets
                 $this->total,
                 $this->monthName,
                 $this->year,
-                $this->vesselName
+                $this->vesselName,
+                $this->company,
             ),
         ];
     }

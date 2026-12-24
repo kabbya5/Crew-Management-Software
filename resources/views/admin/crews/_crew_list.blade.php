@@ -47,7 +47,9 @@
                     </td>
                     <td>
                         <a href="{{ route('admin.crews.view', $crew->id) }}">View</a>
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.edit'))
                         <a href="{{route('crews.create', ['crew_id' => $crew->id]) }}" style="margin-left: 10px"> Edit </a>
+                        @endif
                     </td>
                 </tr>
             @endforeach

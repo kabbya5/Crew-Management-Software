@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -152,12 +151,9 @@
                         <div class="cvbrand">
 
                             <div>
-                                <h1 id="pBrand">CENTRAL CREW PROFILE</h1>
-
-                                <span id="pBrandTag">
-                                    STANDARDIZED SEAFARER
-                                    CURRICULUM VITAE
-                                </span>
+                                <h1 id="pBrand">{{ $company->name }}</h1>
+                                <span id="pBrandTag">{{ $company->address }}</span> <br>
+                                <span id="pBrandTag">{{ $company->phone }} - {{ $company->email }}</span>
                             </div>
 
                             <div class="cv-brandmark" id="pMark">
@@ -191,7 +187,7 @@
 
                             <div class="photo" id="cvCrewPhoto">
 
-                                @if($crew->photo)
+                                @if ($crew->photo)
                                     <img src="{{ asset($crew->photo) }}" alt="Crew Photo">
                                 @endif
 
@@ -298,8 +294,7 @@
 
                             <div class="cvfields" id="pKin">
 
-                                @foreach($crew->nextOfKins as $contact)
-
+                                @foreach ($crew->nextOfKins as $contact)
                                     <div class="item">
 
                                         <b>
@@ -319,7 +314,6 @@
                                         </span>
 
                                     </div>
-
                                 @endforeach
 
                             </div>
@@ -379,8 +373,7 @@
 
                                 <tbody id="pOther">
 
-                                    @foreach($crew->documents as $document)
-
+                                    @foreach ($crew->documents as $document)
                                         <tr>
 
                                             <td>{{ $document->document_type }}</td>
@@ -396,7 +389,6 @@
                                             </td>
 
                                         </tr>
-
                                     @endforeach
 
                                 </tbody>
@@ -441,8 +433,7 @@
                                         $totalDays = 0;
                                     @endphp
 
-                                    @foreach($crew->services as $service)
-
+                                    @foreach ($crew->services as $service)
                                         @php
                                             $signOn = \Carbon\Carbon::parse($service->sign_on);
 
@@ -498,7 +489,6 @@
                                             </td>
 
                                         </tr>
-
                                     @endforeach
 
                                 </tbody>
@@ -562,8 +552,7 @@
 
                                 <tbody id="pCourses">
 
-                                    @foreach($crew->stcws as $stcw)
-
+                                    @foreach ($crew->stcws as $stcw)
                                         <tr>
 
                                             <td>{{ $stcw->course_name }}</td>
@@ -571,7 +560,7 @@
                                             <td>{{ $stcw->certificate_number }}</td>
 
                                             <td>
-                                                @if($stcw->file_path ?? null)
+                                                @if ($stcw->file_path ?? null)
                                                     <a href="{{ asset($stcw->file_path) }}" target="_blank">
                                                         View
                                                     </a>
@@ -589,7 +578,6 @@
                                             </td>
 
                                         </tr>
-
                                     @endforeach
 
                                 </tbody>
@@ -657,7 +645,7 @@
 
     {{-- AUTO PRINT --}}
     <script>
-        window.addEventListener('load', function () {
+        window.addEventListener('load', function() {
 
             // Wait for images to load before printing
             const images = Array.from(document.images);
@@ -683,4 +671,5 @@
     </script>
 
 </body>
+
 </html>

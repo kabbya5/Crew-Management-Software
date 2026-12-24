@@ -19,6 +19,7 @@ class PayrollDetailsSheet implements
     protected $monthName;
     protected $year;
     protected $vesselName;
+    protected $company;
 
     protected $headerRow;
     protected $totalRow;
@@ -28,13 +29,15 @@ class PayrollDetailsSheet implements
         $total,
         $monthName,
         $year,
-        $vesselName
+        $vesselName,
+        $company
     ) {
         $this->salaries = $salaries;
         $this->total = $total;
         $this->monthName = $monthName;
         $this->year = $year;
         $this->vesselName = $vesselName;
+        $this->company = $company;
     }
 
     public function title(): string
@@ -45,6 +48,25 @@ class PayrollDetailsSheet implements
     public function array(): array
     {
         $rows = [];
+        $rows[] = [$this->company->name];
+
+        $rows[] = [
+            ($this->company->address ?? 'N/A'),
+        ];
+
+        $rows[] = [
+            ($this->company->phone ?? 'N/A'),
+        ];
+
+        $rows[] = [
+           ($this->company->email ?? 'N/A'),
+        ];
+
+
+        // Space between company and report
+        $rows[] = [];
+        $rows[] = [];
+        $rows[] = [];
 
         // Report heading
         $rows[] = ['CREW PAYROLL REPORT'];
@@ -148,71 +170,6 @@ class PayrollDetailsSheet implements
 
     public function styles(Worksheet $sheet): ?array
     {
-        // Merge report title
-        $sheet->mergeCells('A1:S1');
-
-        // Report title
-        $sheet->getStyle('A1:S1')->applyFromArray([
-            'font' => [
-                'bold' => true,
-                'size' => 18,
-                'color' => ['rgb' => 'FFFFFF'],
-            ],
-            'fill' => [
-                'fillType' => 'solid',
-                'startColor' => ['rgb' => '1F2937'],
-            ],
-            'alignment' => [
-                'horizontal' => 'center',
-                'vertical' => 'center',
-            ],
-        ]);
-
-        // Report heading height
-        $sheet->getRowDimension(1)->setRowHeight(32);
-
-        // Header styling
-        $sheet->getStyle(
-            "A{$this->headerRow}:S{$this->headerRow}"
-        )->applyFromArray([
-            'font' => [
-                'bold' => true,
-                'color' => ['rgb' => 'FFFFFF'],
-            ],
-            'fill' => [
-                'fillType' => 'solid',
-                'startColor' => ['rgb' => '2563EB'],
-            ],
-            'alignment' => [
-                'horizontal' => 'center',
-                'vertical' => 'center',
-            ],
-        ]);
-
-        // Grand total styling
-        $sheet->getStyle(
-            "A{$this->totalRow}:S{$this->totalRow}"
-        )->applyFromArray([
-            'font' => [
-                'bold' => true,
-                'color' => ['rgb' => 'FFFFFF'],
-            ],
-            'fill' => [
-                'fillType' => 'solid',
-                'startColor' => ['rgb' => '1F2937'],
-            ],
-        ]);
-
-        // Borders
-        $sheet->getStyle(
-            "A{$this->headerRow}:S{$this->totalRow}"
-        )->getBorders()->getAllBorders()->setBorderStyle(
-            \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-        );
-
-        // Freeze table header
-        $sheet->freezePane('A' . ($this->headerRow + 1));
-
         return [];
     }
 }

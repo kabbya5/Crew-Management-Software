@@ -259,37 +259,49 @@
                 alerts</a>
 
             <small> PAYROLL </small>
-            <a href="{{route('admin.payrolls.index')}}" class="btn {{ Route::is('admin.payrolls.index') ? 'active' : '' }}">
+            <a href="{{ route('admin.payrolls.index') }}"
+                class="btn {{ Route::is('admin.payrolls.index') ? 'active' : '' }}">
                 Payroll Overview
             </a>
 
-            <a href="{{route('admin.payrolls.vessel.summary')}}" class="btn {{ Route::is('admin.payrolls.vessel.summary') ? 'active' : '' }}">
+            <a href="{{ route('admin.payrolls.vessel.summary') }}"
+                class="btn {{ Route::is('admin.payrolls.vessel.summary') ? 'active' : '' }}">
                 Ship-wish Payroll
             </a>
 
 
-            <a href="{{route('admin.payrolls.individual')}}" class="btn {{ Route::is('admin.payrolls.individual') ? 'active' : '' }}">
+            <a href="{{ route('admin.payrolls.individual') }}"
+                class="btn {{ Route::is('admin.payrolls.individual') ? 'active' : '' }}">
                 individual Payroll
             </a>
 
-             <a href="{{route('admin.payrolls.fleet.summary')}}" class="btn {{ Route::is('admin.payrolls.fleet.summary') ? 'active' : '' }}"> Fleet Summary </a>
-             
-            <a href="{{route('admin.payrolls.lists')}}" class="btn {{ Route::is('admin.payrolls.lists') ? 'active' : '' }}">
+            <a href="{{ route('admin.payrolls.fleet.summary') }}"
+                class="btn {{ Route::is('admin.payrolls.fleet.summary') ? 'active' : '' }}"> Fleet Summary </a>
+
+            <a href="{{ route('admin.payrolls.lists') }}"
+                class="btn {{ Route::is('admin.payrolls.lists') ? 'active' : '' }}">
                 Dispatch & Approvals
             </a>
-
-           
+            
+            <small> COORDINATION </small>
+            <a href="{{ route('admin.tasks.index') }}" class="btn {{ Route::is('admin.tasks.*') ? 'active' : '' }}">
+                Next-action queue
+            </a>
 
 
             <small> Role & Permission </small>
-                <a href="{{route('admin.users.index')}}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}"> Users </a>
+            <a href="{{ route('admin.users.index') }}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}">
+                Users </a>
 
-                <a href="{{ route('admin.roles.index') }}"
-                    class="btn {{ Route::is('admin.roles.*') ? 'active' : '' }}">
-                    Role
-                </a>
+            <a href="{{ route('admin.roles.index') }}" class="btn {{ Route::is('admin.roles.*') ? 'active' : '' }}">
+                Role
+            </a>
 
             <small> Others </small>
+
+            <a href="{{ route('admin.companies.index') }}"
+                class="btn {{ Route::is('admin.companies.*') ? 'active' : '' }}"> Company
+            </a>
 
             <a href="{{ route('admin.ranks.index') }}"
                 class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
@@ -326,9 +338,19 @@
             </div>
 
             <div class="actions">
+                <div>
+                    @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('companies.edit'))
+                        <select id="company" name="company">
+                            @foreach ($companies as $company)
+                                <option value="{{ $company->id }}" {{ $company->status == 1 ? 'selected' : '' }}>
+                                    {{ $company->name }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                </div>
 
                 <span class="badge warn">
-                    {{auth()->user()->name}}
+                    {{ auth()->user()->name }}
                 </span>
 
                 <!-- Notification -->
@@ -461,7 +483,7 @@
         });
 
         $(document).on('click', '.modal-btn', function() {
-            const target = $(this).data('target');
+            const target = $(this).data('target') ?? '#modal';
             const dialog = document.querySelector(target);
 
             if (dialog && !dialog.open) {
@@ -535,6 +557,26 @@
                 placeholder: 'Select / blank',
                 allowClear: true,
                 width: '100%'
+            });
+        });
+
+        $(document).on('change', '#company', function() {
+
+            let companyId = $(this).val();
+
+            $.ajax({
+                url: "{{ route('admin.companies.active') }}",
+                method: 'PATCH',
+                data: {
+                    company_id: companyId,
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function(response) {
+                    toastr.success(response.message);
+                },
+                error: function(xhr) {
+                    toastr.error(xhr.responseJSON?.message || 'Something went wrong.');
+                }
             });
 
         });

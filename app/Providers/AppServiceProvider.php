@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Company;
 use App\Models\Rank;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
@@ -40,9 +41,12 @@ class AppServiceProvider extends ServiceProvider
                 $unreadCount = 0;
             }
 
+            $companies = Company::get();
+
             $view->with([
                 'notifications' => $notifications,
                 'unreadCount' => $unreadCount,
+                'companies' => $companies,
             ]);
         });
 
@@ -51,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
                 'ranks',
                 Rank::where('status', true)
                     ->get()
+            );
+
+            $view->with(
+                'company', Company::where('status',1)->first()
             );
         });
     }

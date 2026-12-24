@@ -19,7 +19,7 @@ class PermissionSeeder extends Seeder
                 'create',
                 'edit',
                 'document_correction',
-                'approve',
+                'status_edit',
             ],
 
             'vacancies' => [
@@ -76,7 +76,21 @@ class PermissionSeeder extends Seeder
                 'delete',
             ],
 
+            'tasks' => [
+                'view',
+                'create',
+                'edit',
+                'delete',
+            ],
+            
             'users' => [
+                'view',
+                'create',
+                'edit',
+                'delete',
+            ],
+
+            'companies' => [
                 'view',
                 'create',
                 'edit',
