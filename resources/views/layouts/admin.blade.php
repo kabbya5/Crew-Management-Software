@@ -288,6 +288,10 @@
                 Next-action queue
             </a>
 
+            <a href="{{ route('admin.coordination-logs.index') }}" class="btn {{ Route::is('admin.coordination-logs.*') ? 'active' : '' }}">
+                Coordination logs
+            </a>
+
 
             <small> Role & Permission </small>
             <a href="{{ route('admin.users.index') }}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}">

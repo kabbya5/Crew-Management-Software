@@ -9,7 +9,11 @@
                 <div class="muted">Fresh Deck / Engine cadets; experienced recruitment follows a separate policy.</div>
             </div>
             <div class="actions">
-                <button class="primary btn modal-btn" data-target=".cadet-create">+ Register Cadet Program </button>
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.create'))
+                    <button type="button" class="primary btn modal-btn" data-target=".cadet-create">
+                        + Register Cadet Program
+                    </button>
+                @endif
             </div>
         </div>
         <div class="card">
@@ -117,22 +121,12 @@
 
                     <div class="form-group">
                         <label for="f-start-date">Start Date</label>
-                        <input
-                            type="date"
-                            id="f-start-date"
-                            name="start_date"
-                            value="{{ old('start_date') }}"
-                        >
+                        <input type="date" id="f-start-date" name="start_date" value="{{ old('start_date') }}">
                     </div>
 
                     <div class="form-group">
                         <label for="f-end-date">End Date</label>
-                        <input
-                            type="date"
-                            id="f-end-date"
-                            name="end_date"
-                            value="{{ old('end_date') }}"
-                        >
+                        <input type="date" id="f-end-date" name="end_date" value="{{ old('end_date') }}">
                     </div>
 
 
@@ -156,9 +150,7 @@
 @endsection
 
 @section('js')
-
     <script>
-        
         $(document).ready(function() {
             let timer;
 

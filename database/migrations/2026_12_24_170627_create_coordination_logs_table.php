@@ -13,6 +13,24 @@ return new class extends Migration
     {
         Schema::create('coordination_logs', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('crew_id')
+                ->nullable()
+                ->constrained('crews')
+                ->nullOnDelete();
+
+            $table->foreignId('user_id')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            $table->string('from_office');
+            $table->string('to_office');
+            $table->string('channel')->default('internal');
+
+            $table->dateTime('coordinated_at');
+            $table->text('note');
+
             $table->timestamps();
         });
     }

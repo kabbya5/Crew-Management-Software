@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ApplicationJoiningController;
 use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
 use App\Http\Controllers\Admin\CompanyController;
+use App\Http\Controllers\Admin\CoordinationLogController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PayrollController;
@@ -112,14 +113,38 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/crews/corrections/list', [CrewManagementController::class, 'crewCorrectionsList'])->name('crews.correction.list');
 
-    Route::controller(CadetProgramController::class)->prefix('cadet/programs')->name('cadet.program.')->group(function () {
-        Route::get('/active', 'active')->name('active');
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/store', 'store')->name('store');
-        Route::get('/{cadet}', 'view')->name('view');
-        Route::put('/{cadet}/update', 'update')->name('update');
-        Route::delete('/{cadet}/delete', 'destroy')->name('destroy');
+    Route::controller(CadetProgramController::class)
+    ->prefix('cadet/programs')
+    ->name('cadet.program.')
+    ->group(function () {
+
+        Route::get('/active', 'active')
+            ->name('active')
+            ->middleware('permission:cadets.view');
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:cadets.view');
+
+        Route::get('/create', 'create')
+            ->name('create')
+            ->middleware('permission:cadets.create');
+
+        Route::post('/store', 'store')
+            ->name('store')
+            ->middleware('permission:cadets.create');
+
+        Route::get('/{cadet}', 'view')
+            ->name('view')
+            ->middleware('permission:cadets.view');
+
+        Route::put('/{cadet}/update', 'update')
+            ->name('update')
+            ->middleware('permission:cadets.edit');
+
+        Route::delete('/{cadet}/delete', 'destroy')
+            ->name('destroy')
+            ->middleware('permission:cadets.delete');
     });
 
     Route::controller(CadetEnrollmentController::class)->prefix('cadet/enrollments')->name('cadet.enrollments.')->group(function () {
@@ -220,6 +245,29 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             Route::post('/', 'store')->name('store')->middleware('permission:tasks.create');
             Route::put('/{task}', 'update')->name('update')->middleware('permission:tasks.edit');
             Route::delete('/{task}', 'destroy')->name('destroy')->middleware('permission:tasks.delete');
+    });
+
+    Route::controller(CoordinationLogController::class)
+    ->prefix('coordination-logs')
+    ->name('coordination-logs.')
+    ->group(function () {
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:coordination_logs.view');
+
+        Route::post('/', 'store')
+            ->name('store')
+            ->middleware('permission:coordination_logs.create');
+
+        Route::put('/{coordinationLog}', 'update')
+            ->name('update')
+            ->middleware('permission:coordination_logs.edit');
+
+        Route::delete('/{coordinationLog}', 'destroy')
+            ->name('destroy')
+            ->middleware('permission:coordination_logs.delete');
+
     });
 
     Route::controller(CompanyController::class)
