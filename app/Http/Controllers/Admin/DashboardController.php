@@ -20,6 +20,9 @@ class DashboardController extends Controller
             ->get();
 
         $cadet = CadetProgram::where('status', 'active')->first();
+        if(!$cadet){
+            $cadet = CadetProgram::orderBy('id','desc')->first();
+        }
         $vacancy = Vacancy::where('status', 'open')->first();
         $onboard_counts = DB::table('crews')->where('status', 'onboarded')->count();
         $document_corrections = DB::table('crews')->where('status', 'document_correction')->count();

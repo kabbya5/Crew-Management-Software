@@ -8,9 +8,28 @@
                 <div class="muted">Fresh Deck / Engine cadets; experienced recruitment follows a separate policy.</div>
             </div>
             <div class="actions">
-                <a href="{{ route('admin.cadet.program.index') }}" class="btn"> Cadet List </a>
-                <button class="btn modal-btn" data-target=".cadet-edit">Edit batch / policy</button>
-                <button class="btn primary" data-target=".cadet-enrol" onclick="openModal()">+ Enrol cadet</button>
+
+                {{-- Cadet List --}}
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.view'))
+                    <a href="{{ route('admin.cadet.program.index') }}" class="btn">
+                        Cadet List
+                    </a>
+                @endif
+
+                {{-- Edit Batch / Policy --}}
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.edit'))
+                    <button type="button" class="btn modal-btn" data-target=".cadet-edit">
+                        Edit batch / policy
+                    </button>
+                @endif
+
+                {{-- Enrol Cadet --}}
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.enroll'))
+                    <button type="button" class="btn primary" data-target=".cadet-enrol" onclick="openModal()">
+                        + Enrol cadet
+                    </button>
+                @endif
+
             </div>
         </div>
         <div class="grid four">
@@ -18,10 +37,12 @@
                 <h1>{{ $cadet->capacity }}</h1>
             </div>
             <div class="card"><small>Deck seats</small>
-                <h1>{{ $cadet->enrollments()->where('status','enrolled')->where('cadet_type', 'deck')->count() ?? 0 }} / {{ $cadet->deck_seats }}</h1>
+                <h1>{{ $cadet->enrollments()->where('status', 'enrolled')->where('cadet_type', 'deck')->count() ?? 0 }} /
+                    {{ $cadet->deck_seats }}</h1>
             </div>
             <div class="card"><small>Engine seats</small>
-                <h1>{{ $cadet->enrollments()->where('status','enrolled')->where('cadet_type', 'engine')->count() ?? 0 }} / {{ $cadet->engine_seats }}
+                <h1>{{ $cadet->enrollments()->where('status', 'enrolled')->where('cadet_type', 'engine')->count() ?? 0 }} /
+                    {{ $cadet->engine_seats }}
                 </h1>
             </div>
             <div class="card"><small>Package BDT</small>
@@ -63,31 +84,61 @@
             <div class="card">
                 <div class="row">
                     <div>
-                        <h2>{{ $enrollment->crew->full_name }} <small>{{ ucfirst($enrollment->cadet_type) }} Cadet 
-                            <small class="good">{{$enrollment->status == 'enrolled' ? "(Enrolled)" : ''}}</small></small>
+                        <h2>{{ $enrollment->crew->full_name }} <small>{{ ucfirst($enrollment->cadet_type) }} Cadet
+                                <small
+                                    class="good">{{ $enrollment->status == 'enrolled' ? '(Enrolled)' : '' }}</small></small>
                         </h2><span class="badge ">{{ ucfirst($enrollment->status) }}</span><span
                             class="badge ">{{ $enrollment->crew->rank->name ?? 'None' }}</span>
                     </div>
                     <div class="actions">
-                        <a href="{{ route('admin.crews.view', $enrollment->crew_id) }}" class="btn">Profile</a>
-                        <button class="btn update-form modal-btn" data-target=".program-edit"
-                            data-enrolment='@json($enrollment)'
-                            data-url="{{ route('admin.cadet.enrollments.update', $enrollment->id) }}"> Program details
-                        </button>
-                        <a href="{{ route('admin.cadet.enrollments.attendance', $enrollment->id) }}"
-                            class="btn">Attendance</a>
 
-                        @if($enrollment->status == 'pending')
-                        <form action="{{route('admin.cadet.enrollments.cancel', $enrollment->id)}}" method="post">
-                            @csrf
-                            <button type="submit" class="btn danger"> Cancel </button>
-                        </form>
+                        {{-- Crew Profile --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.view'))
+                            <a href="{{ route('admin.crews.view', $enrollment->crew_id) }}" class="btn">
+                                Profile
+                            </a>
+                        @endif
 
-                        <form action="{{route('admin.cadet.enrollments.enroll', $enrollment->id)}}" method="post">
-                            @csrf
-                            <button type="submit" class="btn good"> Enroll </button>
-                        </form>
-                        @endif 
+                        {{-- Program Details --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.edit'))
+                            <button type="button" class="btn update-form modal-btn" data-target=".program-edit"
+                                data-enrolment='@json($enrollment)'
+                                data-url="{{ route('admin.cadet.enrollments.update', $enrollment->id) }}">
+                                Program details
+                            </button>
+                        @endif
+
+                        {{-- Attendance --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.attendance'))
+                            <a href="{{ route('admin.cadet.enrollments.attendance', $enrollment->id) }}" class="btn">
+                                Attendance
+                            </a>
+                        @endif
+
+                        @if ($enrollment->status == 'pending')
+                            {{-- Cancel --}}
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.cancle'))
+                                <form action="{{ route('admin.cadet.enrollments.cancel', $enrollment->id) }}"
+                                    method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn danger">
+                                        Cancel
+                                    </button>
+                                </form>
+                            @endif
+
+                            {{-- Enroll --}}
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.enroll'))
+                                <form action="{{ route('admin.cadet.enrollments.enroll', $enrollment->id) }}"
+                                    method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn good">
+                                        Enroll
+                                    </button>
+                                </form>
+                            @endif
+                        @endif
+
                     </div>
                 </div>
                 <div class="grid three" style="margin-top:15px">
