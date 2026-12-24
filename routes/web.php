@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VacancyController;
 use App\Http\Controllers\Admin\VesselController;
@@ -209,6 +210,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::put('/{user}/roles', 'updateRoles')
             ->name('roles.update')
             ->middleware('permission:users.edit');
+    });
+
+    Route::controller(TaskController::class)
+        ->prefix('tasks')
+        ->name('tasks.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index')->middleware('permission:tasks.view');
+            Route::post('/', 'store')->name('store')->middleware('permission:tasks.create');
+            Route::put('/{task}', 'update')->name('update')->middleware('permission:tasks.edit');
+            Route::delete('/{task}', 'destroy')->name('destroy')->middleware('permission:tasks.delete');
     });
 
     Route::controller(CompanyController::class)

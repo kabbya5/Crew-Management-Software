@@ -282,8 +282,11 @@
                 class="btn {{ Route::is('admin.payrolls.lists') ? 'active' : '' }}">
                 Dispatch & Approvals
             </a>
-
-
+            
+            <small> COORDINATION </small>
+            <a href="{{ route('admin.tasks.index') }}" class="btn {{ Route::is('admin.tasks.*') ? 'active' : '' }}">
+                Next-action queue
+            </a>
 
 
             <small> Role & Permission </small>
@@ -480,7 +483,7 @@
         });
 
         $(document).on('click', '.modal-btn', function() {
-            const target = $(this).data('target');
+            const target = $(this).data('target') ?? '#modal';
             const dialog = document.querySelector(target);
 
             if (dialog && !dialog.open) {

@@ -182,8 +182,8 @@
                             <span id="password-required">*</span>
                         </label>
 
-                        <input type="password" name="password" id="f-password" placeholder="Enter password" minlength="8"
-                            autocomplete="new-password">
+                        <input type="password" name="password" id="f-password" placeholder="Enter password"
+                            minlength="8" autocomplete="new-password">
 
                         <small class="muted" id="password-help">
                             Minimum 8 characters.

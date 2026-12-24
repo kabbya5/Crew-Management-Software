@@ -75,6 +75,13 @@ class PermissionSeeder extends Seeder
                 'edit',
                 'delete',
             ],
+
+            'tasks' => [
+                'view',
+                'create',
+                'edit',
+                'delete',
+            ],
             
             'users' => [
                 'view',
