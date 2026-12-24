@@ -5,6 +5,7 @@
             <div class="cvDocument" id="cvDocument">
                 <div class="cvpage">
                     <div class="" style="display: flex;justify-content:end;margin-bottom:10px">
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('status_edit'))
                         <div class="field" style="margin-right: 10px;width:150px">
                             <select  class="crew-status" data-id="{{ $crew->id }}"
                                 data-url="{{ route('admin.crews.status.update', $crew->id) }}">
@@ -28,6 +29,10 @@
                                     Applied
                                 </option>
 
+                                <option value="home" @selected($crew->status == 'home')>
+                                    Home Crew
+                                </option>
+
                                 <option value="rollback" @selected($crew->status == 'rollback')>
                                     Rollback
                                 </option>
@@ -35,12 +40,15 @@
 
                             <small class="status-message"></small>
                         </div>
+                        @endif
                         
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('document_correction'))
                         <a class="btn primary" href="{{ route('admin.crews.correction', $crew->id) }}
                             style="margin-left: 10px"">
                             <i class="fa-solid fa-pen-to-square"></i>
                             Correction Request
                         </a>
+                        @endif
 
                         <a class="btn secondary" href="{{ route('admin.crews.print', $crew->id) }}" target="_blank"
                             style="margin-left: 10px">
@@ -50,11 +58,9 @@
                     </div>
                     <div class="cvbrand">
                         <div>
-                            <h1 id="pBrand">CENTRAL CREW PROFILE</h1>
-                            <span id="pBrandTag">
-                                STANDARDIZED SEAFARER
-                                CURRICULUM VITAE
-                            </span>
+                            <h1 id="pBrand">{{$company->name}}</h1>
+                            <span id="pBrandTag">{{$company->address}}</span> <br>
+                            <span id="pBrandTag">{{$company->phone}} - {{$company->email}}</span>
                         </div>
                         <div class="cv-brandmark" id="pMark">CV</div>
                     </div>

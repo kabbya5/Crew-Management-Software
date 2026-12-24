@@ -9,9 +9,11 @@
                 </div>
             </div>
             <div class="actions">
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.create'))
                 <a class="btn primary" href="{{ route('crews.create', ['admin_create' => 1]) }}">
                     + Register crew
                 </a>
+                @endif
             </div>
         </div>
         <div class="card">

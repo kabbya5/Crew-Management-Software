@@ -8,8 +8,10 @@
                 <div class="muted"> crew, ID — CV contract ।</div>
             </div>
             <div class="actions">
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.create'))
                 <a href="{{ route('crews.create', ['admin_create' => 1]) }}" class="btn primary" onclick="editCrew()">+
                     Register crew</a>
+                @endif
             </div>
         </div>
         <div class="notice warn"><b>Developer prototype / :</b> software visual workflow reference। Changes stay in

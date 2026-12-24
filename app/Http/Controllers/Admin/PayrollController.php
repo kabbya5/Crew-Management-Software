@@ -11,6 +11,7 @@ use App\Models\Vessel;
 use Carbon\Carbon;
 use App\Exports\PayrollExport;
 use App\Exports\PayrollSummaryExport;
+use App\Models\Company;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -569,6 +570,8 @@ class PayrollController extends Controller
             ($validated['vessel_id'] ?? 'All_Vessels') . '_' .
             $validated['year'] . '_' .
             str_pad($validated['month'], 2, '0', STR_PAD_LEFT);
+        
+        $company = Company::where('status', '1')->first();
 
         // Excel export
         if ($validated['type'] === 'excel') {
@@ -579,7 +582,8 @@ class PayrollController extends Controller
                     $total,
                     $monthName,
                     $validated['year'],
-                    $vesselName
+                    $vesselName,
+                    $company
                 ),
                 $fileName . '.xlsx'
             );
@@ -593,7 +597,8 @@ class PayrollController extends Controller
                 'total',
                 'monthName',
                 'validated',
-                'vesselName'
+                'vesselName',
+                'company'
             )
         )->setPaper('a4', 'landscape');
 

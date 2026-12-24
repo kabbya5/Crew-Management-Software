@@ -1,10 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="{{ asset('asset/css/admin.css') }}">
+
     <title>Salary Payslip - {{ $salary->crew?->full_name }}</title>
 
     <style>
@@ -21,6 +24,7 @@
             font-size: 13px;
         }
 
+        /* Print Actions */
         .print-actions {
             display: flex;
             justify-content: center;
@@ -46,6 +50,7 @@
             color: #172033;
         }
 
+        /* Main Container */
         .print-container {
             max-width: 850px;
             margin: 20px auto;
@@ -54,39 +59,64 @@
             box-shadow: 0 5px 25px rgba(0, 0, 0, .08);
         }
 
+        /* Company Header */
         .brand {
+            position: relative;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             border-bottom: 3px solid #172033;
             padding-bottom: 20px;
             margin-bottom: 25px;
+            min-height: 120px;
         }
 
-        .brand h1 {
+        .brand-company {
+            text-align: center;
+            width: 100%;
+            padding: 0 100px;
+        }
+
+        .brand-company .company-logo {
+            max-width: 110px;
+            max-height: 60px;
+            object-fit: contain;
+            margin-bottom: 7px;
+        }
+
+        .brand-company h1 {
             margin: 0;
             font-size: 25px;
             letter-spacing: 1px;
+            color: #172033;
         }
 
-        .brand p {
-            margin: 6px 0 0;
+        .brand-company p {
+            margin: 5px 0 0;
             color: #667085;
-            font-size: 12px;
+            font-size: 11px;
+            line-height: 1.5;
         }
 
-        .brand-mark {
-            width: 65px;
-            height: 65px;
-            border: 2px solid #172033;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 23px;
-            font-weight: bold;
-            border-radius: 8px;
+        /* Crew Photo */
+        .brand .photo {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 75px;
+            height: 85px;
+            overflow: hidden;
+            border: 1px solid #e1e5eb;
+            border-radius: 5px;
         }
 
+        .brand .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Document Title */
         .document-title {
             text-align: center;
             margin: 25px 0;
@@ -103,6 +133,7 @@
             margin: 0;
         }
 
+        /* Sections */
         .section {
             margin-top: 25px;
             break-inside: avoid;
@@ -119,6 +150,7 @@
             letter-spacing: .5px;
         }
 
+        /* Information Grid */
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -142,6 +174,7 @@
             font-weight: 600;
         }
 
+        /* Tables */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -184,6 +217,7 @@
             font-weight: bold;
         }
 
+        /* Payment Summary */
         .payment-summary {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -216,6 +250,7 @@
             color: #027a48;
         }
 
+        /* Status */
         .status {
             display: inline-block;
             padding: 5px 12px;
@@ -237,6 +272,7 @@
             color: #b42318;
         }
 
+        /* Notes */
         .notes {
             border: 1px solid #e1e5eb;
             background: #f8fafc;
@@ -245,6 +281,7 @@
             border-radius: 4px;
         }
 
+        /* Signatures */
         .signatures {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -262,6 +299,7 @@
             color: #667085;
         }
 
+        /* Footer */
         .footer {
             border-top: 1px solid #e1e5eb;
             margin-top: 35px;
@@ -272,6 +310,7 @@
             font-size: 10px;
         }
 
+        /* Print */
         @media print {
 
             @page {
@@ -360,7 +399,9 @@
         };
 
         $formatDate = function ($date) {
-            return $date ? \Carbon\Carbon::parse($date)->format('d M Y') : 'N/A';
+            return $date
+                ? \Carbon\Carbon::parse($date)->format('d M Y')
+                : 'N/A';
         };
 
         $approvalHistory = [
@@ -392,6 +433,7 @@
         ];
     @endphp
 
+    {{-- Print Actions --}}
     <div class="print-actions">
         <button type="button" class="print-btn" onclick="window.print()">
             Print Payslip
@@ -404,25 +446,59 @@
 
     <div class="print-container">
 
-        {{-- HEADER --}}
+        {{-- COMPANY HEADER --}}
         <div class="brand">
-            <div>
-                <h1>MARITIME HRMS</h1>
-                <p>Crew Management & Payroll Department</p>
+
+            <div class="brand-company">
+
+                {{-- Company Logo --}}
+                @if($company?->logo && file_exists(public_path($company->logo)))
+                    <div>
+                        <img
+                            src="{{ asset($company->logo) }}"
+                            alt="{{ $company->name }} Logo"
+                            class="company-logo"
+                        >
+                    </div>
+                @endif
+
+                {{-- Company Name --}}
+                <h1>
+                    {{ $company?->name ?? 'MARITIME HRMS' }}
+                </h1>
+
+                {{-- Company Address --}}
+                @if($company?->address)
+                    <p>
+                        {{ $company->address }}
+                    </p>
+                @endif
+
+                {{-- Company Phone and Email --}}
+                @if($company?->phone || $company?->email)
+                    <p>
+                        @if($company?->phone)
+                            Phone: {{ $company->phone }}
+                        @endif
+
+                        @if($company?->phone && $company?->email)
+                            &nbsp; | &nbsp;
+                        @endif
+
+                        @if($company?->email)
+                            Email: {{ $company->email }}
+                        @endif
+                    </p>
+                @endif
+
                 <p>Individual Crew Salary Statement</p>
+
             </div>
-
-            <div class="photo" id="cvCrewPhoto">
-
-                                @if($crew->photo)
-                                    <img src="{{ asset($crew->photo) }}" alt="Crew Photo">
-                                @endif
-
-                            </div>
         </div>
 
         {{-- DOCUMENT TITLE --}}
         <div class="document-title">
+
             <h2>Salary Payslip</h2>
 
             <p>
@@ -434,15 +510,16 @@
             </p>
 
             <p style="margin-top: 10px;">
-                <span
-                    class="status {{ in_array($salary->status, ['rejected', 'cancelled']) ? 'rejected' : (in_array($salary->status, ['draft', 'pending']) ? 'pending' : '') }}">
+                <span class="status {{ in_array($salary->status, ['rejected', 'cancelled']) ? 'rejected' : (in_array($salary->status, ['draft', 'pending']) ? 'pending' : '') }}">
                     {{ ucfirst(str_replace('_', ' ', $salary->status)) }}
                 </span>
             </p>
+
         </div>
 
         {{-- 01 CREW INFORMATION --}}
         <section class="section">
+
             <h3>01 · Crew Information</h3>
 
             <div class="info-grid">
@@ -454,7 +531,9 @@
 
                 <div class="info-item">
                     <label>Crew ID</label>
-                    <strong>{{ $crew?->crew_code ?? ($crew?->crew_id ?? 'N/A') }}</strong>
+                    <strong>
+                        {{ $crew?->crew_code ?? ($crew?->crew_id ?? 'N/A') }}
+                    </strong>
                 </div>
 
                 <div class="info-item">
@@ -474,14 +553,18 @@
 
                 <div class="info-item">
                     <label>Payroll Reference</label>
-                    <strong>PY-{{ str_pad($salary->id, 4, '0', STR_PAD_LEFT) }}</strong>
+                    <strong>
+                        PY-{{ str_pad($salary->id, 4, '0', STR_PAD_LEFT) }}
+                    </strong>
                 </div>
 
             </div>
+
         </section>
 
         {{-- 02 VESSEL & CONTRACT --}}
         <section class="section">
+
             <h3>02 · Vessel & Contract Information</h3>
 
             <div class="info-grid">
@@ -517,13 +600,16 @@
                 </div>
 
             </div>
+
         </section>
 
         {{-- 03 SALARY BREAKDOWN --}}
         <section class="section">
+
             <h3>03 · Salary Breakdown</h3>
 
             <table class="salary-table">
+
                 <thead>
                     <tr>
                         <th>Description</th>
@@ -532,6 +618,7 @@
                 </thead>
 
                 <tbody>
+
                     <tr>
                         <td>Contract Salary</td>
                         <td>{{ number_format($contractSalary, 2) }}</td>
@@ -576,12 +663,16 @@
                         <td>NET PAYABLE</td>
                         <td>{{ number_format($netSalary, 2) }}</td>
                     </tr>
+
                 </tbody>
+
             </table>
+
         </section>
 
         {{-- 04 PAYMENT SUMMARY --}}
         <section class="section">
+
             <h3>04 · Payment Summary</h3>
 
             <div class="payment-summary">
@@ -602,13 +693,16 @@
                 </div>
 
             </div>
+
         </section>
 
         {{-- 05 APPROVAL HISTORY --}}
         <section class="section">
+
             <h3>05 · Payroll Approval History</h3>
 
             <table class="approval-table">
+
                 <thead>
                     <tr>
                         <th>Process</th>
@@ -618,57 +712,85 @@
                 </thead>
 
                 <tbody>
+
                     @foreach ($approvalHistory as $approval)
                         <tr>
-                            <td><strong>{{ $approval['title'] }}</strong></td>
+                            <td>
+                                <strong>{{ $approval['title'] }}</strong>
+                            </td>
+
                             <td>{{ $approval['user'] ?? 'N/A' }}</td>
+
                             <td>{{ $formatDate($approval['date']) }}</td>
                         </tr>
                     @endforeach
+
                 </tbody>
+
             </table>
+
         </section>
 
         {{-- 06 NOTES --}}
         @if ($salary->notes)
+
             <section class="section">
+
                 <h3>06 · Payroll Notes</h3>
 
                 <div class="notes">
                     {{ $salary->notes }}
                 </div>
+
             </section>
+
         @endif
 
         {{-- SIGNATURES --}}
         <div class="signatures">
-            <div class="signature">Prepared By</div>
-            <div class="signature">Authorized By</div>
-            <div class="signature">Received / Confirmed By</div>
+
+            <div class="signature">
+                Prepared By
+            </div>
+
+            <div class="signature">
+                Authorized By
+            </div>
+
+            <div class="signature">
+                Received / Confirmed By
+            </div>
+
         </div>
 
         {{-- FOOTER --}}
         <div class="footer">
-            <span>MARITIME HRMS · Individual Crew Payslip</span>
+
+            <span>
+                {{ $company?->name ?? 'MARITIME HRMS' }} · Individual Crew Payslip
+            </span>
 
             <span>
                 Generated: {{ now()->format('d M Y, h:i A') }}
             </span>
+
         </div>
 
     </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const print = @json($print ?? null);
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
-        if (print === 'print') {
-            setTimeout(function () {
-                window.print();
-            }, 500);
-        }
-    });
-</script>
+            const print = @json($print ?? null);
+
+            if (print === 'print') {
+                setTimeout(function () {
+                    window.print();
+                }, 500);
+            }
+
+        });
+    </script>
 
 </body>
 

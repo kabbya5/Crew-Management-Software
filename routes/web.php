@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ApplicationJoiningController;
 use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
+use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CrewManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PayrollController;
@@ -98,11 +99,11 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index')->middleware('permission:crews.view');
-    Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded');
-    Route::get('/crews/document/corrections', [CrewManagementController::class, 'documentCorrections'])->name('crews.document.corrections');
-    Route::get('/crews/document/corrections/alert', [CrewManagementController::class, 'documentCorrectionsAlert'])->name('crews.document.corrections.alert');
-    Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list');
-    Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view');
+    Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded')->middleware('permission:crews.view');;
+    Route::get('/crews/document/corrections', [CrewManagementController::class, 'documentCorrections'])->name('crews.document.corrections')->middleware('permission:crews.view');;
+    Route::get('/crews/document/corrections/alert', [CrewManagementController::class, 'documentCorrectionsAlert'])->name('crews.document.corrections.alert')->middleware('permission:crews.view');;
+    Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list')->middleware('permission:crews.view');;
+    Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view')->middleware('permission:crews.view');;
     Route::get('/crews/{crew}/print', [CrewManagementController::class, 'print'])->name('crews.print');
     Route::get('/crews/cv/correction/request/{crew}', [CrewManagementController::class, 'correctionRequest'])->name('crews.correction');
     Route::post('/crew/cv/correction/request/{crew}/stoe', [CrewManagementController::class, 'correctionStore'])->name('crews.correction.store');
@@ -208,6 +209,32 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::put('/{user}/roles', 'updateRoles')
             ->name('roles.update')
             ->middleware('permission:users.edit');
+    });
+
+    Route::controller(CompanyController::class)
+    ->prefix('companies')
+    ->name('companies.')
+    ->group(function () {
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:companies.view');
+
+        Route::post('/', 'store')
+            ->name('store')
+            ->middleware('permission:companies.create');
+
+        Route::put('/{company}', 'update')
+            ->name('update')
+            ->middleware('permission:companies.edit');
+
+        Route::patch('/active', 'active')
+            ->name('active')
+            ->middleware('permission:companies.edit');
+
+        Route::delete('/{company}/delete', 'destroy')
+            ->name('destroy')
+            ->middleware('permission:companies.delete');
     });
 
     Route::resource('ranks', RankController::class)
