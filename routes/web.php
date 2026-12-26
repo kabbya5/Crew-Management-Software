@@ -20,7 +20,10 @@ use App\Models\CadetProgram;
 use App\Models\Vacancy;
 
 Route::get('/', function () {
-    $vacancies = Vacancy::orderBy('id', 'desc')->paginate(15);
+    if (auth()->check()) {
+        return redirect()->route('home');
+    }
+    $vacancies = Vacancy::orderBy('is_pinned','desc')->orderBy('id', 'desc')->paginate(15);
     $cadets = CadetProgram::orderBy('id', 'desc')->paginate(15);
     return view('welcome', compact('vacancies', 'cadets'));
 });
@@ -312,7 +315,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             ->name('update')
             ->middleware('permission:vessels.edit');
         
-        Route::put('/{vessel}/delete', 'destroy')
+        Route::delete('/{vessel}/delete', 'destroy')
             ->name('destroy')
             ->middleware('permission:vessels.delete');
     });

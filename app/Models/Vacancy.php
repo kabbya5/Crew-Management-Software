@@ -8,11 +8,10 @@ class Vacancy extends Model
 {
     protected $fillable = [
         'vacancy_code',
-        'title',
+        'deadline',
         'client',
         'vessel_id',
         'rank_id',
-        'nationality',
         'min_months',
         'salary',
         'slots',
@@ -22,12 +21,13 @@ class Vacancy extends Model
         'port',
         'status',
         'notes',
+        'is_pinned'
     ];
 
     protected function casts(): array
     {
         return [
-            'joining' => 'date',
+            'deadline' => 'date',
             'min_months' => 'decimal:2',
             'salary' => 'decimal:2',
         ];

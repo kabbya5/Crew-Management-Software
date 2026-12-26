@@ -5,15 +5,29 @@
             <div>
                 <div class="eyebrow">Principal demand</div>
                 <h1>Vacancies &amp; matching</h1>
-                <div class="muted">Match results are advisory; screening and principal approval remain mandatory.</div>
+
             </div>
             <div class="actions">
+                @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vessels.create'))
+                    <div class="actions">
+                        <button type="button" class="btn primary modal-btn" data-target=".vessel-modal" data-vessel="{}">
+
+                            + New Vessel
+
+                        </button>
+                    </div>
+                @endif
+
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vacancies.create'))
                     <button type="button" class="primary btn modal-btn" data-vacancy="{}" data-target=".vacancy-modal">
                         + New vacancy
                     </button>
                 @endif
             </div>
+        </div>
+        <div class="muted">
+            Create or select a vessel before creating a vacancy. If the vessel does not exist, register it first, then
+            proceed with vacancy creation.
         </div>
         <div class="card">
             <div class="tablewrap">
@@ -32,7 +46,6 @@
                         @forelse($vacancies as $vacancy)
                             <tr>
                                 <td>
-                                    <strong>{{ $vacancy->title }}</strong><br>
                                     {{ $vacancy->client }}
                                     <br>
                                     <small>{{ $vacancy->vacancy_code }}</small>
@@ -48,7 +61,7 @@
                                 <td>
                                     USD {{ number_format($vacancy->salary ?? 0, 2) }}
                                     <br>
-                                    {{ $vacancy->joining?->format('Y-m-d') ?? 'Not specified' }}
+                                    {{ $vacancy->deadline?->format('Y-m-d') ?? 'Not specified' }}
                                 </td>
 
                                 <td>
@@ -134,11 +147,8 @@
                 </table>
             </div>
         </div>
-        <footer>MARITIME UNIFIED HRMS • Developer reference v1.0 • Local browser data only. No real login, cloud sharing,
-            banking or file storage.</footer>
+
     </div>
-
-
 
     <dialog id="modal" class="vacancy-modal">
         <form id="editor" method="POST">
@@ -147,7 +157,7 @@
             <input type="hidden" name="_method" id="form-method" value="POST">
 
             <div class="modalhead">
-                <h2 id="modal-title" style="margin:0">New vacancy</h2>
+                <h2 id="modal-title" style="margin:0">New Vacancy</h2>
                 <button class="btn" type="button" onclick="closeModal()">✕</button>
             </div>
 
@@ -155,19 +165,13 @@
                 <div class="error" id="formerror" role="alert"></div>
 
                 <div class="formgrid">
-
                     <div>
-                        <label>Vacancy title *</label>
-                        <input id="f-title" name="title" required>
-                    </div>
-
-                    <div>
-                        <label>Principal / client *</label>
+                        <label>Principal / Client *</label>
                         <input id="f-client" name="client" required>
                     </div>
 
                     <div>
-                        <label>Vessel name *</label>
+                        <label>Vessel Name *</label>
                         <select id="f-vessel" name="vessel_id" required>
                             <option value="">Select Vessel</option>
 
@@ -180,7 +184,7 @@
                     </div>
 
                     <div>
-                        <label>Required rank *</label>
+                        <label>Required Rank *</label>
                         <select id="f-rank_id" name="rank_id" required>
                             @foreach ($ranks as $rank)
                                 <option value="{{ $rank->id }}">{{ $rank->name }}</option>
@@ -189,73 +193,266 @@
                     </div>
 
                     <div>
-                        <label>Nationality requirement</label>
-                        <select id="f-nationality" name="nationality">
-                            @foreach (['Any', 'Bangladesh', 'India', 'Myanmar', 'Philippines', 'Indonesia', 'Vietnam', 'China', 'Sri Lanka', 'Other'] as $nationality)
-                                <option value="{{ $nationality }}">{{ $nationality }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Minimum rank months</label>
+                        <label>Minimum Rank Months</label>
                         <input id="f-min_months" name="min_months" type="number" min="0" step="any">
                     </div>
 
                     <div>
-                        <label>Monthly salary USD</label>
+                        <label>Monthly Salary USD</label>
                         <input id="f-salary" name="salary" type="number" min="0" step="any">
                     </div>
 
                     <div>
-                        <label>Number of positions *</label>
+                        <label>Number of Positions *</label>
                         <input id="f-slots" name="slots" type="number" min="1" required>
                     </div>
 
                     <div>
-                        <label>Expected joining date</label>
-                        <input id="f-joining" name="joining" type="date">
+                        <label>Deadline</label>
+                        <input id="f-deadline" name="deadline" type="date">
                     </div>
 
                     <div>
                         <label>Contract duration months</label>
-                        <input id="f-contract_months" name="contract_months" type="number" min="0">
+                        <input id="f-contract_months" name="contract_months" type="text">
                     </div>
 
                     <div>
-                        <label>Joining port</label>
+                        <label>Joining Port</label>
                         <input id="f-port" name="port">
                     </div>
 
                     <div>
-                        <label>Vacancy status</label>
+                        <label>Vacancy Status</label>
                         <select id="f-status" name="status">
                             <option value="Open">Open</option>
                             <option value="On hold">On hold</option>
                             <option value="Closed">Closed</option>
                         </select>
                     </div>
-
+                    
                     <div class="full">
-                        <label>Principal / client notes</label>
+                        <label>Principal / Client Notes</label>
                         <textarea id="f-notes" name="notes"></textarea>
                     </div>
 
+                    @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vessels.is_pinned'))
+                    <div>
+                        <label>
+                            <input type="checkbox" id="f-is_pinned" name="is_pinned" value="0">
+                            Pin This Vacancy
+                        </label>
+                    </div>
+                    @endif 
                 </div>
             </div>
 
             <div class="modalfoot">
                 <button class="btn" type="button" onclick="closeModal()">Cancel</button>
                 <button class="btn primary" type="submit" id="submit-btn">
-                    Save vacancy
+                    Save Vacancy
                 </button>
             </div>
 
         </form>
     </dialog>
+
+    {{-- Add / Edit Vessel Modal --}}
+    <dialog class="vessel-modal">
+
+        <form id="editor" method="POST" action="{{ route('admin.vessels.store') }}">
+
+            @csrf
+
+            <input type="hidden" name="_method" id="form-method" value="POST">
+
+            <div class="modalhead">
+
+                <h2 id="modal-title" style="margin:0">
+                    New Vessel
+                </h2>
+
+                <button class="btn" type="button" onclick="closeModal('.vessel-modal')">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="modalbody">
+
+                <div class="error" id="formerror" role="alert"></div>
+
+                <div class="formgrid">
+
+                    <div class="full">
+                        <label>Vessel Name *</label>
+
+                        <input type="text" name="name" id="f-name" placeholder="Enter vessel name" required>
+                    </div>
+
+                    <div>
+                        <label>IMO Number</label>
+
+                        <input type="text" name="imo_number" id="f-imo_number" placeholder="Example: 9876543">
+                    </div>
+
+                    <div>
+                        <label>Vessel Type</label>
+
+                        <select name="vessel_type" id="f-vessel_type">
+                            <option value="">Select Vessel Type</option>
+                            <option value="Bulk Carrier">Bulk Carrier</option>
+                            <option value="Container Ship">Container Ship</option>
+                            <option value="General Cargo Ship">General Cargo Ship</option>
+                            <option value="Multipurpose Vessel (MPP)">Multipurpose Vessel (MPP)</option>
+                            <option value="Heavy Lift Vessel">Heavy Lift Vessel</option>
+                            <option value="Reefer Vessel">Reefer Vessel</option>
+
+                            <option value="Crude Oil Tanker">Crude Oil Tanker</option>
+                            <option value="Product Tanker">Product Tanker</option>
+                            <option value="Chemical Tanker">Chemical Tanker</option>
+                            <option value="Oil/Chemical Tanker">Oil/Chemical Tanker</option>
+                            <option value="Asphalt Tanker">Asphalt Tanker</option>
+                            <option value="Bunker Tanker">Bunker Tanker</option>
+
+                            <option value="LNG Carrier">LNG Carrier</option>
+                            <option value="LPG Carrier">LPG Carrier</option>
+                            <option value="Ethylene Carrier">Ethylene Carrier</option>
+                            <option value="Ammonia Carrier">Ammonia Carrier</option>
+                            <option value="Liquid CO₂ Carrier">Liquid CO₂ Carrier</option>
+
+                            <option value="Platform Supply Vessel (PSV)">Platform Supply Vessel (PSV)</option>
+                            <option value="Anchor Handling Tug Supply (AHTS)">Anchor Handling Tug Supply (AHTS)</option>
+                            <option value="Offshore Supply Vessel (OSV)">Offshore Supply Vessel (OSV)</option>
+                            <option value="Diving Support Vessel (DSV)">Diving Support Vessel (DSV)</option>
+                            <option value="Crew Transfer Vessel (CTV)">Crew Transfer Vessel (CTV)</option>
+                            <option value="Emergency Response and Rescue Vessel (ERRV)">Emergency Response and Rescue
+                                Vessel (ERRV)</option>
+                            <option value="Service Operation Vessel (SOV)">Service Operation Vessel (SOV)</option>
+
+                            <option value="FPSO">FPSO</option>
+                            <option value="FSO">FSO</option>
+                            <option value="FSRU">FSRU</option>
+                            <option value="FLNG">FLNG</option>
+                            <option value="Drillship">Drillship</option>
+                            <option value="Jack-up Rig">Jack-up Rig</option>
+                            <option value="Semi-submersible Rig">Semi-submersible Rig</option>
+
+                            <option value="Cruise Ship">Cruise Ship</option>
+                            <option value="Passenger Ferry">Passenger Ferry</option>
+                            <option value="Ro-Pax Vessel">Ro-Pax Vessel</option>
+                            <option value="Ocean Liner">Ocean Liner</option>
+                            <option value="High-Speed Passenger Craft">High-Speed Passenger Craft</option>
+                            <option value="River Cruise Vessel">River Cruise Vessel</option>
+
+                            <option value="Ro-Ro Cargo Vessel">Ro-Ro Cargo Vessel</option>
+                            <option value="Pure Car Carrier (PCC)">Pure Car Carrier (PCC)</option>
+                            <option value="Pure Car and Truck Carrier (PCTC)">Pure Car and Truck Carrier (PCTC)
+                            </option>
+                            <option value="Livestock Carrier">Livestock Carrier</option>
+                            <option value="Cement Carrier">Cement Carrier</option>
+                            <option value="Woodchip Carrier">Woodchip Carrier</option>
+                            <option value="Log Carrier">Log Carrier</option>
+
+                            <option value="Harbour Tug">Harbour Tug</option>
+                            <option value="Ocean-going Tug">Ocean-going Tug</option>
+                            <option value="Pusher Tug">Pusher Tug</option>
+                            <option value="Cargo Barge">Cargo Barge</option>
+                            <option value="Tank Barge">Tank Barge</option>
+                            <option value="Inland Cargo Vessel">Inland Cargo Vessel</option>
+                            <option value="Landing Craft">Landing Craft</option>
+
+                            <option value="Dredger">Dredger</option>
+                            <option value="Cable Laying Vessel">Cable Laying Vessel</option>
+                            <option value="Pipe Laying Vessel">Pipe Laying Vessel</option>
+                            <option value="Crane Vessel">Crane Vessel</option>
+                            <option value="Survey Vessel">Survey Vessel</option>
+                            <option value="Research Vessel">Research Vessel</option>
+                            <option value="Salvage Vessel">Salvage Vessel</option>
+                            <option value="Wind Turbine Installation Vessel">Wind Turbine Installation Vessel</option>
+                            <option value="Icebreaker">Icebreaker</option>
+
+                            <option value="Fishing Trawler">Fishing Trawler</option>
+                            <option value="Longliner">Longliner</option>
+                            <option value="Purse Seiner">Purse Seiner</option>
+                            <option value="Factory Fishing Vessel">Factory Fishing Vessel</option>
+                            <option value="Fish Carrier">Fish Carrier</option>
+
+                            <option value="Aircraft Carrier">Aircraft Carrier</option>
+                            <option value="Destroyer">Destroyer</option>
+                            <option value="Frigate">Frigate</option>
+                            <option value="Corvette">Corvette</option>
+                            <option value="Submarine">Submarine</option>
+                            <option value="Patrol Vessel">Patrol Vessel</option>
+                            <option value="Coast Guard Vessel">Coast Guard Vessel</option>
+                            <option value="Naval Auxiliary Vessel">Naval Auxiliary Vessel</option>
+
+                            <option value="Yacht">Yacht</option>
+                            <option value="Superyacht">Superyacht</option>
+                            <option value="Sailing Yacht">Sailing Yacht</option>
+                            <option value="Motor Yacht">Motor Yacht</option>
+                            <option value="Pleasure Craft">Pleasure Craft</option>
+
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div id="other-vessel-wrapper" style="display: none;">
+                        <label for="f-other_vessel_type">Specify Vessel Type</label>
+                        <input type="text" name="other_vessel_type" id="f-other_vessel_type"
+                            placeholder="Enter vessel type">
+                    </div>
+
+                    <div class="full">
+                        <label>Flag / Country</label>
+
+                        <input type="text" name="flag" id="f-flag" placeholder="Example: Panama">
+                    </div>
+
+                    <div class="full">
+                        <label>Status</label>
+
+                        <select name="status" id="f-status">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modalfoot">
+
+                <button class="btn" type="button" onclick="closeModal('.vessel-modal')">
+                    Cancel
+                </button>
+
+                <button class="btn primary" type="submit" id="submit-btn">
+                    Save Vessel
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
 @endsection
 @section('js')
     <script>
+        $('#f-vessel_type').on('change', function() {
+            const isOther = $(this).val() === 'Other';
+
+            $('#other-vessel-wrapper').toggle(isOther);
+
+            $('#f-other_vessel_type')
+                .prop('required', isOther);
+
+            if (!isOther) {
+                $('#f-other_vessel_type').val('');
+            }
+        });
+
         $(document).ready(function() {
 
             const $modal = $('.vacancy-modal');
@@ -292,6 +489,10 @@
                 },
 
                 minimumInputLength: 1
+            });
+
+            $('#f-is_pinned').on('change', function () {
+                $(this).val(this.checked ? 1 : 0);
             });
 
 
@@ -336,19 +537,18 @@
 
                 // Field mapping
                 let fields = {
-                    title: 'title',
                     client: 'client',
                     rank_id: 'rank_id',
                     type: 'type',
-                    nationality: 'nationality',
                     min_months: 'min_months',
                     salary: 'salary',
                     slots: 'slots',
-                    joining: 'joining',
+                    deadline: 'deadline',
                     contract_months: 'contract_months',
                     port: 'port',
                     status: 'status',
-                    notes: 'notes'
+                    notes: 'notes',
+                    is_pinned:'is_pinned',
                 };
 
                 // Populate normal fields
@@ -356,7 +556,15 @@
 
                     let value = vacancy[dbField] ?? '';
 
-                    if (inputName === 'joining' && value) {
+                    if (inputName === 'is_pinned') {
+                        $('#f-is_pinned').val(Number(value));
+                        $form.find('[name="is_pinned"]')
+                            .prop('checked', Number(value) === 1);
+
+                        return;
+                    }
+
+                    if (inputName === 'deadline' && value) {
                         value = value.substring(0, 10);
                     }
 
@@ -378,19 +586,7 @@
 
                 }
 
-                // Open modal
-                $modal[0].showModal();
-
             });
-
-
-            // Close modal
-            window.closeModal = function() {
-
-                $modal[0].close();
-
-            };
-
         });
     </script>
 @endsection

@@ -67,6 +67,10 @@ class VesselController extends Controller
             'status' => ['required', 'boolean'],
         ]);
 
+        $validated['vessel_type'] = $request->vessel_type === 'Other'
+                        ? $request->other_vessel_type
+                        : $request->vessel_type;
+
         Vessel::create($validated);
 
         return back()->with('success', 'Vessel created successfully.');
@@ -87,6 +91,11 @@ class VesselController extends Controller
             'flag' => ['nullable', 'string', 'max:100'],
             'status' => ['required', 'boolean'],
         ]);
+
+        $validated['vessel_type'] = $request->vessel_type === 'Other'
+                        ? $request->other_vessel_type
+                        : $request->vessel_type;
+
 
         $vessel->update($validated);
 

@@ -55,6 +55,8 @@ class VacancyController extends Controller
             $vacancy->joined
         );
 
+        $validated['is_pinned'] = $request->is_pinned ? 1 : 0;
+
         DB::transaction(function () use ($validated, $vacancy) {
 
             // Update vacancy first
@@ -140,19 +142,17 @@ class VacancyController extends Controller
     private function validateVacancy(Request $request): array
     {
         return $request->validate([
-            'title' => ['required', 'string', 'max:255'],
             'client' => ['required', 'string', 'max:255'],
             'vessel_id' => ['required', 'string', 'max:255'],
 
             'rank_id' => ['required', 'exists:ranks,id'],
-            'nationality' => ['nullable', 'string', 'max:100'],
 
             'min_months' => ['nullable', 'numeric', 'min:0'],
             'salary' => ['nullable', 'numeric', 'min:0'],
             'slots' => ['required', 'numeric', 'min:1'],
 
-            'joining' => ['nullable', 'date'],
-            'contract_months' => ['nullable', 'numeric', 'min:1'],
+            'deadline' => ['nullable', 'date'],
+            'contract_months' => ['nullable', 'min:1'],
             'port' => ['nullable', 'string', 'max:255'],
 
             'status' => [
@@ -161,6 +161,7 @@ class VacancyController extends Controller
             ],
 
             'notes' => ['nullable', 'string'],
+            'is_pinned' => ['nullable', 'integer'],
         ]);
     }
 

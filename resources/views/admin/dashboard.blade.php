@@ -14,7 +14,7 @@
                 @endif
             </div>
         </div>
-
+        
         <div class="grid four">
             <a href="{{ route('admin.crews.index') }}" class="kpi card">
                 Registered crew
@@ -197,6 +197,7 @@
                 <div class="step">6 · Rejoining</div>
             </div>
         </div>
+        
     </div>
 
     {{-- Add / Edit Task Modal --}}

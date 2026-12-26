@@ -5,7 +5,8 @@
             <div>
                 <div class="eyebrow">Central database</div>
                 <h1>Crew records</h1>
-          
+                <div class="muted">One permanent Crew ID. The approved CV form is shared by online and office registration.
+                </div>
             </div>
             <div class="actions">
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.create'))
@@ -34,7 +35,7 @@
                     <option value="">Select / blank</option>
                     <option value="pending">Pending Verification</option>
                     <option value="Available">Available</option>
-                    <option value="Onboard">Onboard</option>
+                    <option value="onboarded">Onboard</option>
                     <option value="On Leave">On Leave</option>
                     <option value="Available for Rejoining">Available for Rejoining</option>
                     <option value="Availability Confirmation Required">Availability Confirmation Required</option>
@@ -46,7 +47,6 @@
                 @include('admin.crews._crew_list')
             </div>
         </div>
-   
     </div>
 @endsection
 @section('js')

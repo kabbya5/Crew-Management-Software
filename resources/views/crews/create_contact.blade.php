@@ -55,6 +55,10 @@
         <div class="sectiontop">
             <div>
                 <h2>05. Crew Contact Entry</h2>
+                <p>
+                    Add Next of Kin (NOK) and emergency contact information.
+                    Primary and alternate contacts can be managed separately.
+                </p>
             </div>
 
             <a href="{{ route('crews.view', $crew->id) }}" type="submit" class="btn primary">
