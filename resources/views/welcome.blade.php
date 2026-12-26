@@ -1,501 +1,233 @@
 @extends('layouts.app')
-@section('link')
-    <style>
-        .career-page {
-            background: #f5f7fb;
-            min-height: 100vh;
-            padding: 20px 20px;
-            font-family: inherit;
-        }
-
-        .career-container {
-            max-width: 1200px;
-            margin: auto;
-        }
-
-        /* Hero */
-        .career-hero {
-            text-align: center;
-            max-width: 750px;
-            margin: 0 auto 45px;
-        }
-
-        .career-hero .eyebrow {
-            display: inline-block;
-            color: #2563eb;
-            background: #eaf1ff;
-            padding: 7px 16px;
-            border-radius: 30px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-        }
-
-        .career-hero h1 {
-            font-size: clamp(30px, 5vw, 46px);
-            line-height: 1.2;
-            font-weight: 800;
-            color: #172033;
-            margin: 0 0 16px;
-        }
-
-        .career-hero h1 span {
-            color: #2563eb;
-        }
-
-        .career-hero p {
-            color: #697386;
-            font-size: 16px;
-            line-height: 1.8;
-            margin: 0;
-        }
-
-        .career-sections {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        /* Section header */
-        .career-section {
-            width: 100%;
-            max-width: 48%;
-            margin-bottom: 50px;
-            background: #fff;
-            border: 1px solid #e8ecf2;
-            border-radius: 15px;
-            padding: 25px;
-        }
-
-        .career-section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
-        .career-section-header h2 {
-            font-size: 23px;
-            font-weight: 750;
-            color: #172033;
-            margin: 0;
-        }
-
-        .career-count {
-            background: #eaf1ff;
-            color: #2563eb;
-            padding: 6px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        /* Job grid */
-        .career-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            width: 100%;
-            gap: 22px;
-        }
-
-        .career-card {
-            width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-            transition: .25s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .career-card:hover {
-            transform: translateY(-4px);
-            border-color: #c8d8ff;
-            box-shadow: 0 12px 30px rgba(30, 64, 175, .08);
-        }
-
-        .career-card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .job-category {
-            color: #2563eb;
-            background: #eff4ff;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 7px 12px;
-            border-radius: 20px;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-        }
-
-        .job-type {
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .career-card h3 {
-            color: #172033;
-            font-size: 20px;
-            line-height: 1.4;
-            font-weight: 750;
-            margin: 0 0 10px;
-        }
-
-        .company-name {
-            color: #2563eb;
-            font-size: 14px;
-            font-weight: 650;
-            margin-bottom: 5px;
-        }
-
-        .agency-name {
-            color: #8490a2;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .job-info {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 18px;
-            padding: 16px 0;
-            border-top: 1px solid #edf0f5;
-            border-bottom: 1px solid #edf0f5;
-            margin-bottom: 20px;
-        }
-
-        .job-info-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            color: #64748b;
-            font-size: 13px;
-        }
-
-        .job-info-item svg {
-            width: 16px;
-            height: 16px;
-            color: #94a3b8;
-            flex-shrink: 0;
-        }
-
-        .career-card-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-top: auto;
-        }
-
-        .deadline {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .deadline small {
-            color: #94a3b8;
-            font-size: 11px;
-        }
-
-        .deadline strong {
-            color: #dc5b43;
-            font-size: 13px;
-        }
-
-        .apply-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 19px;
-            background: #2563eb;
-            color: #fff !important;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 700;
-            transition: .2s;
-            white-space: nowrap;
-        }
-
-        .apply-btn:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-        }
-
-        .apply-btn svg {
-            width: 15px;
-            height: 15px;
-        }
-
-        /* Responsive */
-        @media(max-width: 768px) {
-            .career-sections {
-                flex-direction: column;
-            }
-
-            .career-section {
-                max-width: 100%;
-                margin-bottom: 15px;
-                padding: 10px;
-            }
-
-            .career-page {
-                padding: 20px 0px;
-            }
-
-            .career-grid {
-                grid-template-columns: 1fr;
-                gap: 0;
-            }
-
-            .career-hero {
-                margin-bottom: 35px;
-            }
-
-            .career-hero p {
-                font-size: 14px;
-            }
-
-            .career-section-header h2 {
-                font-size: 20px;
-            }
-        }
-
-        @media(max-width: 420px) {
-            .career-sections {
-                flex-direction: column;
-            }
-
-            .career-card {
-                padding: 5px;
-            }
-
-            .career-card h3 {
-                font-size: 18px;
-            }
-
-            .career-card-bottom {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .apply-btn {
-                width: 100%;
-                box-sizing: border-box;
-            }
-        }
-    </style>
-@endsection
 @section('content')
-    <div class="career-page">
-        <div class="career-container">
+    <section class="mock-hero">
+        <img class="mock-hero-art" src="{{ asset('hero.webp') }}" alt="">
+    </section>
 
-            {{-- Hero --}}
-            <div class="career-hero">
-                <span class="eyebrow">Build Your Future With Us</span>
-
-                <h1>
-                    Explore <span>Career</span> Opportunities
-                </h1>
-
-                <p>
-                    Discover exciting career opportunities and join our growing team.
-                    Find the right role to build your future with us.
-                </p>
+    <div class="mock-home">
+        <section class="mock-roles" aria-label="Choose your registration type">
+            <article class="mock-role rcrew">
+                <div class="mock-role-inner">
+                    <div class="mock-role-identity" style="color:#00775f"><svg class="mock-role-icon" viewBox="0 0 64 64"
+                            fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="32" cy="24" r="11" fill="currentColor" stroke="none" opacity=".85">
+                            </circle>
+                            <path d="M18 18l5-8h18l5 8M19 18h26M16 54c0-12 8-18 16-18s16 6 16 18H16z" fill="currentColor"
+                                stroke="none" opacity=".86"></path>
+                            <path d="M28 38l4 8 4-8" stroke="#fff"></path>
+                        </svg>
+                        <h2>Seafarers &amp; Crew</h2>
+                    </div>
+                    <ul>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Create &amp; manage your maritime CV</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Apply for verified vacancies</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Track your application &amp; joining</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Manage certificates &amp; expiry alerts</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Access Seafarer Personal Dashboard</span></li>
+                    </ul>
+                </div>
+                <a href="{{ route('register') }}" class="btn mock-cta">Register as a Seafarer
+                    ›
+                </a>
+            </article>
+            <article class="mock-role rowner">
+                <div class="mock-role-inner">
+                    <div class="mock-role-identity" style="color:#075394"><svg class="mock-role-icon" viewBox="0 0 64 64"
+                            fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="32" cy="19" r="10" fill="currentColor" stroke="none"></circle>
+                            <path d="M14 54c0-14 7-24 18-24s18 10 18 24" fill="currentColor" stroke="none"></path>
+                            <path d="M23 34l9 11 9-11M30 43l2 11 2-11" stroke="#fff"></path>
+                        </svg>
+                        <h2>Ship Owners &amp; Principals</h2>
+                    </div>
+                    <ul>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Post crew vacancies</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Review authorized applicants</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Manage applications &amp; joining</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Track crew deployment &amp; status</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Access Shipowner Dashboard</span></li>
+                    </ul>
+                </div>
+                <a href="{{ route('register') }}" class="btn mock-cta blue">Register as a
+                    Shipowner / Principal ›
+                </a>
+            </article>
+            <article class="mock-role ragency">
+                <div class="mock-role-inner">
+                    <div class="mock-role-identity" style="color:#a47c00"><svg class="mock-role-icon" viewBox="0 0 64 64"
+                            fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="20" cy="22" r="9" fill="currentColor" stroke="none"></circle>
+                            <circle cx="44" cy="22" r="9" fill="currentColor" stroke="none"></circle>
+                            <circle cx="32" cy="17" r="10" fill="currentColor" stroke="none"></circle>
+                            <path d="M4 50c0-10 7-17 16-17s16 7 16 17H4zm24 0c0-10 7-17 16-17s16 7 16 17H28z"
+                                fill="currentColor" stroke="none"></path>
+                            <path d="M14 54c0-15 7-24 18-24s18 9 18 24z" fill="currentColor" stroke="none"></path>
+                        </svg>
+                        <h2>Manning &amp; Agency </h2>
+                    </div>
+                    <ul>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Post &amp; manage multiple vacancies</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Maintain own agency crew pool</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Submit crew to shipowners</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Track recruitment &amp; contract cycle</span></li>
+                        <li><svg viewBox="0 0 18 18" aria-hidden="true">
+                                <path d="M2 9l5 5L16 4"></path>
+                            </svg><span>Access Crew Management Dashboard</span></li>
+                    </ul>
+                </div><button class="btn mock-cta gold" type="button" onclick="go('register-agency')">Register as a
+                    Manning Agency ›</button>
+            </article>
+        </section>
+        <div class="mock-feature"><span class="mock-feature-item"><svg class="" viewBox="0 0 64 64"
+                    fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M32 4l23 9v18c0 14-10 24-23 29C19 55 9 45 9 31V13z"></path>
+                    <path d="M20 32l8 8 17-19"></path>
+                </svg><span>Verified Employers</span></span><span class="mock-feature-item"><svg class=""
+                    viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 4h23l11 12v43H16zM39 4v13h11M23 28h19M23 37h19M23 46h13"></path>
+                </svg><span>Maritime CV Builder</span></span><span class="mock-feature-item"><svg class=""
+                    viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 45h36c-5-6-6-12-6-20a12 12 0 0 0-24 0c0 8-1 14-6 20zM26 51a6 6 0 0 0 12 0"></path>
+                </svg><span>Certificate Alerts</span></span><span class="mock-feature-item"><svg class=""
+                    viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M51 22A21 21 0 0 0 13 17M13 17V6M13 17h12M13 42a21 21 0 0 0 38 5M51 47v11M51 47H39"></path>
+                </svg><span>Career Lifecycle</span></span><span class="mock-feature-item"><svg class=""
+                    viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="9" width="50" height="36" rx="3"></rect>
+                    <path d="M26 45v10M38 45v10M17 55h30"></path>
+                </svg><span>Seafarer Personal Dashboard</span></span></div>
+        <section class="mock-why">
+            <h2>Why Use Maritime HRMS?</h2>
+            <div class="mock-benefits">
+                <div class="mock-benefit"><svg class="" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="32" cy="32" r="25"></circle>
+                        <path d="M18 32l10 10 19-22"></path>
+                    </svg><span>Single platform for all maritime stakeholders</span></div>
+                <div class="mock-benefit"><svg class="" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="32" cy="32" r="25"></circle>
+                        <path d="M18 32l10 10 19-22"></path>
+                    </svg><span>Verified employers and genuine vacancies</span></div>
+                <div class="mock-benefit"><svg class="" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="32" cy="32" r="25"></circle>
+                        <path d="M18 32l10 10 19-22"></path>
+                    </svg><span>Professional CV &amp; profile management</span></div>
+                <div class="mock-benefit"><svg class="" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="32" cy="32" r="25"></circle>
+                        <path d="M18 32l10 10 19-22"></path>
+                    </svg><span>Certificate expiry alerts &amp; reminders</span></div>
+                <div class="mock-benefit"><svg class="" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="32" cy="32" r="25"></circle>
+                        <path d="M18 32l10 10 19-22"></path>
+                    </svg><span>End-to-end career lifecycle tracking</span></div>
+                <div class="mock-benefit"><svg class="" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="32" cy="32" r="25"></circle>
+                        <path d="M18 32l10 10 19-22"></path>
+                    </svg><span>Faster, transparent and reliable recruitment</span></div>
             </div>
+        </section>
+        <section class="mock-vacancies">
+            <div class="mock-vac-head">
+                <h2><svg class="mock-title-anchor" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path
+                            d="M32 18v39M24 19h16M13 37H4c1 16 12 24 28 24s27-8 28-24h-9M32 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12">
+                        </path>
+                    </svg> Open Vacancies
+                </h2>
+                <a href="{{ route('vacancies') }}" class="btn">⌕ Browse
+                    Vacancies
+                </a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank / Position</th>
+                            <th>Vessel Name</th>
+                            <th>IMO Number</th>
+                            <th>Vessel Type</th>
+                            <th>Company</th>
+                            <th>Contract</th>
+                            <th>Deadline</th>
+                            <th>Apply</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($vacancies as $vacancy)
+                            @php
+                                $crewId = auth()->check() ? auth()->user()->crew?->id : null;
 
-            <div class="career-sections">
-                {{-- Crew Circular --}}
-                @foreach ($vacancies as $vacancy)
-                    @php
-                        $crewId =  auth()->check() ? auth()->user()->crew?->id : null;
-
-                        $alreadyApplied = $crewId ? $vacancy->applications->contains('crew_id', $crewId) : false;
-                    @endphp
-                    <section class="career-section">
-                        <div class="career-section-header">
-                            <h2> Vancancy </h2>
-                            <span class="career-count">{{ $vacancy->slots }} Opportunity</span>
-                        </div>
-
-                        <div class="career-grid">
-
-                            <a href="{{ route('vacancy.details', $vacancy->id) }}" class="career-card">
-                                <div class="career-card-top">
-                                    <span class="job-category"> {{ $vacancy->rank->name ?? ' ' }} </span>
-                                    <span class="job-type">Full-time</span>
-                                </div>
-
-                                <h3>{{ $vacancy->title }} - {{ $vacancy->vessel->vessel_type ?? '' }} ({{ $vacancy->vessel->name ?? '' }})</h3>
-
-                                <div class="company-name">
-                                    Excel Technologies Ltd.
-                                </div>
-
-                                <div class="agency-name">
-                                    Expart Associate LTD.
-                                </div>
-
-                                <div class="job-info">
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                                            <circle cx="12" cy="10" r="2.5" />
-                                        </svg>
-                                        {{ $vacancy->nationality }}
-                                    </div>
-
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <path d="M12 6v6l4 2" />
-                                        </svg>
-                                        Min Months - {{ $vacancy->min_months }} , Contract Months -
-                                        {{ $vacancy->contract_months }}
-                                    </div>
-                                </div>
-
-                                <div class="career-card-bottom">
-                                    <div class="deadline">
-                                        <small>Application Deadline</small>
-                                        <strong>{{ $vacancy->status }} </strong>
-                                    </div>
-
+                                $alreadyApplied = $crewId
+                                    ? $vacancy->applications->contains('crew_id', $crewId)
+                                    : false;
+                            @endphp
+                            <tr>
+                                <td><b>{{ $vacancy->rank->name }}</b></td>
+                                <td>{{ $vacancy->vessel->name }}</td>
+                                <td>{{ $vacancy->vessel->imo_number }}</td>
+                                <td>{{ $vacancy->vessel->vessel_type }}</td>
+                                <td>{{ $vacancy->client }}</td>
+                                <td>{{ $vacancy->contract_months }}</td>
+                                <td>{{ $vacancy->deadline?->format('Y-m-d') ?? 'Not specified' }}</td>
+                                <td>
                                     @if ($alreadyApplied)
-                                        <button class="apply-btn" disabled style="opacity: .5; cursor: not-allowed;">
+                                        <button class="btn ghost small" disabled
+                                            style="opacity: .5; cursor: not-allowed;">
                                             Already Applied
                                         </button>
                                     @else
-                                        <a href="{{ route('vacancy.apply', $vacancy->id) }}" class="apply-btn">
-                                            Apply Now
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M5 12h14M13 6l6 6-6 6" />
-                                            </svg>
-                                        </a>
+                                        <a class="btn ghost small"
+                                            href="{{ route('vacancy.apply', $vacancy->id) }}">Apply Now </a>
                                     @endif
-                                </div>
-                            </a>
-                        </div>
-                    </section>
-                @endforeach
 
-                {{-- General Vacancies --}}
-                @foreach ($cadets as $cadet)
-                    @php
-                        $crewId = auth()->check() ? auth()->user()->crew?->id : null;
-
-                        $alreadyApplied = $crewId ? $cadet->enrollments->contains('crew_id', $crewId) : false;
-                    @endphp
-                    <section class="career-section">
-                        <div class="career-section-header">
-                            <h2> Cadet Program </h2>
-                            <span class="career-count">{{ $cadet->capacity }} Opportunity</span>
-                        </div>
-
-                        <div class="career-grid">
-
-                            <a href="{{ route('cadet.details', $cadet->id) }}" class="career-card">
-                                <div class="career-card-top">
-                                    <span class="job-category">
-                                        {{ $cadet->deck_seats }} Deck / {{ $cadet->engine_seats }} Engine Seats
-                                    </span>
-                                    <span class="job-type">
-                                        {{ ucfirst($cadet->status) }}
-                                    </span>
-                                </div>
-
-                                <h3>{{ $cadet->name }}</h3>
-
-                                <div class="company-name">
-                                    {{ $cadet->institute ?? 'Maritime Cadet Program' }}
-                                </div>
-
-                                <div class="job-info">
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                                            <circle cx="12" cy="10" r="2.5" />
-                                        </svg>
-                                        {{ $cadet->city }}
-                                    </div>
-
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <path d="M12 6v6l4 2" />
-                                        </svg>
-                                        Duration:
-                                        {{ \Carbon\Carbon::parse($cadet->start_date)->diffInMonths(\Carbon\Carbon::parse($cadet->end_date)) }}
-                                        Months
-                                    </div>
-
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <rect x="3" y="5" width="18" height="16" rx="2" />
-                                            <path d="M16 3v4M8 3v4M3 11h18" />
-                                        </svg>
-                                        {{ \Carbon\Carbon::parse($cadet->start_date)->format('d M Y') }}
-                                        -
-                                        {{ \Carbon\Carbon::parse($cadet->end_date)->format('d M Y') }}
-                                    </div>
-
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <path d="M12 7v10M8 10h8M8 14h8" />
-                                        </svg>
-                                        Package:
-                                        ৳{{ number_format($cadet->package_amount) }}
-                                    </div>
-
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <circle cx="9" cy="8" r="4" />
-                                            <path d="M3 21v-2a6 6 0 0 1 12 0v2M16 11a4 4 0 0 1 4 4v2" />
-                                        </svg>
-                                        Total Seats: {{ $cadet->capacity }}
-                                    </div>
-                                </div>
-
-                                <div class="career-card-bottom">
-                                    <div class="deadline">
-                                        <small>Program Starts</small>
-                                        <strong>
-                                            {{ \Carbon\Carbon::parse($cadet->start_date)->format('d M Y') }}
-                                        </strong>
-                                    </div>
-                                     @if ($alreadyApplied)
-                                        <button class="apply-btn" disabled style="opacity: .5; cursor: not-allowed;">
-                                            Already Applied
-                                        </button>
-                                    @else
-
-                                    <a href="{{route('cadet.apply', $cadet->id)}}" class="apply-btn">
-                                        Apply Now
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M5 12h14M13 6l6 6-6 6" />
-                                        </svg>
-                                    </a>
-                                    @endif
-                                </div>
-                            </a>
-                        </div>
-                    </section>
-                @endforeach
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-
-            <x-custom-pagination :data="$vacancies->count() > $cadets->count() ? $vacancies : $cadets" />
-        </div>
+        </section>
     </div>
 @endsection

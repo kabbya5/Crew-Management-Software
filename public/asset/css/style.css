@@ -1,4 +1,3 @@
-
 :root {
     --navy: #102d42;
     --teal: #087e83;
@@ -20,6 +19,39 @@ body {
     color: var(--ink)
 }
 
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-container .select2-selection--single {
+    height: auto !important;
+    min-height: 42px;
+    padding: 0 !important;
+    border: 1px solid #cbd9e2 !important;
+    border-radius: 6px !important;
+    background: white !important;
+    display: flex;
+    align-items: center;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding: 10px 11px !important;
+    color: var(--ink) !important;
+    line-height: normal !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 100% !important;
+    right: 8px !important;
+}
+
+/* Focus effect */
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--ink) !important;
+    outline: none;
+}
+
 .btn,
 input,
 select,
@@ -29,7 +61,7 @@ textarea {
 
 .btn {
     cursor: pointer;
-    text-decoration:none;
+    text-decoration: none;
 }
 
 .btn:focus-visible,
@@ -55,7 +87,7 @@ a:focus-visible {
     border-color: var(--teal)
 }
 
-.btn.primary{
+.btn.primary {
     background: var(--teal);
     color: white;
     border-color: var(--teal)
@@ -110,9 +142,6 @@ nav small {
     margin: 19px 13px 7px
 }
 
-main {
-    margin-left: 236px
-}
 
 header {
     padding: 17px 30px;
@@ -484,9 +513,135 @@ code {
 }
 
 footer {
-    color: var(--muted);
-    font-size: 11px;
-    margin: 25px 0
+    margin-top: 0;
+    background: linear-gradient(112deg, #002548 0%, #043960 72%, #00304c 100%);
+    padding: 15px 4.5% 13px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    min-height: 144px
+}
+
+footer:after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 440px;
+    height: 128px;
+    border-top: 4px solid #039cc2;
+    transform: rotate(-8deg);
+    border-radius: 65%;
+    opacity: .5;
+    pointer-events: none
+}
+
+.foot-grid {
+    position: relative;
+    z-index: 1;
+    max-width: 1510px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1.25fr .8fr 1.1fr 1.12fr;
+    gap: 20px;
+    align-items: start
+}
+
+.footer-ship-art {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 235px;
+    height: 149px;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: .96;
+    mask-image: linear-gradient(to right, transparent, black 25%);
+    z-index: 0;
+}
+
+.foot-grid>div:not(:last-child) {
+    border-right: 1px solid #7fa3b3;
+    padding-right: 13px;
+    min-height: 93px
+}
+
+.foot-grid h3 {
+    font-size: 14px;
+    margin: 0 0 7px
+}
+
+.foot-grid p,
+.foot-grid a {
+    font-size: 12px;
+    line-height: 1.38;
+    color: #edf7ff;
+    margin: 4px 0
+}
+
+.foot-grid a {
+    display: block
+}
+
+.foot-grid .brand-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 19px;
+    font-weight: 900;
+    margin: 3px 0 7px
+}
+
+.foot-grid .brand-footer svg {
+    width: 53px;
+    height: 43px;
+    flex: none
+}
+
+.foot-grid .brand-footer em {
+    font-style: normal;
+    color: #00c4b7
+}
+
+.foot-grid .support {
+    border-radius: 28px;
+    font-size: 13px;
+    padding: 7px 15px;
+    border: 2px solid #20d9cf;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap
+}
+
+.support {
+    border: 1px solid #37d7cd;
+    border-radius: 25px;
+    padding: 10px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-block;
+}
+
+.foot-grid .region {
+    margin: 9px 0 0;
+    font-size: 13px;
+    letter-spacing: .2px
+}
+
+.foot-grid .demo-contact {
+    opacity: .82;
+    font-size: 10px;
+    margin-top: 7px
+}
+
+.copyright {
+    border: 0;
+    max-width: 1510px;
+    margin: 5px auto 0;
+    font-size: 10px;
+    padding: 0;
+    color: #c9e1ed
 }
 
 a {
@@ -497,13 +652,12 @@ a {
     aside {
         width: 195px
     }
-    main {
-        margin-left: 195px
-    }
+
     .four,
     .formgrid {
         grid-template-columns: repeat(2, minmax(0, 1fr))
     }
+
     #page {
         padding: 20px
     }
@@ -515,38 +669,63 @@ a {
         width: auto;
         padding: 14px
     }
+
     aside p,
     nav small {
         display: none
     }
+
     nav {
         display: flex;
         overflow: auto
     }
+
     nav .btn {
         white-space: nowrap;
         width: auto
     }
+
     main {
         margin: 0
     }
+
     header {
         padding: 13px
     }
+
     .grid,
     .four,
     .three,
     .formgrid {
         grid-template-columns: 1fr
     }
+
     #page {
         padding: 14px
     }
+
     h1 {
         font-size: 24px
     }
+
     .full {
         grid-column: auto
+    }
+
+    .footer-ship-art {
+        opacity: .35;
+    }
+
+    .foot-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .foot-grid>div {
+        border-right: 0 !important;
+        min-height: 0 !important;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #507792;
     }
 }
 
@@ -554,16 +733,20 @@ a {
     body>*:not(#printout) {
         display: none !important
     }
+
     #printout {
         display: block !important;
         color: #182f40
     }
+
     #printout h1 {
         font-size: 24px
     }
+
     #printout table {
         font-size: 11px
     }
+
     @page {
         size: A4;
         margin: 15mm
@@ -657,6 +840,7 @@ body.crewMode #page {
     .portalhero {
         padding: 20px
     }
+
     .cvframe {
         height: 82vh
     }

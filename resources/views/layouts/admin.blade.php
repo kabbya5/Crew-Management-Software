@@ -232,31 +232,31 @@
             <a class="btn {{ Route::is('admin.dashboard') ? 'active' : '' }}"
                 href="{{ route('admin.dashboard') }}">Overview</a>
             <a class="btn {{ Route::is('admin.crews.index') ? 'active' : '' }}"
-                href="{{ route('admin.crews.index') }}">Crewdatabase</a>
+                href="{{ route('admin.crews.index') }}">Crew Database</a>
 
             <small>RECRUITMENT</small>
 
             <a class="btn {{ Route::is('admin.cadet.program*') ? 'active' : '' }}"
-                href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
+                href="{{ route('admin.cadet.program.active') }}">Cadet Program</a>
             <a href="{{ route('admin.crews.experience.list') }}"
-                class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced recruitment</a>
+                class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced Recruitment</a>
             <a href="{{ route('admin.vacancies.index') }}" id="nav-vacancies"
-                class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; matching</a>
+                class="btn {{ Route::is('admin.vacancies.*') ? 'active' : '' }}">Vacancies &amp; Matching</a>
             <a href="{{ route('admin.application.joining.index') }}"
                 class="btn {{ Route::is('admin.application.joining.*') ? 'active' : '' }}">Applications &amp;
-                joining</a>
+                Joining</a>
 
 
             <small>CREW LIFECYCLE</small>
 
             <a href="{{ route('admin.crews.onboarded') }}"
                 class="btn {{ Route::is('admin.crews.onboarded') ? 'active' : '' }}">Onboard &amp;
-                contracts
+                Contracts
             </a>
 
             <a href="{{ route('admin.crews.document.corrections') }}"
                 class="btn {{ Route::is('admin.crews.document.corrections*') ? 'active' : '' }}">Documents &amp;
-                alerts</a>
+                Alerts</a>
 
             <small> PAYROLL </small>
             <a href="{{ route('admin.payrolls.index') }}"
@@ -285,15 +285,15 @@
             
             <small> COORDINATION </small>
             <a href="{{ route('admin.tasks.index') }}" class="btn {{ Route::is('admin.tasks.*') ? 'active' : '' }}">
-                Next-action queue
+                Next-action Queue
             </a>
 
             <a href="{{ route('admin.coordination-logs.index') }}" class="btn {{ Route::is('admin.coordination-logs.*') ? 'active' : '' }}">
-                Coordination logs
+                Coordination Logs
             </a>
 
 
-            <small> Role & Permission </small>
+            <small> ROLE & PERMISSION </small>
             <a href="{{ route('admin.users.index') }}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}">
                 Users </a>
 
@@ -309,7 +309,7 @@
 
             <a href="{{ route('admin.ranks.index') }}"
                 class="btn {{ Route::is('admin.ranks.*') ? 'active' : '' }}">Ranks &amp;
-                positions
+                Positions
             </a>
 
             <a href="{{ route('admin.vessels.index') }}"

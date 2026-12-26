@@ -67,6 +67,10 @@
     <div class="sectiontop">
         <div>
             <h2>03. Sea Service Record</h2>
+            <p>
+                Vessel-wise experience history. Add all previous
+                vessel service records for this crew.
+            </p>
         </div>
 
         <a href="{{route('crews.create.stcw',$crew->id)}}" class="btn primary">

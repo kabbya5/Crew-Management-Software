@@ -28,7 +28,8 @@ class PermissionSeeder extends Seeder
                 'edit',
                 'delete',
                 'match',
-                'apply'
+                'apply',
+                'is_pinned',
             ],
 
             'applications' => [

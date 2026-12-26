@@ -1,19 +1,26 @@
 @extends('layouts.app')
 @section('content')
-<div id="page">
-    <div class="head">
-        <div>
-            <div class="eyebrow">Unified maritime platform</div>
-            <h1>Welcome to your crew workspace</h1>
-            <div class="muted">One permanent Crew ID. One approved CV. A complete career history.</div>
-        </div>
-        <div class="actions"></div>
-    </div>
-    <div class="grid authgrid">
+
+<style>
+.loginCard{
+    width: 50%;
+    margin: 0px auto;
+        display: block;
+}
+
+@media screen and (max-width: 768px){
+    .loginCard{
+        width: 100%;
+        margin: 0px auto;
+    }
+}
+</style>
+
+<div id="page" style="height: 73vh">
+    <div class="grid authgrid loginCard">
         <div class="card">
             <div class="eyebrow">For seafarers</div>
             <h2>Crew sign in</h2>
-            <p>Manage your CV, renew documents and submit updates for office review.</p>
             
             <form id="loginForm" method="POST" action="{{ route('login') }}">
                 @csrf
@@ -95,22 +102,6 @@
                 <p id="loginError" class="bad" role="alert"></p>
 
             </form>
-            <hr>
-            <p class="muted">Sample account: +8801700000001 · password: DemoCrew!2026</p><button onclick="crewLogin('CR-001')">Open sample crew dashboard</button></div>
-        <div class="card">
-            <div class="eyebrow">For office executives</div>
-            <h2>Office operations</h2>
-            <p>Review registrations and updates. Shortlist candidates, manage contracts and keep the crew lifecycle connected.</p><button class="primary" onclick="officeMode()">Open office demo</button>
-            <h3>Start here</h3>
-            <ol>
-                <li>Open the sample crew account.</li>
-                <li>Edit the approved CV and submit an update.</li>
-                <li>Switch to the office demo and review it.</li>
-                <li>Approve or request a correction.</li>
-                <li>Continue recruitment using the same Crew ID.</li>
-            </ol>
-            <div class="notice warn">Offline demonstration: account access is simulated locally. No OTP is sent. Production must enforce sessions, passwords, ownership and permissions on your server.</div>
-        </div>
     </div>
 </div>
 @endsection

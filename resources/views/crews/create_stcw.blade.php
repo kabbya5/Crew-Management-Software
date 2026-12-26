@@ -97,6 +97,7 @@
         <div class="sectiontop">
             <div>
                 <h2>04. STCW COURSES & CERTIFICATES</h2>
+                <p>STCW dropdown → Course select → Certificate No. → Issue / Expiry → Optional Choose File → Add Another</p>
             </div>
 
             <a href="{{route('crews.create.contact',$crew->id)}}" class="btn primary">

@@ -6,7 +6,6 @@
             <div>
                 <div class="eyebrow">Central master data</div>
                 <h1>Cadet batches & training</h1>
-                <div class="muted">Fresh Deck / Engine cadets; experienced recruitment follows a separate policy.</div>
             </div>
             <div class="actions">
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('cadets.create'))
@@ -31,8 +30,6 @@
                 @include('admin.cadet_program._cadet_list')
             </div>
         </div>
-        <footer>MARITIME UNIFIED HRMS • Developer reference v1.0 • Local browser data only. No real login, cloud sharing,
-            banking or file storage.</footer>
     </div>
 
     <dialog id="modal" class="cadet-create">
@@ -60,10 +57,6 @@
                 @else
                     <div class="error" id="formerror" role="alert" style="display:none"></div>
                 @endif
-
-                <div class="notice">
-                    Configure batch capacity, Deck and Engine seats, training location, institute, and package amount.
-                </div>
 
                 <div class="formgrid">
 

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Crew;
 use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class RegisterController extends Controller
 {
@@ -48,13 +50,32 @@ class RegisterController extends Controller
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'name' => ['required'],
+            'name' => [
+                'required',
+                'string',
+                'max:180',
+            ],
+
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:180',
+                'unique:users,email',
+            ],
+
             'phone' => [
                 'required',
                 'string',
                 'max:20',
                 'regex:/^\+[1-9]\d{7,14}$/',
                 'unique:users,phone',
+            ],
+
+            'country' => [
+                'required',
+                'string',
+                'max:180',
             ],
 
             'password' => [
@@ -69,11 +90,21 @@ class RegisterController extends Controller
                 'accepted',
             ],
         ], [
+            'name.required' => 'Full name is required.',
+
+            'email.required' => 'Email address is required.',
+            'email.email' => 'Please enter a valid email address.',
+            'email.unique' => 'This email is already registered.',
+
             'phone.required' => 'WhatsApp/mobile number is required.',
             'phone.regex' => 'Please enter a valid international phone number.',
             'phone.unique' => 'This phone number is already registered.',
-            'password.min' => 'Password must be at least 10 characters.',
+
+            'country.required' => 'Country is required.',
+
+            'password.min' => 'Password must be at least 8 characters.',
             'password.confirmed' => 'Password confirmation does not match.',
+
             'consent.accepted' => 'You must agree before creating an account.',
         ]);
     }
@@ -85,10 +116,39 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        return User::create([
+
+        $user =  User::create([
             'name' => $data['name'],
             'phone' => $data['phone'],
+            'email' => $data['email'],
+            'country' => $data['country'],
             'password' => Hash::make($data['password']),
         ]);
+
+        $crewId = DB::transaction(function () {
+
+            $lastCrew = Crew::orderByDesc('id')
+                ->lockForUpdate()
+                ->first();
+
+            $nextNumber = 1;
+
+            if ($lastCrew && preg_match('/(\d+)$/', $lastCrew->crew_id, $matches)) {
+                $nextNumber = (int) $matches[1] + 1;
+            }
+
+            return 'CR-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+        });
+
+        Crew::create([
+            'user_id' => $user->id,
+            'crew_id' => $crewId,
+            'full_name' => $user->name,
+            'nationality' => $data['country'],
+            'mobile' => $data['phone'],
+            'email' => $data['email'],
+        ]);
+
+        return $user;
     }
 }

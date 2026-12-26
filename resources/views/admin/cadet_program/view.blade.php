@@ -5,7 +5,6 @@
             <div>
                 <div class="eyebrow">China-ready maritime cadet program</div>
                 <h1>Cadet batches &amp; training</h1>
-                <div class="muted">Fresh Deck / Engine cadets; experienced recruitment follows a separate policy.</div>
             </div>
             <div class="actions">
 
@@ -68,9 +67,6 @@
                 <div class="step"><b>Month 3</b>Shipowner interview, selection &amp; individual joining; no regular
                     classes</div>
             </div>
-            <p class="notice warn" style="margin-top:15px">Joining depends on shipowner selection, vacancy, documents,
-                medical and travel readiness. A course completion date does not automatically become a vessel joining date.
-            </p>
             <p><b>Package:</b> Visa &amp; documentation, Bangladesh→China air ticket, training, 3 months accommodation &amp;
                 food, joining coordination. Medical charges, insurance and exact inclusions: <b>Confirm Required.</b></p>
             <details>
@@ -158,10 +154,6 @@
                     Interview: {{ ucfirst($enrollment->interview_status) }}</p>
             </div>
         @endforeach
-
-
-        <footer>MARITIME UNIFIED HRMS • Developer reference v1.0 • Local browser data only. No real login, cloud sharing,
-            banking or file storage.</footer>
     </div>
 
     <dialog id="modal" class="cadet-edit">
@@ -190,10 +182,6 @@
                 @else
                     <div class="error" id="formerror" role="alert" style="display:none"></div>
                 @endif
-
-                <div class="notice">
-                    Configure batch capacity, Deck and Engine seats, training location, institute, and package amount.
-                </div>
 
                 <div class="formgrid">
 
@@ -358,12 +346,7 @@
             <div class="modalbody">
 
                 <div class="error" id="formerror" role="alert"></div>
-
-                <div class="notice warn">
-                    Medical and core documents are shared with the crew profile.
-                    Package payment here is a demo record, not an accounting receipt.
-                </div>
-
+                
                 <div class="formgrid">
 
                     <div>
