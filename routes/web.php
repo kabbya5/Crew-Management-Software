@@ -84,7 +84,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/crew/{crew}/document/view', [HomeController::class, 'documentView'])->name('crew.document.view');
     Route::get('/crew/{crew}/sea/service/view', [HomeController::class, 'seaServiceView'])->name('crew.sea.service.view');
     Route::get('/crew/{crew}/stcw/view', [HomeController::class, 'stcwView'])->name('crew.stcw.view');
-
+    Route::get('/crew/{crew}/contact/view', [HomeController::class, 'contactView'])->name('crew.contact.view');
+    Route::get('/crew/{crew}/update/history', [HomeController::class, 'updateHistory'])->name('crew.update.history');
+    
     Route::get('/account', [HomeController::class, 'account'])->name('account');
     Route::post('/account/phone/number/update', [HomeController::class, 'phoneUpdate'])->name('account.phone.update');
     Route::post('/account/password.update', [HomeController::class, 'passwordUpdate'])->name('account.password.update');
@@ -101,9 +103,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/crews/index', [CrewManagementController::class, 'index'])->name('crews.index')->middleware('permission:crews.view');
-    Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded')->middleware('permission:crews.view');;
-    Route::get('/crews/document/corrections', [CrewManagementController::class, 'documentCorrections'])->name('crews.document.corrections')->middleware('permission:crews.view');;
-    Route::get('/crews/document/corrections/alert', [CrewManagementController::class, 'documentCorrectionsAlert'])->name('crews.document.corrections.alert')->middleware('permission:crews.view');;
+    Route::get('/crews/onboarded', [CrewManagementController::class, 'onboarded'])->name('crews.onboarded')->middleware('permission:crews.view');
+    Route::get('/crews/document/corrections', [CrewManagementController::class, 'documentCorrections'])->name('crews.document.corrections')->middleware('permission:crews.document_correction');
+    Route::get('/crews/document/corrections/alert', [CrewManagementController::class, 'documentCorrectionsAlert'])->name('crews.document.corrections.alert')->middleware('permission:crews.document_correction');
     Route::get('/crews/experienc/list', [CrewManagementController::class, 'experience_list'])->name('crews.experience.list')->middleware('permission:crews.view');;
     Route::get('/crews/view/{crew}', [CrewManagementController::class, 'view'])->name('crews.view')->middleware('permission:crews.view');;
     Route::get('/crews/{crew}/print', [CrewManagementController::class, 'print'])->name('crews.print');
@@ -147,28 +149,128 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             ->middleware('permission:cadets.delete');
     });
 
-    Route::controller(CadetEnrollmentController::class)->prefix('cadet/enrollments')->name('cadet.enrollments.')->group(function () {
-        Route::post('/enroll/{cadet}', 'store')->name('store');
-        Route::get('/candidates/{cadet}', 'candidates')->name('candidates');
-        Route::post('/cancel/{enrollment}', 'cancel')->name('cancel');
-        Route::post('/enrollment/{enrollment}', 'enroll')->name('enroll');
-        Route::patch('/update/{enrollment}', 'update')->name('update');
-        Route::get('/{enrollment}/attendance', 'attendance')->name('attendance');
-        Route::post('/{enrollment}/attendance', 'storeAttendance')->name('attendance.store');
-        Route::patch('/{enrollment}/attendance/{attendance}', 'updateAttendance')->name('attendance.update');
-        Route::delete('/{enrollment}/attendance/{attendance}', 'destroy')->name('attendance.destroy');
+    Route::controller(CadetEnrollmentController::class)
+    ->prefix('cadet/enrollments')
+    ->name('cadet.enrollments.')
+    ->group(function () {
+
+        // Enroll cadet into program
+        Route::post('/enroll/{cadet}', 'store')
+            ->name('store')
+            ->middleware('permission:cadets.enroll');
+
+        // View candidates
+        Route::get('/candidates/{cadet}', 'candidates')
+            ->name('candidates')
+            ->middleware('permission:cadets.view');
+
+        // Cancel enrollment
+        Route::post('/cancel/{enrollment}', 'cancel')
+            ->name('cancel')
+            ->middleware('permission:cadets.cancle');
+
+        // Confirm enrollment
+        Route::post('/enrollment/{enrollment}', 'enroll')
+            ->name('enroll')
+            ->middleware('permission:cadets.enroll');
+
+        // Update program details
+        Route::patch('/update/{enrollment}', 'update')
+            ->name('update')
+            ->middleware('permission:cadets.edit');
+
+        // Attendance list
+        Route::get('/{enrollment}/attendance', 'attendance')
+            ->name('attendance')
+            ->middleware('permission:cadets.attendance');
+
+        // Store attendance
+        Route::post('/{enrollment}/attendance', 'storeAttendance')
+            ->name('attendance.store')
+            ->middleware('permission:cadets.attendance');
+
+        // Update attendance
+        Route::patch('/{enrollment}/attendance/{attendance}', 'updateAttendance')
+            ->name('attendance.update')
+            ->middleware('permission:cadets.attendance_edit');
+
+        // Delete attendance
+        Route::delete('/{enrollment}/attendance/{attendance}', 'destroy')
+            ->name('attendance.destroy')
+            ->middleware('permission:cadets.attendance_delete');
     });
 
-    Route::resource('vacancies', VacancyController::class);
-    Route::get('/vacancies/{vacancy}/match', [VacancyController::class, 'match'])->name('vacancies.match');
-    Route::post('/vacancies/{vacancy}/apply/{crew}', [VacancyController::class, 'apply'])->name('vacancy.application');
-    Route::get('/vacancies/{vacancy}/applications', [VacancyController::class, 'applications'])->name('vacancies.applications');
+    Route::controller(VacancyController::class)
+    ->prefix('vacancies')
+    ->name('vacancies.')
+    ->group(function () {
 
-    Route::controller(ApplicationJoiningController::class)->prefix('application/joining')->name('application.joining.')->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/{application}', 'view')->name('show');
-        Route::put('/{application}/update', 'update')->name('update');
-        Route::get('/onboard', 'onboard')->name('onboard');
+        // List vacancies
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:vacancies.view');
+
+        // Create vacancy
+        Route::get('/create', 'create')
+            ->name('create')
+            ->middleware('permission:vacancies.create');
+
+        // Store vacancy
+        Route::post('/', 'store')
+            ->name('store')
+            ->middleware('permission:vacancies.create');
+
+
+        // Update vacancy
+        Route::put('/{vacancy}', 'update')
+            ->name('update')
+            ->middleware('permission:vacancies.edit');
+
+        // Delete vacancy
+        Route::delete('/{vacancy}', 'destroy')
+            ->name('destroy')
+            ->middleware('permission:vacancies.delete');
+
+        // Match crew
+        Route::get('/{vacancy}/match', 'match')
+            ->name('match')
+            ->middleware('permission:vacancies.match');
+
+        // Apply crew
+        Route::post('/{vacancy}/apply/{crew}', 'apply')
+            ->name('application')
+            ->middleware('permission:vacancies.apply');
+
+        // View applications
+        Route::get('/{vacancy}/applications', 'applications')
+            ->name('applications')
+            ->middleware('permission:vacancies.view');
+    });
+
+    Route::controller(ApplicationJoiningController::class)
+    ->prefix('application/joining')
+    ->name('application.joining.')
+    ->group(function () {
+
+        // Application list
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:applications.view');
+
+        // View application
+        Route::get('/{application}', 'view')
+            ->name('show')
+            ->middleware('permission:applications.view');
+
+        // Update application status/details
+        Route::put('/{application}/update', 'update')
+            ->name('update')
+            ->middleware('permission:applications.view');
+
+        // Onboard applications
+        Route::get('/onboard', 'onboard')
+            ->name('onboard')
+            ->middleware('permission:applications.onboard');
     });
 
     Route::controller(RoleController::class)

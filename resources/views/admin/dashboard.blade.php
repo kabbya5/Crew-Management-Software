@@ -14,8 +14,7 @@
                 @endif
             </div>
         </div>
-        <div class="notice warn"><b>Developer prototype / :</b> software visual workflow reference। Changes stay in
-            this browser via localStorage; use JSON backup before moving files or clearing browser data.</div>
+
         <div class="grid four">
             <a href="{{ route('admin.crews.index') }}" class="kpi card">
                 Registered crew
@@ -198,8 +197,6 @@
                 <div class="step">6 · Rejoining</div>
             </div>
         </div>
-        <footer>MARITIME UNIFIED HRMS • Developer reference v2.0 • Local browser data only. No real login, cloud
-            sharing, banking or file storage.</footer>
     </div>
 
     {{-- Add / Edit Task Modal --}}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CadetProgram;
 use App\Models\Crew;
+use App\Models\CrewActivityLog;
 use App\Models\Vacancy;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,12 +34,14 @@ class HomeController extends Controller
         return view('home', compact('crew'));
     }
 
-    public function account(){
+    public function account()
+    {
         $crew = Crew::where('user_id', auth()->id())->first();
-        return view('account',compact('crew'));
+        return view('account', compact('crew'));
     }
 
-    public function phoneUpdate(Request $request){
+    public function phoneUpdate(Request $request)
+    {
         $user = auth()->user();
 
         $request->validate([
@@ -65,7 +68,8 @@ class HomeController extends Controller
         return back()->with('success', 'Login number updated successfully.');
     }
 
-    public function documentView(Crew $crew){
+    public function documentView(Crew $crew)
+    {
         if (auth()->id() != $crew->user_id) {
             abort(403);
         }
@@ -73,7 +77,8 @@ class HomeController extends Controller
         return view('crews.document_view', compact('crew'));
     }
 
-    public function stcwView(Crew $crew){
+    public function stcwView(Crew $crew)
+    {
         if (auth()->id() != $crew->user_id) {
             abort(403);
         }
@@ -81,12 +86,36 @@ class HomeController extends Controller
         return view('crews.stcw_view', compact('crew'));
     }
 
-    public function seaServiceView(Crew $crew){
+    public function seaServiceView(Crew $crew)
+    {
         if (auth()->id() != $crew->user_id) {
             abort(403);
         }
 
         return view('crews.sea_service_view', compact('crew'));
+    }
+
+    public function contactView(Crew $crew)
+    {
+        if (auth()->id() != $crew->user_id) {
+            abort(403);
+        }
+
+        return view('crews.contact_view', compact('crew'));
+    }
+
+    public function updateHistory(Crew $crew)
+    {
+        if (auth()->id() != $crew->user_id) {
+            abort(403);
+        }
+
+        $histories = CrewActivityLog::where('crew_id', $crew->id)
+            ->with('user')
+            ->latest()
+            ->paginate(20);
+
+        return view('crews.update_history', compact('crew', 'histories'));
     }
 
     public function passwordUpdate(Request $request)
@@ -112,17 +141,20 @@ class HomeController extends Controller
         return back()->with('success', 'Password updated successfully.');
     }
 
-    public function vacancy(){
+    public function vacancy()
+    {
         $vacancies = Vacancy::orderBy('id', 'desc')->paginate(15);
         return view('vacancy.index', compact('vacancies'));
     }
 
-    public function cadet(){
+    public function cadet()
+    {
         $cadets = CadetProgram::orderBy('id', 'desc')->paginate(15);
         return view('cadet.index', compact('cadets'));
     }
 
-    public function vacancyDetails(Vacancy $vacancy){
+    public function vacancyDetails(Vacancy $vacancy)
+    {
         return view('vacancy.details', compact('vacancy'));
     }
 
@@ -163,7 +195,8 @@ class HomeController extends Controller
         return back()->with('success', 'Your application has been submitted successfully.');
     }
 
-    public function cadetDetails(CadetProgram $cadet){
+    public function cadetDetails(CadetProgram $cadet)
+    {
         return view('cadet.details', compact('cadet'));
     }
 

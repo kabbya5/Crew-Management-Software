@@ -369,7 +369,7 @@
     </div>
 
     <div class="d-flex justify-content-end">
-        <button class="btn primary float-right">Next: Sea Service →</button>
+        <button class="btn primary float-right"> Save Crew </button>
     </div>
 
     </form>

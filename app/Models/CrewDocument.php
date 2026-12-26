@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CrewDocument extends Model
 {
+    protected $table = 'crew_documents';
     protected $fillable = [
         'document_type',
         'custom_name',

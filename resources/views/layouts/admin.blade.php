@@ -236,7 +236,7 @@
 
             <small>RECRUITMENT</small>
 
-            <a class="btn {{ Route::is('admin.cadet.program.view') ? 'active' : '' }}"
+            <a class="btn {{ Route::is('admin.cadet.program*') ? 'active' : '' }}"
                 href="{{ route('admin.cadet.program.active') }}">Cadet program</a>
             <a href="{{ route('admin.crews.experience.list') }}"
                 class="btn {{ Route::is('admin.crews.experience.list') ? 'active' : '' }}">Experienced recruitment</a>

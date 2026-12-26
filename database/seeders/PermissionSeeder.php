@@ -33,6 +33,7 @@ class PermissionSeeder extends Seeder
 
             'applications' => [
                 'view',
+                'edit',
                 'shortlist',
                 'interview',
                 'princpal_appval',

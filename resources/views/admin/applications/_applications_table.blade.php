@@ -127,16 +127,22 @@
 
                     {{-- Actions --}}
                     <td>
-                        <button type="button" class="btn primary edit-application modal-btn"
-                            data-target=".application-modal"
-                            data-url="{{ route('admin.application.joining.update', $application->id) }}"
-                            data-application="{{ json_encode($application->loadMissing(['crew.rank', 'vacancy'])) }}">
-                            Edit
-                        </button>
+                        {{-- Edit --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.edit'))
+                            <button type="button" class="btn primary edit-application modal-btn"
+                                data-target=".application-modal"
+                                data-url="{{ route('admin.application.joining.update', $application->id) }}"
+                                data-application="{{ json_encode($application->loadMissing(['crew.rank', 'vacancy'])) }}">
+                                Edit
+                            </button>
+                        @endif
 
-                        <a href="{{ route('admin.application.joining.show', $application->id) }}" class="btn">
-                            View
-                        </a>
+                        {{-- View --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.view'))
+                            <a href="{{ route('admin.application.joining.show', $application->id) }}" class="btn">
+                                View
+                            </a>
+                        @endif
                     </td>
                 </tr>
 

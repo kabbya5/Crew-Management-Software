@@ -5,8 +5,7 @@
             <div>
                 <div class="eyebrow">Central database</div>
                 <h1>Crew records</h1>
-                <div class="muted">One permanent Crew ID. The approved CV form is shared by online and office registration.
-                </div>
+          
             </div>
             <div class="actions">
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.create'))
@@ -47,8 +46,7 @@
                 @include('admin.crews._crew_list')
             </div>
         </div>
-        <footer>MARITIME UNIFIED HRMS • Developer reference v2.0 • Local browser data only. No real login, cloud sharing,
-            banking or file storage.</footer>
+   
     </div>
 @endsection
 @section('js')

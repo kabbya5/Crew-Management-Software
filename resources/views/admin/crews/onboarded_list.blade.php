@@ -48,7 +48,7 @@
                                         </small>
                                         <br>
                                         <small>
-                                            {{ $application->vacancy->vessel }}
+                                            {{ $application->vacancy->vessel->name }}
                                         </small>
                                     @else
                                         <span class="muted">No vacancy assigned</span>
@@ -68,6 +68,8 @@
                                         {{ number_format($application->salary ?? 0, 2) }}
                                         {{ $application->currency ?? 'USD' }}
                                     </strong>
+
+                                    <br>
 
                                     <small class="status {{ strtolower($application->status) }}">
                                         {{ ucfirst($application->status) }}
