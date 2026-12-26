@@ -47,6 +47,14 @@
                     <button type="button" class="btn status-btn" data-status="onboarded">
                         Onboarded
                     </button>
+
+                    <button type="button" class="btn status-btn" data-status="onboarded">
+                        Onboarded
+                    </button>
+
+                    <button type="button" class="btn status-btn" data-status="completed">
+                        Completed
+                    </button>
                 </div>
             </div>
             <div class="actions"></div>
@@ -77,6 +85,7 @@
                     <option value="ready">Ready</option>
                     <option value="sign_on">Actual Sign-on</option>
                     <option value="onboarded">Onboarded</option>
+                    <option value="completed">Completed</option>
                     <option value="rejected">Rejected</option>
                     <option value="withdrawn">Withdrawn</option>
                 </select>
@@ -215,17 +224,44 @@
                     <div class="full">
                         <label for="f-stage">Application stage</label>
                         <select id="f-stage" name="stage">
-                            <option value="cv_screening">CV Screening</option>
-                            <option value="shortlist">Shortlist</option>
-                            <option value="interview">Interview</option>
-                            <option value="withdrawn">Withdrawn</option>
-                            <option value="principal_approval">Principal Approval</option>
-                            <option value="medical_documents">Medical & Documents</option>
-                            <option value="ready">Ready to Join</option>
-                            <option value="sign_on">Actual Sign-on</option>
-                           
-                            <option value="onboarded">Onboarded</option>
-                            <option value="rejected">Rejected</option>
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.view'))
+                                <option value="cv_screening">CV Screening</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.shortlist'))
+                                <option value="shortlist">Shortlist</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.interview'))
+                                <option value="interview">Interview</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.withdraw'))
+                                <option value="withdrawn">Withdrawn</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.princpal_appval'))
+                                <option value="principal_approval">Principal Approval</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.medical_document'))
+                                <option value="medical_documents">Medical & Documents</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.sign_on'))
+                                <option value="ready">Ready to Join</option>
+                                <option value="sign_on">Actual Sign-on</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.onboard'))
+                                <option value="onboarded">Onboarded</option>
+                            @endif
+
+                            @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.reject'))
+                                <option value="rejected">Rejected</option>
+                            @endif
+
                         </select>
                     </div>
 
@@ -391,7 +427,7 @@
                 $('#f-notes').val(application.notes ?? '');
 
                 // Application stage
-            
+
                 $('#f-stage').val(application.status);
 
                 // Clear previous errors

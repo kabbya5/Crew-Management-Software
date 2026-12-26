@@ -4,11 +4,6 @@
         Dashboard
     </a>
 
-    <button type="button"
-       class="{{ ($active_class ?? '') == 'cv' ? 'active' : '' }}">
-        My CV
-    </button>
-
     @if($crew)
 
     <a href="{{ route('crew.document.view', $crew->id) }}"
@@ -21,16 +16,21 @@
         Sea Service
     </a>
 
-    <button type="button"
-       class="{{ ($active_class ?? '') == 'updates' ? 'active' : '' }}"
-       onclick="portalNav('updates')">
-        Update History
-    </button>
-
     <a href="{{ route('crew.stcw.view', $crew->id) }}"
        class="btn {{ ($active_class ?? '') == 'stcw' ? 'active' : '' }}">
         STCW
     </a>
+
+    <a href="{{ route('crew.contact.view', $crew->id) }}"
+       class="btn {{ ($active_class ?? '') == 'contact' ? 'active' : '' }}">
+        Contact
+    </a>
+
+    <a href="{{ route('crew.update.history', $crew->id) }}" class="btn {{ ($active_class ?? '') == 'history' ? 'active' : '' }}">
+        Update History
+    </a>
+
+   
 
     <a href="{{ route('crews.correction', $crew->id) }}"
        class="btn {{ ($active_class ?? '') == 'correction' ? 'active' : '' }}">

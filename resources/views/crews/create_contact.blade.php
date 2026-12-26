@@ -55,10 +55,6 @@
         <div class="sectiontop">
             <div>
                 <h2>05. Crew Contact Entry</h2>
-                <p>
-                    Add Next of Kin (NOK) and emergency contact information.
-                    Primary and alternate contacts can be managed separately.
-                </p>
             </div>
 
             <a href="{{ route('crews.view', $crew->id) }}" type="submit" class="btn primary">
@@ -109,7 +105,7 @@
                         <div class="nokgrid">
 
                             <div class="mini-field">
-                                <label>Full Name / নাম</label>
+                                <label>Full Name </label>
 
                                 <input type="text" name="contacts[{{ $index }}][name]"
                                     value="{{ $row['name'] ?? '' }}" placeholder="Enter full name" required>
@@ -192,7 +188,7 @@
             </a>
 
             <button type="submit" class="btn primary">
-                Save Contacts →
+                Emergency Contacts
             </button>
         </div>
 

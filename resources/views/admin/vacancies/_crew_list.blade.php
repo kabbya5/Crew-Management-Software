@@ -18,39 +18,49 @@
                     <td>{{ $crew->rank->name }}<br>{{ $crew->nationality }}</td>
                     <td>{{ $crew->mobile }}</td>
                     <td>
-                        @if($crew->total_service_days >= 180)
-                        <span class="badge ">Experienced</span>
-                        <br>
-                        <span class="badge good">
-                            No Service
-                            Charge
-                        </span>
+                        @if ($crew->total_service_days >= 180)
+                            <span class="badge ">Experienced</span>
+                            <br>
+                            <span class="badge good">
+                                No Service
+                                Charge
+                            </span>
                         @else
-                        <span class="badge "> New </span>
+                            <span class="badge "> New </span>
                         @endif
 
                     </td>
                     <td>
-                        @if($crew->documents->count() > 0)
-                        <span class="badge {{ $crew->correctionItems->count() > 0 ? 'warn' : 'good' }}">
-                            {{ $crew->correctionItems->count() }}
-                            Document gaps
-                        </span>
-                        @else 
-                         <span class="badge warn">
-                            Missing Document
-                        </span>
+                        @if ($crew->documents->count() > 0)
+                            <span class="badge {{ $crew->correctionItems->count() > 0 ? 'warn' : 'good' }}">
+                                {{ $crew->correctionItems->count() }}
+                                Document gaps
+                            </span>
+                        @else
+                            <span class="badge warn">
+                                Missing Document
+                            </span>
                         @endif
                     </td>
-                    <td><span class="badge {{$crew->status}}">
-                        {{ ucfirst(str_replace('_', ' ',$crew->status)) }}</span>
+                    <td><span class="badge {{ $crew->status }}">
+                            {{ ucfirst(str_replace('_', ' ', $crew->status)) }}</span>
                     </td>
                     <td>
-                        <form action="{{route('admin.vacancy.application', [$vacancy->id, $crew->id])}}" method="POST" style="display:inline-block">
-                            @csrf
-                            <button type="submit" class="btn primary">Apply</button>
-                        </form>
-                        <a href="{{ route('admin.crews.view', $crew->id) }}" class="btn btn-sm">View</a>
+                        {{-- Apply --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.apply'))
+                            <form action="{{ route('admin.vacancy.application', [$vacancy->id, $crew->id]) }}"
+                                method="POST" style="display:inline-block">
+                                @csrf
+                                <button type="submit" class="btn primary">Apply</button>
+                            </form>
+                        @endif
+
+                        {{-- View Crew --}}
+                        @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.view'))
+                            <a href="{{ route('admin.crews.view', $crew->id) }}" class="btn btn-sm">
+                                View
+                            </a>
+                        @endif
                     </td>
                 </tr>
             @endforeach

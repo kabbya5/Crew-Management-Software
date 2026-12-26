@@ -178,7 +178,7 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="empty">
-                                    No tasks found / কোনো টাস্ক নেই
+                                    No tasks found
                                 </td>
                             </tr>
                         @endforelse

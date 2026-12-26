@@ -15,7 +15,7 @@
 
     <div class="sectiontop">
         <div>
-            <h2>02. Crew CV Entry</h2>
+            <h2>02. Document Add </h2>
         </div>
 
         <a href="{{route('crews.create.service.recored', $crew->id)}}" type="button" class="btn primary">
@@ -312,7 +312,7 @@
         </a>
 
         <button type="submit" class="btn primary">
-            Next: Sea Service →
+            Save Documents
         </button>
 
     </div>

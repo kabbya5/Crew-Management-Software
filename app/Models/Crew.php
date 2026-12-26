@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Crew extends Model
 {
+    protected $table = 'crews';
+
     protected $fillable = [
         'user_id',
         'crew_id',
@@ -132,5 +134,15 @@ class Crew extends Model
     public function salaries()
     {
         return $this->hasMany(Salary::class, 'crew_id');
+    }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(CrewActivityLog::class)
+            ->latest();
+    }
+
+    public function tasks(){
+        return $this->hasMany(Task::class);
     }
 }
