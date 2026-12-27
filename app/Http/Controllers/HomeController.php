@@ -30,6 +30,14 @@ class HomeController extends Controller
      */
     public function index()
     {
+        if (auth()->user()->role == 'shipowner') {
+            return redirect()->route('shipowner.dashboard');
+        }
+
+        if (auth()->user()->role == 'agent') {
+            return redirect()->route('agency.dashboard');
+        }
+
         $crew = Crew::where('user_id', auth()->id())->first();
         return view('home', compact('crew'));
     }
@@ -141,10 +149,46 @@ class HomeController extends Controller
         return back()->with('success', 'Password updated successfully.');
     }
 
-    public function vacancy()
+    public function vacancy(Request $request)
     {
-        $vacancies = Vacancy::orderBy('id', 'desc')->paginate(15);
-        return view('vacancy.index', compact('vacancies'));
+        $rank_id = $request->rank_id;
+        $search = trim($request->search ?? '');
+
+        // Automatically use logged-in crew rank
+        if (auth()->check() && auth()->user()->crew) {
+            $rank_id = auth()->user()->crew->rank_id;
+        }
+
+        $vacancies = Vacancy::with(['vessel', 'rank'])
+            ->where('status', 'Open')
+
+            // Rank filter
+            ->when($rank_id, function ($query) use ($rank_id) {
+                $query->where('rank_id', $rank_id);
+            })
+
+            // Search filter
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+
+                    $q->where('client', 'like', "%{$search}%")
+                        ->orWhere('vacancy_code', 'like', "%{$search}%")
+
+                        ->orWhereHas('vessel', function ($vessel) use ($search) {
+                            $vessel->where('name', 'like', "%{$search}%")
+                                ->orWhere('imo_number', 'like', "%{$search}%")
+                                ->orWhere('vessel_type', 'like', "%{$search}%");
+                        });
+                });
+            })
+
+            // Pinned first, then latest
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('vacancy.index', compact('vacancies', 'search', 'rank_id'));
     }
 
     public function cadet()

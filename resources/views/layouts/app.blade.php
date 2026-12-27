@@ -41,11 +41,11 @@
                 </button>
             </a>
 
-            <a href="{{ route('cadets') }}">
+            {{-- <a href="{{ route('cadets') }}">
                 <button type="button" class="btn {{ request()->routeIs('cadets') ? 'active' : '' }}">
                     Cadet Programs
                 </button>
-            </a>
+            </a> --}}
 
             @auth
                 @if (auth()->user()->role == 'admin')
@@ -72,7 +72,7 @@
                         Login 
                     </button>
                 </a>
-                <a href="{{ route('register') }}">
+                <a href="{{ route('register.forms') }}">
                     <button type="button" class="btn {{ request()->routeIs('register') ? 'active' : '' }}">
                         Register
                     </button>

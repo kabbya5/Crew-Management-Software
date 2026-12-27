@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AgencyController;
 use App\Http\Controllers\Admin\ApplicationJoiningController;
 use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
@@ -10,10 +11,13 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\ShipownerController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VacancyController;
 use App\Http\Controllers\Admin\VesselController;
+use App\Http\Controllers\CrewController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetRequestController;
 use App\Models\CadetProgram;
@@ -28,14 +32,34 @@ Route::get('/', function () {
     return view('welcome', compact('vacancies', 'cadets'));
 });
 
-use App\Http\Controllers\CrewController;
-use App\Http\Controllers\HomeController;
-use App\Models\Crew;
+Route::get('/shipowner', function(){
+    return view('shipowner.create');
+})->name('shipowner');
+
+Route::get('/register/forms', function(){
+    return view('auth.register_forms');
+})->name('register.forms');
+
+Route::get('/shipowner/dashboard', function(){
+    return 'shipowner dashboard';
+})->name('shipowner.dashboard');
+
+Route::get('/agency', function(){
+    return view('agency.create');
+})->name('agency.create');
+
+Route::get('/agency/dashboard', function(){
+    return 'agency dashboard';
+})->name('agency.dashboard');
+
+Route::post('/shipowner/register', [ShipownerController::class, 'store'])->name('shipowner.register');
+Route::post('/agent/register', [AgencyController::class, 'store'])->name('agency.store');
 
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
+Route::get('/vacancy', [HomeController::class, 'vacancy'])->name('vacancies');
 
 Route::get('/password-reset-request', [PasswordResetRequestController::class, 'create'])
     ->name('password.request.form');
@@ -95,7 +119,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/password.update', [HomeController::class, 'passwordUpdate'])->name('account.password.update');
 
     Route::get('/cadet/program', [HomeController::class, 'cadet'])->name('cadets');
-    Route::get('/vacancy', [HomeController::class, 'vacancy'])->name('vacancies');
+    
     Route::get('/vacancy/details/{vacancy}', [HomeController::class, 'vacancyDetails'])->name('vacancy.details');
     Route::get('/cadet/program/details/{cadet}', [HomeController::class, 'cadetDetails'])->name('cadet.details');
 
