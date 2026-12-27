@@ -1,394 +1,185 @@
 @extends('layouts.app')
-@section('link')
-    <style>
-        .career-page {
-            background: #f5f7fb;
-            min-height: 100vh;
-            padding: 20px 20px;
-            font-family: inherit;
-        }
 
-        .career-container {
-            max-width: 1200px;
-            margin: auto;
-        }
-
-        /* Hero */
-        .career-hero {
-            text-align: center;
-            max-width: 750px;
-            margin: 0 auto 45px;
-        }
-
-        .career-hero .eyebrow {
-            display: inline-block;
-            color: #2563eb;
-            background: #eaf1ff;
-            padding: 7px 16px;
-            border-radius: 30px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-        }
-
-        .career-hero h1 {
-            font-size: clamp(30px, 5vw, 46px);
-            line-height: 1.2;
-            font-weight: 800;
-            color: #172033;
-            margin: 0 0 16px;
-        }
-
-        .career-hero h1 span {
-            color: #2563eb;
-        }
-
-        .career-hero p {
-            color: #697386;
-            font-size: 16px;
-            line-height: 1.8;
-            margin: 0;
-        }
-
-        .career-sections {
-            display: flex;
-            gap: 10px;
-        }
-
-        /* Section header */
-        .career-section {
-            margin-bottom: 50px;
-            min-width: 50%;
-            background: #fff;
-            border: 1px solid #e8ecf2;
-            border-radius: 15px;
-            padding: 25px;
-        }
-
-        .career-section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
-        .career-section-header h2 {
-            font-size: 23px;
-            font-weight: 750;
-            color: #172033;
-            margin: 0;
-        }
-
-        .career-count {
-            background: #eaf1ff;
-            color: #2563eb;
-            padding: 6px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        /* Job grid */
-        .career-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            width: 100%;
-            gap: 22px;
-        }
-
-        .career-card {
-            width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-            transition: .25s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .career-card:hover {
-            transform: translateY(-4px);
-            border-color: #c8d8ff;
-            box-shadow: 0 12px 30px rgba(30, 64, 175, .08);
-        }
-
-        .career-card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .job-category {
-            color: #2563eb;
-            background: #eff4ff;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 7px 12px;
-            border-radius: 20px;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-        }
-
-        .job-type {
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .career-card h3 {
-            color: #172033;
-            font-size: 20px;
-            line-height: 1.4;
-            font-weight: 750;
-            margin: 0 0 10px;
-        }
-
-        .company-name {
-            color: #2563eb;
-            font-size: 14px;
-            font-weight: 650;
-            margin-bottom: 5px;
-        }
-
-        .agency-name {
-            color: #8490a2;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .job-info {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 18px;
-            padding: 16px 0;
-            border-top: 1px solid #edf0f5;
-            border-bottom: 1px solid #edf0f5;
-            margin-bottom: 20px;
-        }
-
-        .job-info-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            color: #64748b;
-            font-size: 13px;
-        }
-
-        .job-info-item svg {
-            width: 16px;
-            height: 16px;
-            color: #94a3b8;
-            flex-shrink: 0;
-        }
-
-        .career-card-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-top: auto;
-        }
-
-        .deadline {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .deadline small {
-            color: #94a3b8;
-            font-size: 11px;
-        }
-
-        .deadline strong {
-            color: #dc5b43;
-            font-size: 13px;
-        }
-
-        .apply-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 19px;
-            background: #2563eb;
-            color: #fff !important;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 700;
-            transition: .2s;
-            white-space: nowrap;
-        }
-
-        .apply-btn:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-        }
-
-        .apply-btn svg {
-            width: 15px;
-            height: 15px;
-        }
-
-        /* Responsive */
-        @media(max-width: 768px) {
-            .career-sections {
-                flex-direction: column;
-            }
-
-            .career-section {
-                margin-bottom: 15px;
-                padding: 10px;
-            }
-
-            .career-page {
-                padding: 20px 0px;
-            }
-
-            .career-grid {
-                grid-template-columns: 1fr;
-                gap: 0;
-            }
-
-            .career-hero {
-                margin-bottom: 35px;
-            }
-
-            .career-hero p {
-                font-size: 14px;
-            }
-
-            .career-section-header h2 {
-                font-size: 20px;
-            }
-        }
-
-        @media(max-width: 420px) {
-            .career-sections {
-                flex-direction: column;
-            }
-
-            .career-card {
-                padding: 5px;
-            }
-
-            .career-card h3 {
-                font-size: 18px;
-            }
-
-            .career-card-bottom {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .apply-btn {
-                width: 100%;
-                box-sizing: border-box;
-            }
-        }
-    </style>
-@endsection
 @section('content')
-    <div class="career-page">
-        <div class="career-container">
+    <main id="app">
+        <div class="wrap">
 
-            {{-- Hero --}}
-            <div class="career-hero">
-                <span class="eyebrow">Build Your Future With Us</span>
+            <div class="dash-head">
+                <a class="btn ghost small" href="/">
+                    ← Home
+                </a>
 
-                <h1>
-                    Explore <span>Career</span> Opportunities
+                <h1 style="color:var(--navy);margin:10px 0 3px">
+                    Open Vacancies
                 </h1>
-
-                <p>
-                    Discover exciting career opportunities and join our growing team.
-                    Find the right role to build your future with us.
-                </p>
             </div>
 
-            <div class="career-sections">
-                {{-- Crew Circular --}}
-                @foreach ($vacancies as $vacancy)
-                    @php
-                        $crewId = auth()->user()->crew?->id;
+            <div class="card">
 
-                        $alreadyApplied = $crewId ? $vacancy->applications->contains('crew_id', $crewId) : false;
-                    @endphp
-                    <section class="career-section">
-                        <div class="career-section-header">
-                            <h2> Vancancy </h2>
-                            <span class="career-count">{{ $vacancy->slots }} Opportunity</span>
-                        </div>
+                {{-- Search --}}
+                <form method="GET" action="{{ url()->current() }}">
+                    <div>
+                        <label>
+                            Search Vessel, Company, IMO
 
-                        <div class="career-grid">
+                            <input type="text" name="search" value="{{ $search }}"
+                                placeholder="e.g. Oiler, Bulk Carrier, 9000015">
+                        </label>
+                    </div>
 
-                            <a href="{{ route('vacancy.details', $vacancy->id) }}" class="career-card">
-                                <div class="career-card-top">
-                                    <span class="job-category"> {{ $vacancy->rank->name ?? ' ' }} </span>
-                                    <span class="job-type">Full-time</span>
-                                </div>
+                    <div>
+                        <label>
+                            Select Rank
 
-                                <h3>{{ $vacancy->title }} - {{ $vacancy->vessel->vessel_type ?? '' }} ({{ $vacancy->vessel->name ?? '' }})</h3>
+                            <select name="rank_id" id="rank_id">
+                                @if (auth()->check() && auth()->user()->crew)
+                                    <option value="{{ auth()->user()->crew->rank_id }}" selected>
+                                        {{ auth()->user()->crew->rank?->name ?? 'N/A' }}
+                                    </option>
+                                @else
+                                    <option value="">Select Rank</option>
 
-                                <div class="company-name">
-                                    Excel Technologies Ltd.
-                                </div>
+                                    @foreach ($ranks as $rank)
+                                        <option value="{{ $rank->id }}"
+                                            {{ old('rank_id', request('rank_id')) == $rank->id ? 'selected' : '' }}>
+                                            {{ $rank->name }}
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </label>
+                    </div>
 
-                                <div class="agency-name">
-                                    Expart Associate LTD.
-                                </div>
 
-                                <div class="job-info">
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                                            <circle cx="12" cy="10" r="2.5" />
-                                        </svg>
-                                        {{ $vacancy->nationality }}
-                                    </div>
+                    <div class="actions" style="margin-top:10px">
+                        <button type="submit" class="btn">
+                            Search
+                        </button>
 
-                                    <div class="job-info-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <path d="M12 6v6l4 2" />
-                                        </svg>
-                                        Min Months - {{ $vacancy->min_months }} , Contract Months -
-                                        {{ $vacancy->contract_months }}
-                                    </div>
-                                </div>
+                        <a href="{{ url()->current() }}" class="btn ghost">
+                            Clear
+                        </a>
+                    </div>
+                </form>
 
-                                <div class="career-card-bottom">
-                                    <div class="deadline">
-                                        <small>Application Deadline</small>
-                                        <strong>{{ $vacancy->status }} </strong>
-                                    </div>
+                {{-- Vacancy Table --}}
+                <div class="table-wrap" style="margin-top:15px">
 
-                                    @if ($alreadyApplied)
-                                        <button class="apply-btn" disabled style="opacity: .5; cursor: not-allowed;">
-                                            Already Applied
-                                        </button>
-                                    @else
-                                        <a href="{{ route('vacancy.apply', $vacancy->id) }}" class="apply-btn">
-                                            Apply Now
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M5 12h14M13 6l6 6-6 6" />
-                                            </svg>
-                                        </a>
-                                    @endif
-                                </div>
-                            </a>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank / Position</th>
+                                <th>Vessel Name</th>
+                                <th>IMO Number</th>
+                                <th>Vessel Type</th>
+                                <th>Company</th>
+                                <th>Contract</th>
+                                <th>Deadline</th>
+                                <th>Apply</th>
+                            </tr>
+                        </thead>
 
-                        </div>
-                    </section>
-                @endforeach
+                        <tbody>
+
+                            @forelse($vacancies as $vacancy)
+                                @php
+                                    $crewId = auth()->check() ? auth()->user()->crew?->id : null;
+
+                                    $alreadyApplied = $crewId
+                                        ? $vacancy->applications->contains('crew_id', $crewId)
+                                        : false;
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <b>{{ $vacancy->rank?->name ?? 'N/A' }}</b>
+
+                                        @if ($vacancy->is_pinned)
+                                            <br>
+                                            <small style="color:#d97706">
+                                                ★ Featured
+                                            </small>
+                                        @endif
+
+                                        <br>
+                                        <small>{{ $vacancy->vacancy_code }}</small>
+                                    </td>
+
+                                    <td>
+                                        {{ $vacancy->vessel?->name ?? 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $vacancy->vessel?->imo_number ?? 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $vacancy->vessel?->vessel_type ?? 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $vacancy->client ?? 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $vacancy->contract_months ?? 'N/A' }}
+                                        Months
+                                    </td>
+
+                                    <td>
+                                        @if ($vacancy->deadline)
+                                            {{ \Carbon\Carbon::parse($vacancy->deadline)->format('Y-m-d') }}
+                                        @else
+                                            N/A
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if ($alreadyApplied)
+                                            <button class="btn ghost small" disabled
+                                                style="opacity: .5; cursor: not-allowed;">
+                                                Already Applied
+                                            </button>
+                                        @elseif (auth()->check() && auth()->user()->crew?->profile_completion >= 95)
+                                            <a class="btn ghost small" href="{{ route('vacancy.apply', $vacancy->id) }}">
+                                                Apply Now
+                                            </a>
+                                        @else
+                                            <a href="{{route('crews.create')}}" class="btn ghost small"
+                                                title="Complete your profile to at least 95%">
+                                                Complete Profile (95%)
+                                            </a>
+                                        @endif
+                                    </td>
+                                </tr>
+
+                            @empty
+                                <tr>
+                                    <td colspan="8" style="text-align:center;padding:25px">
+                                        No vacancies found.
+                                    </td>
+                                </tr>
+                            @endforelse
+
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Pagination --}}
+                @if ($vacancies->hasPages())
+                    <div style="margin-top:20px">
+                        {{ $vacancies->links() }}
+                    </div>
+                @endif
+
+                <div style="margin-top:10px">
+                    <small class="muted">
+                        Showing {{ $vacancies->firstItem() ?? 0 }}
+                        - {{ $vacancies->lastItem() ?? 0 }}
+                        of {{ $vacancies->total() }} vacancies
+                    </small>
+                </div>
+
             </div>
-
-            <x-custom-pagination :data="$vacancies" />
         </div>
-    </div>
+    </main>
 @endsection

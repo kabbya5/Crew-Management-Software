@@ -70,7 +70,7 @@
                             </svg><span>Access Shipowner Dashboard</span></li>
                     </ul>
                 </div>
-                <a href="{{ route('register') }}" class="btn mock-cta blue">Register as a
+                <a href="{{ route('shipowner') }}" class="btn mock-cta blue">Register as a
                     Shipowner / Principal ›
                 </a>
             </article>
@@ -105,8 +105,10 @@
                                 <path d="M2 9l5 5L16 4"></path>
                             </svg><span>Access Crew Management Dashboard</span></li>
                     </ul>
-                </div><button class="btn mock-cta gold" type="button" onclick="go('register-agency')">Register as a
-                    Manning Agency ›</button>
+                </div>
+                <a href="{{route('agency.create')}}" class="btn mock-cta gold">Register as a
+                    Manning Agency ›
+                </a>
             </article>
         </section>
         <div class="mock-feature"><span class="mock-feature-item"><svg class="" viewBox="0 0 64 64"
