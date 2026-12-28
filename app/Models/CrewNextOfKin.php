@@ -16,13 +16,4 @@ class CrewNextOfKin extends Model
         'address',
         'priority',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'mobile' => 'encrypted',
-            'email' => 'encrypted',
-            'address' => 'encrypted',
-        ];
-    }
 }

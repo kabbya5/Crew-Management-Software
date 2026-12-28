@@ -26,6 +26,7 @@
             </ul>
         </div>
     @endif
+<main id="app">
     <div class="sectiontop">
         <div>
             <h2>01. Crew CV Entry</h2>
@@ -163,7 +164,8 @@
             <div class="field">
                 <label>Nationality</label>
                 <select data-p="nation" id="nationality" name="nationality" class="form-control"
-                    data-selected="{{ old('nationality', $crew->nationality ?? 'Bangladesh') }}"> </select>
+                    data-selected="{{ old('nationality', $crew->nationality ?? 'Bangladesh') }}"> 
+                </select>
             </div>
             <div class="field mb-3">
                 <label> Mobile / WhatsApp </label>
@@ -188,7 +190,7 @@
                 <label>Current Location</label>
                 <input data-p="address" type="text" name="current_location"
                     value="{{ old('current_location', $crew->current_location) }}"
-                    class="@error('current_location') is-invalid @enderror" placeholder="sample@example.com" required>
+                    class="@error('current_location') is-invalid @enderror" placeholder="Currenct Location" required>
 
                 @error('current_location')
                     <small class="text-danger">{{ $message }}</small>
@@ -282,7 +284,7 @@
 
                     <option value="">Select Standard</option>
 
-                    @foreach (['EU', 'UK', 'US', 'CN', 'Other'] as $standard)
+                    @foreach (['EU', 'UK', 'US', 'CN'] as $standard)
                         <option value="{{ $standard }}"
                             {{ old('shoe_size_standard', $crew->shoe_size_standard) == $standard ? 'selected' : '' }}>
                             {{ $standard }}
@@ -303,7 +305,7 @@
 
                     <option value="">Select Size</option>
 
-                    @foreach (['Not Measured', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'Custom'] as $size)
+                    @foreach (['Not Measured', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'] as $size)
                         <option value="{{ $size }}"
                             {{ old('boiler_suit_size', $crew->boiler_suit_size) == $size ? 'selected' : '' }}>
                             {{ $size }}
@@ -373,6 +375,7 @@
     </div>
 
     </form>
+</main>
 @endsection
 
 @section('js')

@@ -203,6 +203,12 @@ class ApplicationJoiningController extends Controller
         return back()->with('success', 'Application updated successfully.');
     }
 
+    public function onboard()
+    {
+        // Reuse the existing central onboard roster; do not create a second source of truth.
+        return redirect()->route('admin.crews.onboarded');
+    }
+
     public function view(CrewApplication $application)
     {
         $application->load(['crew.rank', 'vacancy']);

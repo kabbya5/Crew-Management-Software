@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Shipowner extends Model
 {
     protected $fillable = [
+        'representative_name',
         'name',
         'company',
         'country',
@@ -15,7 +16,6 @@ class Shipowner extends Model
         'address',
         'phone',
         'email',
-        'country',
         'user_id',
         'status',
         'approval_status',
@@ -27,10 +27,12 @@ class Shipowner extends Model
     protected function casts(): array
     {
         return [
-            'status' => 'boolean',
             'approved_at' => 'datetime',
         ];
     }
+
+    public function vessels(){return $this->hasMany(Vessel::class);}
+    public function vacancies(){return $this->hasMany(Vacancy::class);}
 
     public function user(): BelongsTo
     {

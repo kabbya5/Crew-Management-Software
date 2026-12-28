@@ -152,7 +152,7 @@
                                         <td>{{ $document->document_number }}</td>
                                         <td>
                                             @if ($document->file_path)
-                                                <a target="_blank" href="{{ asset($document->file_path) }}"> View </a>
+                                                <a target="_blank" href="{{ route('crew.media',[$crew->id,'document',$document->id]) }}"> View </a>
                                             @else
                                                 --
                                             @endif

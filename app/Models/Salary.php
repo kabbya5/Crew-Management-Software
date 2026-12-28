@@ -8,6 +8,7 @@ class Salary extends Model
 {
     protected $guarded = [];
 
+    public function contract(){return $this->belongsTo(CrewContract::class,'contract_id');}
     public function user()
     {
         return $this->belongsTo(User::class);

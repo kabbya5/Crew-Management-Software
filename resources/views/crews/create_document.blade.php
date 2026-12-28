@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-
+<main id="app">
 <form action="{{ route('crews.store.document', $crew->id) }}" method="POST"
       class="screen active" id="entryScreen" enctype="multipart/form-data">
 
@@ -317,7 +317,7 @@
 
     </div>
 </form>
-
+</main>
 @endsection
 
 @section('js')

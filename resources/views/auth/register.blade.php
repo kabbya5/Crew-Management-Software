@@ -1,153 +1,103 @@
 @extends('layouts.app')
 
 @section('content')
-    
-<main id="app">
-    <div class="wrap">
-        <div class="dash-head">
-            <a href="/" class="btn ghost small">← Home</a>
+    <main id="app">
+        <div class="wrap">
+            <div class="dash-head">
+                <a href="/" class="btn ghost small">← Home</a>
 
-            <h1 style="color:var(--navy);margin:10px 0 3px">
-                Register as Seafarer / Crew
-            </h1>
+                <h1 style="color:var(--navy);margin:10px 0 3px">
+                    Register as Seafarer / Crew
+                </h1>
+            </div>
+
+            <div class="card form-panel">
+
+                <form id="registerForm" action="{{ route('register') }}" method="POST">
+                    @csrf
+
+                    <div class="formgrid">
+
+                        {{-- Full Name --}}
+                        <label>
+                            Full Name *
+                            <input name="name" type="text" value="{{ old('name') }}" autocomplete="off" 
+                                placeholder="Enter your full name" required maxlength="180">
+                            @error('name')
+                                <span class="bad">{{ $message }}</span>
+                            @enderror
+                        </label>
+
+                        {{-- Email --}}
+                        <label>
+                            Work / Personal Email
+                            <input name="email" autocomplete="off"  type="email" value="{{ old('email') }}" placeholder="Enter your email"
+                                maxlength="180">
+                            @error('email')
+                                <span class="bad">{{ $message }}</span>
+                            @enderror
+                        </label>
+
+                        {{-- Phone --}}
+                        <label>
+                            Phone / WhatsApp (+Country Code) *
+
+                            <input type="tel" id="phone" class="form-control"
+                                value="{{ old('phone') }}" autocomplete="off">
+
+                            <input type="hidden" name="phone" id="full_phone">
+                            <input type="hidden" name="country" id="country">
+
+                            @error('phone')
+                                <span class="bad">{{ $message }}</span>
+                            @enderror
+                        </label>
+
+                        {{-- Password --}}
+                        <label>
+                            Create Password *
+                            <input name="password" type="password" placeholder="Minimum 8 characters" minlength="8"
+                                autocomplete="off" required>
+                            @error('password')
+                                <span class="bad">{{ $message }}</span>
+                            @enderror
+                        </label>
+
+                        {{-- Confirm Password --}}
+                        <label>
+                            Confirm Password *
+                            <input name="password_confirmation" type="password" placeholder="Confirm your password"
+                                minlength="8" autocomplete="new-password" required>
+                        </label>
+
+                    </div>
+
+                    {{-- Consent --}}
+                    <label class="inline">
+                        <input type="checkbox" name="consent" value="1" {{ old('consent') ? 'checked' : '' }} required>
+                        I agree to submit my career information for recruitment review.
+                    </label>
+
+                    @error('consent')
+                        <span class="bad">{{ $message }}</span>
+                    @enderror
+
+                    {{-- Buttons --}}
+                    <div class="actions">
+                        <button type="submit" class="btn">
+                            Create Account
+                        </button>
+
+                        <a href="{{ route('login') }}" class="btn ghost">
+                            Already Registered? Login
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
         </div>
-
-        <div class="card form-panel">
-
-            <form id="registerForm" action="{{ route('register') }}" method="POST">
-                @csrf
-
-                <div class="formgrid">
-
-                    {{-- Full Name --}}
-                    <label>
-                        Full Name *
-                        <input
-                            name="name"
-                            type="text"
-                            value="{{ old('name') }}"
-                            placeholder="Enter your full name"
-                            required
-                            maxlength="180"
-                        >
-                        @error('name')
-                            <span class="bad">{{ $message }}</span>
-                        @enderror
-                    </label>
-
-                    {{-- Email --}}
-                    <label>
-                        Work / Personal Email
-                        <input
-                            name="email"
-                            type="email"
-                            value="{{ old('email') }}"
-                            placeholder="Enter your email"
-                            maxlength="180"
-                        >
-                        @error('email')
-                            <span class="bad">{{ $message }}</span>
-                        @enderror
-                    </label>
-
-                    {{-- Phone --}}
-                    <label>
-                        Phone / WhatsApp (+Country Code) *
-                        <input
-                            name="phone"
-                            id="phone"
-                            type="tel"
-                            value="{{ old('phone') }}"
-                            placeholder="Enter mobile number"
-                            autocomplete="tel"
-                            required
-                        >
-                        @error('phone')
-                            <span class="bad">{{ $message }}</span>
-                        @enderror
-                    </label>
-
-                    {{-- Country --}}
-                    <label>
-                        Country *
-                        <input id="country"
-                            name="country"
-                            type="text"
-                            value="{{ old('country') }}"
-                            placeholder="Enter your country"
-                            required
-                            maxlength="180"
-                        >
-                        @error('country')
-                            <span class="bad">{{ $message }}</span>
-                        @enderror
-                    </label>
-                    
-                    {{-- Password --}}
-                    <label>
-                        Create Password *
-                        <input
-                            name="password"
-                            type="password"
-                            placeholder="Minimum 8 characters"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required
-                        >
-                        @error('password')
-                            <span class="bad">{{ $message }}</span>
-                        @enderror
-                    </label>
-
-                    {{-- Confirm Password --}}
-                    <label>
-                        Confirm Password *
-                        <input
-                            name="password_confirmation"
-                            type="password"
-                            placeholder="Confirm your password"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required
-                        >
-                    </label>
-
-                </div>
-
-                {{-- Consent --}}
-                <label class="inline">
-                    <input
-                        type="checkbox"
-                        name="consent"
-                        value="1"
-                        {{ old('consent') ? 'checked' : '' }}
-                        required
-                    >
-                    I agree to submit my career information for recruitment review.
-                </label>
-
-                @error('consent')
-                    <span class="bad">{{ $message }}</span>
-                @enderror
-
-                {{-- Buttons --}}
-                <div class="actions">
-                    <button type="submit" class="btn">
-                        Create Account
-                    </button>
-
-                    <a href="{{ route('login') }}" class="btn ghost">
-                        Already Registered? Login
-                    </a>
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-</main>
-
-
+    </main>
 @endsection
 
 
@@ -177,85 +127,103 @@
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        $(document).ready(async function() {
 
-            const phoneInput = document.querySelector("#phone");
-            const registerForm = document.querySelector("#registerForm");
+            const $phone = $('#phone');
+            const $form = $('#registerForm');
 
-            if (!phoneInput || !registerForm || !window.intlTelInput) {
-                console.error("Phone input initialization failed.");
+            const $fullPhone = $('#full_phone');
+            const $countryName = $('#country');
+
+            if (!$phone.length || !$form.length) {
+                console.error('Phone input initialization failed.');
                 return;
             }
 
-            const iti = window.intlTelInput(phoneInput, {
+            // Initialize phone input
+            const iti = window.intlTelInput($phone[0], {
 
-                initialCountry: "bd",
-
+                initialCountry: 'bd',
                 separateDialCode: true,
-
                 countrySearch: true,
-
                 nationalMode: true,
-
-                autoPlaceholder: "aggressive",
-
+                autoPlaceholder: 'aggressive',
                 formatOnDisplay: true,
 
+                preferredCountries: ['bd', 'us', 'gb', 'in'],
+
                 loadUtils: () => import(
-                    "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
+                    'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js'
                 )
 
             });
 
-            // Restore old number after validation error
-            @if (old('phone'))
-                iti.setNumber(@json(old('phone')));
+            // Wait for utilities
+            try {
+                await iti.promise;
+            } catch (error) {
+                console.error('Phone utilities failed:', error);
+            }
+
+            // Restore old phone number
+            @if (old('mobile'))
+                iti.setNumber(@json(old('mobile')));
             @endif
 
-            // Submit registration form
-            registerForm.addEventListener("submit", async function(e) {
+            // Update hidden fields
+            function updatePhone() {
 
-                e.preventDefault();
+                const country = iti.getSelectedCountryData();
 
-                const number = phoneInput.value.trim();
+                $fullPhone.val(iti.getNumber() || '');
 
-                if (!number) {
-                    alert("Please enter your mobile number.");
-                    phoneInput.focus();
-                    return;
-                }
+  
+                $countryName.val(country.name || '');
+            }
 
-                // Wait for phone validation utilities
-                try {
-                    await iti.promise;
-                } catch (error) {
-                    alert("Phone validation could not load. Please refresh the page.");
-                    return;
-                }
-
-                // Validate number
-                if (!iti.isValidNumber()) {
-
-                    alert("Please enter a valid WhatsApp/mobile number.");
-
-                    phoneInput.focus();
-
-                    return;
-                }
-
-                // Get complete international number
-                const fullNumber = iti.getNumber();
-
-                // Submit full number to Laravel
-                phoneInput.value = fullNumber;
-
-                // Submit form
-                registerForm.submit();
-
+            // Phone input events
+            $phone.on('input change blur', function() {
+                updatePhone();
             });
 
-            phoneInput.addEventListener("input", function() {
-                this.value = this.value.replace(/-/g, '');
+            // Country selection event
+            $phone.on('countrychange', function() {
+                updatePhone();
+            });
+
+            // Initial update
+            updatePhone();
+
+            // Form submission
+            $form.on('submit', function(e) {
+
+                updatePhone();
+
+                if (!$phone.val().trim()) {
+
+                    e.preventDefault();
+
+                    alert('Please enter your mobile number.');
+
+                    $phone.trigger('focus');
+
+                    return false;
+                }
+
+                if (!iti.isValidNumber()) {
+
+                    e.preventDefault();
+
+                    alert('Please enter a valid WhatsApp/mobile number.');
+
+                    $phone.trigger('focus');
+
+                    return false;
+                }
+
+                // Save complete international number
+                $fullPhone.val(iti.getNumber());
+
             });
 
         });

@@ -1,43 +1,283 @@
-.crewMode header {
-    border-top: 5px solid var(--teal);
+/* Public header/footer and responsive navigation — scoped to .site-public */
+.site-public .site-header {
+    background: #fff;
+    border-bottom: 1px solid #e7eef4;
+    position: relative;
+    z-index: 20
 }
 
-header {
-    padding: 17px 30px;
-    background: white;
-    border-bottom: 1px solid var(--line);
+.site-public .site-header-inner {
+    width: min(1520px, calc(100% - 40px));
+    min-height: 76px;
+    margin: auto;
     display: flex;
-    gap: 15px;
     justify-content: space-between;
     align-items: center;
+    gap: 24px
 }
 
-.actions {
+.site-public .site-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 12px;
+    color: #0c3050;
+    min-width: 0
+}
+
+.site-public .site-brand img {
+    width: 106px;
+    height: 54px;
+    object-fit: contain;
+    flex-shrink: 0
+}
+
+.site-public .site-brand strong {
+    font-size: 24px;
+    letter-spacing: -.8px;
+    line-height: 1.02;
+    display: block;
+    color: #0d2c4c
+}
+
+.site-public .site-brand strong em {
+    font-style: normal;
+    color: var(--teal)
+}
+
+.site-public .site-brand small {
+    font-size: 12px;
+    display: block;
+    color: #607387;
+    font-weight: 500;
+    white-space: nowrap
+}
+
+.site-public .site-header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap
+}
+
+.site-public .site-button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid #0e4c7a;
+    border-radius: 10px;
+    padding: 10px 20px;
+    text-decoration: none;
+    font-weight: 750;
+    font-size: 14px;
+    white-space: nowrap;
+    background: white;
+    color: #0c3962;
+    transition: background .15s, transform .15s
+}
+
+.site-public .site-button:hover {
+    background: #edf7fa;
+    transform: translateY(-1px)
+}
+
+.site-public .site-button--solid {
+    background: linear-gradient(115deg, #007e86, #009d98);
+    color: white;
+    border-color: #008a8e
+}
+
+.site-public .site-button--solid:hover {
+    background: #006d74;
+    color: white
+}
+
+.site-public .site-button--soft {
+    border-color: #c6e5e7;
+    background: #f2fbfb;
+    color: #006e74
+}
+
+.site-public .site-footer {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(110deg, #062b4c, #074575);
+    color: #e7f4f9;
+    margin-top: 0;
+    padding: 28px 0 14px
+}
+
+.site-public .site-footer-inner {
+    width: min(1510px, calc(100% - 44px));
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1.45fr .75fr .95fr 1.08fr;
+    gap: 25px;
+    align-items: start
+}
+
+.site-public .site-footer a {
+    color: #e7f4f9;
+    text-decoration: none;
+    display: block;
+    margin: 5px 0
+}
+
+.site-public .site-footer a:hover {
+    text-decoration: underline;
+    color: white
+}
+
+.site-public .site-footer h3 {
+    font-size: 13px;
+    color: white;
+    margin: 0 0 11px
+}
+
+.site-public .site-footer p {
+    margin: 5px 0 8px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #d3e7ef
+}
+
+.site-public .site-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px
+}
+
+.site-public .site-footer-brand img {
+    width: 95px;
+    max-height: 53px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px #001b3690)
+}
+
+.site-public .site-footer-brand b {
+    font-size: 18px;
+    color: white
+}
+
+.site-public .site-footer-brand b em {
+    color: #34cbbb;
+    font-style: normal
+}
+
+.site-public .site-footer-support {
+    border: 1px solid #4bd6c7;
+    border-radius: 99px;
+    padding: 9px 12px;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 750;
+    color: white
+}
+
+.site-public .site-footer-regions {
+    font-weight: 750;
+    color: white;
+    margin-top: 14px;
+    font-size: 13px
+}
+
+.site-public .site-footer-copy {
+    width: min(1510px, calc(100% - 44px));
+    margin: 22px auto 0;
+    padding-top: 12px;
+    border-top: 1px solid #ffffff25;
+    font-size: 11px;
+    color: #bed5e2
+}
+
+/* Shared admin header utilities, without global header selector */
+.admin-shell .admin-brand {
     display: flex;
     gap: 8px;
-    flex-wrap: wrap;
     align-items: center;
+    color: white;
+    text-decoration: none;
+    padding: 4px 10px 12px
 }
 
-.warn {
-    color: #8b580e;
-    background: #fff1d9;
+.admin-shell .admin-brand img {
+    width: 72px;
+    height: 44px;
+    object-fit: contain
 }
 
-.badge {
-    display: inline-block;
-    padding: 3px 9px;
-    border-radius: 20px;
-    background: #e9f2f5;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
+.admin-shell .admin-brand strong {
+    color: white;
+    font-size: 16px;
+    line-height: 1.15
 }
 
-button {
-    border: 1px solid var(--line);
+.admin-shell .admin-brand small {
+    font-size: 10px;
+    color: #badbe6;
+    display: block
+}
+
+.admin-shell .admin-sidebar-toggle {
+    border: 1px solid #cfe0e8;
     background: white;
-    color: var(--ink);
-    padding: 9px 13px;
-    border-radius: 7px;
+    color: #0b3b5d;
+    padding: 8px 12px;
+    border-radius: 9px;
+    display: none
+}
+
+@media(max-width:900px) {
+    .site-public .site-footer-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .site-public .site-header-inner {
+        width: calc(100% - 24px)
+    }
+}
+
+@media(max-width:640px) {
+    .site-public .site-header-inner {
+        min-height: 68px;
+        gap: 10px
+    }
+
+    .site-public .site-brand img {
+        width: 54px;
+        height: 40px
+    }
+
+    .site-public .site-brand strong {
+        font-size: 16px
+    }
+
+    .site-public .site-brand small {
+        font-size: 9px;
+        white-space: normal
+    }
+
+    .site-public .site-header-actions {
+        gap: 5px;
+        flex-wrap: nowrap
+    }
+
+    .site-public .site-header-actions .site-button {
+        min-height: 44px;
+        padding: 8px 10px;
+        font-size: 12px
+    }
+
+    .site-public .site-footer-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 19px
+    }
+
+    .site-public .site-footer-inner>div:first-child,
+    .site-public .site-footer-inner>div:last-child {
+        grid-column: 1/-1
+    }
 }

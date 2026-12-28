@@ -14,6 +14,7 @@ class CadetProgramController extends Controller
             $cadet = CadetProgram::orderBy('id','desc')->first();
         }
 
+        if (!$cadet) return redirect()->route('admin.cadet.program.index')->with('info','Create your first Cadet Program using Register Cadet Program.');
         return redirect()->route('admin.cadet.program.view', $cadet->id);
     }
 
@@ -39,6 +40,19 @@ class CadetProgramController extends Controller
             return view('admin.cadet_program._cadet_list', compact('cadets'))->render();
         }
         return view('admin.cadet_program.index', compact('cadets'));
+    }
+
+    public function create()
+    {
+        // Existing cadet index already provides the validated New Batch modal.
+        return redirect()->route('admin.cadet.program.index');
+    }
+
+    public function destroy(CadetProgram $cadet)
+    {
+        // Keep historical enrolments and payment references; archive rather than destroy.
+        $cadet->update(['status'=>'finished']);
+        return redirect()->route('admin.cadet.program.index')->with('success','Cadet program archived without deleting history.');
     }
 
     public function store(Request $request){

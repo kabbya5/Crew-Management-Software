@@ -8,6 +8,7 @@
     <title>Maritime Unified HRMS — Crew Portal &amp; Office Operations</title>
 
     <link rel="stylesheet" href="{{ asset('asset/css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('asset/css/header.css') }}">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -216,16 +217,10 @@
     </style>
 </head>
 
-<body class="">
+<body class="admin-shell">
 
     <aside class="print-hide">
-
-        <h2>
-            MARITIME
-            <span style="color:#62d4ce">HRMS</span>
-        </h2>
-
-        <p>UNIFIED CREW OPERATIONS • V2.0</p>
+        <a class="admin-brand" href="{{ route('admin.dashboard') }}"><img src="{{ asset('asset/images/maritime-partnership-logo.webp') }}" alt="" width="72"><span><strong>Maritime HRMS</strong><small>Global Crew &amp; Recruitment</small></span></a>
 
         <nav id="nav">
             <small>MASTER DATA</small>
@@ -266,13 +261,13 @@
 
             <a href="{{ route('admin.payrolls.vessel.summary') }}"
                 class="btn {{ Route::is('admin.payrolls.vessel.summary') ? 'active' : '' }}">
-                Ship-wish Payroll
+                Ship-wise Payroll
             </a>
 
 
             <a href="{{ route('admin.payrolls.individual') }}"
                 class="btn {{ Route::is('admin.payrolls.individual') ? 'active' : '' }}">
-                individual Payroll
+                Individual Payroll
             </a>
 
             <a href="{{ route('admin.payrolls.fleet.summary') }}"
@@ -292,6 +287,9 @@
                 Coordination Logs
             </a>
 
+
+            <small> ORGANIZATION APPROVALS </small>
+            <a href="{{ route('admin.organizations.index') }}" class="btn {{ Route::is('admin.organizations.*') ? 'active' : '' }}">Shipowner &amp; Agency Verification</a>
 
             <small> ROLE & PERMISSION </small>
             <a href="{{ route('admin.users.index') }}" class="btn {{ Route::is('admin.users.*') ? 'active' : '' }}">
@@ -315,26 +313,14 @@
             <a href="{{ route('admin.vessels.index') }}"
                 class="btn {{ Route::is('admin.vessels.*') ? 'active' : '' }}"> Vessels
             </a>
-
-            <small>IMPLEMENTATION</small>
-
-
-            <button id="nav-settings" onclick="go('settings')">Company
-                &amp; roles</button><button id="nav-developer" onclick="go('developer')">Developer
-                handover</button><button id="nav-guide" onclick="go('guide')">ব্যবহার নির্দেশিকা</button>
         </nav>
-
-        <p style="margin-top:25px">
-            DEVELOPER HANDOVER<br>
-            17 November 2026<br>
-            Fictional demonstration records
-        </p>
 
     </aside>
 
     <main>
 
-        <header class="print-hide">
+        <header class="print-hide admin-topbar">
+            <button type="button" class="admin-sidebar-toggle" aria-expanded="false" aria-controls="nav" onclick="document.body.classList.toggle('sidebar-open');this.setAttribute('aria-expanded',document.body.classList.contains('sidebar-open'))">☰ Menu</button>
 
             <div>
                 <strong>Maritime HRMS • Office operations</strong><br>

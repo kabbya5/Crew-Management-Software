@@ -30,7 +30,7 @@
                                 <td>{{ $document->document_number ?? '-' }}</td>
                                 <td>
                                     @if ($document->file_path)
-                                        <a href="{{ asset($document->file_path) }}" target="_blank">
+                                        <a href="{{ route('crew.media',[$crew->id,'document',$document->id]) }}" target="_blank">
                                             View Document
                                         </a>
                                     @else

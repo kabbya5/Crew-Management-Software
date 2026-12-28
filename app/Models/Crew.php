@@ -11,6 +11,7 @@ class Crew extends Model
 
     protected $fillable = [
         'user_id',
+        'agency_id',
         'crew_id',
         'photo',
         'place_of_birth',
@@ -43,13 +44,15 @@ class Crew extends Model
         ];
     }
 
-    public function getProfileCompletionAttribute(): int
+
+    public function getProfileCompletionDetailsAttribute(): array
     {
         $sections = [
             'personal' => [
+                'label' => 'Personal Information',
                 'weight' => 30,
                 'completed' => filled($this->full_name)
-                    && filled($this->rank_applied_for)
+                    && filled($this->rank_id)
                     && filled($this->nationality)
                     && filled($this->date_of_birth)
                     && filled($this->gender)
@@ -58,38 +61,79 @@ class Crew extends Model
                     && filled($this->place_of_birth)
                     && filled($this->current_location)
                     && filled($this->available_from),
+                'route' => route('crews.create', $this->id),
             ],
 
             'documents' => [
+                'label' => 'Documents',
                 'weight' => 25,
                 'completed' => $this->documents()->exists(),
+                'route' => route('crews.create.document', $this->id),
             ],
 
             'services' => [
+                'label' => 'Sea Service Records',
                 'weight' => 20,
                 'completed' => $this->services()->exists(),
+                'route' => route('crews.create.service.recored', $this->id),
             ],
 
             'next_of_kin' => [
+                'label' => 'Next of Kin',
                 'weight' => 10,
                 'completed' => $this->nextOfKins()->exists(),
+                'route' => route('crews.create.stcw', $this->id),
             ],
 
             'stcw' => [
+                'label' => 'STCW Courses',
                 'weight' => 15,
                 'completed' => $this->stcws()->exists(),
+                'route' => route('crews.create.stcw', $this->id),
             ],
         ];
 
+        $completedSections = [];
+        $missingSections = [];
         $percentage = 0;
 
         foreach ($sections as $key => $section) {
+
+            $item = [
+                'key' => $key,
+                'label' => $section['label'],
+                'weight' => $section['weight'],
+                'route' => $section['route'],
+            ];
+
             if ($section['completed']) {
                 $percentage += $section['weight'];
+                $completedSections[] = $item;
+            } else {
+                $missingSections[] = $item;
             }
         }
 
-        return $percentage;
+        return [
+            'percentage' => $percentage,
+
+            'completed_sections' => $completedSections,
+
+            'missing_sections' => $missingSections,
+
+            'first_missing_section' => $missingSections[0] ?? null,
+
+            'is_complete' => $percentage === 100,
+        ];
+    }
+
+    public function agency()
+    {
+        return $this->belongsTo(Agency::class);
+    }
+    public function contracts()
+    {
+        return $this->hasMany(CrewContract::class);
     }
 
     public function documents(): HasMany
@@ -142,7 +186,8 @@ class Crew extends Model
             ->latest();
     }
 
-    public function tasks(){
+    public function tasks()
+    {
         return $this->hasMany(Task::class);
     }
 }

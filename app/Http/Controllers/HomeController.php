@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CadetProgram;
 use App\Models\Crew;
 use App\Models\CrewActivityLog;
+use App\Models\CrewApplication;
 use App\Models\Vacancy;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,10 @@ class HomeController extends Controller
      */
     public function index()
     {
+        if (auth()->user()->role === 'admin' || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('platform-admin')) {
+            return redirect()->route('admin.dashboard');
+        }
+
         if (auth()->user()->role == 'shipowner') {
             return redirect()->route('shipowner.dashboard');
         }
@@ -38,8 +43,15 @@ class HomeController extends Controller
             return redirect()->route('agency.dashboard');
         }
 
+        $member = \App\Models\TenantMembership::where('user_id', auth()->id())
+            ->where('status','active')->orderBy('id')->first();
+        if ($member && in_array($member->organization_type,['agency','shipowner'],true)) {
+            return redirect()->route($member->organization_type.'.dashboard');
+        }
+
         $crew = Crew::where('user_id', auth()->id())->first();
-        return view('home', compact('crew'));
+        $vacancies = Vacancy::where('rank_id', $crew->rank_id)->paginate(10);
+        return view('home', compact('crew','vacancies'));
     }
 
     public function account()
@@ -280,5 +292,10 @@ class HomeController extends Controller
         ]);
 
         return back()->with('success', 'Your application has been submitted successfully.');
+    }
+
+    public function applications(Crew $crew){
+        $applications = CrewApplication::where('crew_id', $crew->id)->orderBy('id', 'desc')->paginate(15);
+        return view('crews.applications', compact('crew', 'applications'));
     }
 }

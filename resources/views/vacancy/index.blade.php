@@ -14,51 +14,53 @@
                 </h1>
             </div>
 
-            <div class="card">
+            <div class="card form-panel">
 
                 {{-- Search --}}
                 <form method="GET" action="{{ url()->current() }}">
-                    <div>
-                        <label>
-                            Search Vessel, Company, IMO
+                    <div class="formgrid">
+                        <div>
+                            <label>
+                                Search Vessel, Company, IMO
 
-                            <input type="text" name="search" value="{{ $search }}"
-                                placeholder="e.g. Oiler, Bulk Carrier, 9000015">
-                        </label>
-                    </div>
+                                <input type="text" name="search" value="{{ $search }}"
+                                    placeholder="e.g. Oiler, Bulk Carrier, 9000015">
+                            </label>
+                        </div>
 
-                    <div>
-                        <label>
-                            Select Rank
+                        <div>
+                            <label>
+                                Select Rank
 
-                            <select name="rank_id" id="rank_id">
-                                @if (auth()->check() && auth()->user()->crew)
-                                    <option value="{{ auth()->user()->crew->rank_id }}" selected>
-                                        {{ auth()->user()->crew->rank?->name ?? 'N/A' }}
-                                    </option>
-                                @else
-                                    <option value="">Select Rank</option>
-
-                                    @foreach ($ranks as $rank)
-                                        <option value="{{ $rank->id }}"
-                                            {{ old('rank_id', request('rank_id')) == $rank->id ? 'selected' : '' }}>
-                                            {{ $rank->name }}
+                                <select name="rank_id" id="rank_id">
+                                    @if (auth()->check() && auth()->user()->crew)
+                                        <option value="{{ auth()->user()->crew->rank_id }}" selected>
+                                            {{ auth()->user()->crew->rank?->name ?? 'N/A' }}
                                         </option>
-                                    @endforeach
-                                @endif
-                            </select>
-                        </label>
-                    </div>
+                                    @else
+                                        <option value="">Select Rank</option>
+
+                                        @foreach ($ranks as $rank)
+                                            <option value="{{ $rank->id }}"
+                                                {{ old('rank_id', request('rank_id')) == $rank->id ? 'selected' : '' }}>
+                                                {{ $rank->name }}
+                                            </option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                            </label>
+                        </div>
 
 
-                    <div class="actions" style="margin-top:10px">
-                        <button type="submit" class="btn">
-                            Search
-                        </button>
+                        <div class="actions">
+                            <button type="submit" class="btn">
+                                Search
+                            </button>
 
-                        <a href="{{ url()->current() }}" class="btn ghost">
-                            Clear
-                        </a>
+                            <a href="{{ url()->current() }}" class="btn ghost">
+                                Clear
+                            </a>
+                        </div>
                     </div>
                 </form>
 
@@ -144,7 +146,7 @@
                                                 Apply Now
                                             </a>
                                         @else
-                                            <a href="{{route('crews.create')}}" class="btn ghost small"
+                                            <a href="{{ route('crews.create') }}" class="btn ghost small"
                                                 title="Complete your profile to at least 95%">
                                                 Complete Profile (95%)
                                             </a>
