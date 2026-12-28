@@ -50,6 +50,7 @@ class CrewController extends Controller
             'rank_id' => 'required|exists:ranks,id',
             'date_of_birth' => 'required|date|before:today',
             'gender' => 'required|in:Male,Female,Other',
+            'nationality' => 'required',
 
             // Contact Information
             'mobile' => 'required|string|max:30',
@@ -158,6 +159,7 @@ class CrewController extends Controller
             'english_proficiency' => 'nullable|string|max:255',
             'chinese_proficiency' => 'nullable|string|max:255',
             'remarks' => 'nullable|string|max:5000',
+            'nationality' => 'required',
         ]);
 
         if ($request->hasFile('photo')) {

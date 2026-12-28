@@ -84,6 +84,8 @@
     }
 @endphp
 
+<main id="app">
+
 <form action="{{ route('crews.store.stcw', $crew->id) }}"
       method="POST"
       enctype="multipart/form-data"
@@ -339,6 +341,7 @@
 
 </template>
 
+</main>
 @endsection
 
 

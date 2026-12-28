@@ -48,7 +48,7 @@
                     <td>
                         {{-- Apply --}}
                         @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('applications.apply'))
-                            <form action="{{ route('admin.vacancy.application', [$vacancy->id, $crew->id]) }}"
+                            <form action="{{ route('admin.vacancies.application', [$vacancy->id, $crew->id]) }}"
                                 method="POST" style="display:inline-block">
                                 @csrf
                                 <button type="submit" class="btn primary">Apply</button>

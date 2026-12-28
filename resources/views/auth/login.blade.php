@@ -1,199 +1,210 @@
 @extends('layouts.app')
 @section('content')
+    <style>
+        .loginCard {
+            width: 50%;
+            margin: 0px auto;
+            display: block;
+        }
 
-<style>
-.loginCard{
-    width: 50%;
-    margin: 0px auto;
-        display: block;
-}
+        @media screen and (max-width: 768px) {
+            .loginCard {
+                width: 100%;
+                margin: 0px auto;
+            }
+        }
+    </style>
 
-@media screen and (max-width: 768px){
-    .loginCard{
-        width: 100%;
-        margin: 0px auto;
-    }
-}
-</style>
+    <div id="page" style="height: 73vh">
+        <div class="grid authgrid loginCard">
+            <div class="card">
+                <div class="eyebrow">For seafarers</div>
+                <h2>Crew sign in</h2>
 
-<div id="page" style="height: 73vh">
-    <div class="grid authgrid loginCard">
-        <div class="card">
-            <div class="eyebrow">For seafarers</div>
-            <h2>Crew sign in</h2>
-            
-            <form id="loginForm" method="POST" action="{{ route('login') }}">
-                @csrf
+                <form id="loginForm" method="POST" action="{{ route('login') }}">
+                    @csrf
 
-                {{-- Phone Number --}}
-                <label for="phone">
-                    WhatsApp / mobile number *
-                </label>
 
-                <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    value="{{ old('phone') }}"
-                    placeholder="Enter mobile number"
-                    autocomplete="username"
-                    required
-                >
 
-                @error('phone')
-                    <p class="bad">{{ $message }}</p>
-                @enderror
+                    {{-- Phone --}}
+                    <label>
+                        Phone / WhatsApp (+Country Code) *
 
-                {{-- Password --}}
-                <label for="password" style="margin-top:12px">
-                    Password *
-                </label>
+                        <input id="full_phone" type="tel" value="{{ old('phone') }}" placeholder="Enter mobile number"
+                            autocomplete="tel" required>
 
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                >
+                        <input type="hidden" name="phone" id="phone">
+                        <input type="hidden" name="country" id="country">
 
-                @error('password')
-                    <p class="bad">{{ $message }}</p>
-                @enderror
 
-                {{-- Remember Me --}}
-                <div style="margin-top:14px">
-                    <label style="display:flex; align-items:center; gap:9px; cursor:pointer">
-
-                        <input
-                            type="checkbox"
-                            name="remember"
-                            value="1"
-                            style="width:16px; height:16px; min-height:16px; padding:0"
-                            {{ old('remember') ? 'checked' : '' }}
-                        >
-
-                        <span>Remember me</span>
-
+                        @error('phone')
+                            <span class="bad">{{ $message }}</span>
+                        @enderror
                     </label>
-                </div>
 
-                {{-- Buttons --}}
-                <div class="actions" style="margin-top:16px">
+                    {{-- Password --}}
+                    <label for="password" style="margin-top:12px">
+                        Password *
+                    </label>
 
-                    <button type="submit" class="primary">
-                        Sign in
-                    </button>
+                    <input id="password" name="password" type="password" required autocomplete="current-password">
 
-                    <a href="{{ route('register') }}">
-                        <button type="button">
-                            Create account
+                    @error('password')
+                        <p class="bad">{{ $message }}</p>
+                    @enderror
+
+                    {{-- Remember Me --}}
+                    <div style="margin-top:14px">
+                        <label style="display:flex; align-items:center; gap:9px; cursor:pointer">
+
+                            <input type="checkbox" name="remember" value="1"
+                                style="width:16px; height:16px; min-height:16px; padding:0"
+                                {{ old('remember') ? 'checked' : '' }}>
+
+                            <span>Remember me</span>
+
+                        </label>
+                    </div>
+
+                    {{-- Buttons --}}
+                    <div class="actions" style="margin-top:16px">
+
+                        <button type="submit" class="btn small primary">
+                            Sign in
                         </button>
-                    </a>
 
-                    <a href="{{ route('password.request.form') }}">
-                        <button type="button">
-                            Forgot password
-                        </button>
-                    </a>
+                        <a href="{{ route('register') }}">
+                            <button type="button" class="btn">
+                                Create account
+                            </button>
+                        </a>
 
-                </div>
+                        <a href="{{ route('password.request.form') }}">
+                            <button type="button" class="btn">
+                                Forgot password
+                            </button>
+                        </a>
 
-                <p id="loginError" class="bad" role="alert"></p>
+                    </div>
 
-            </form>
-    </div>
-</div>
-@endsection
+                    <p id="loginError" class="bad" role="alert"></p>
 
-@section('link')
+                </form>
+            </div>
+        </div>
+    @endsection
 
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+    @section('link')
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
-<style>
-    .iti {
-        width: 100%;
-        display: block;
-    }
+        <style>
+            .iti {
+                width: 100%;
+                display: block;
+            }
 
-    .iti input {
-        width: 100% !important;
-        box-sizing: border-box;
-    }
+            .iti input {
+                width: 100% !important;
+                box-sizing: border-box;
+            }
 
-    .iti__dropdown-content {
-        z-index: 99999 !important;
-    }
-</style>
+            .iti__dropdown-content {
+                z-index: 99999 !important;
+            }
+        </style>
+    @endsection
 
-@endsection
+    @section('js')
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
-@section('js')
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
 
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+            const phone = document.querySelector("#full_phone");
+            const phoneInput = document.querySelector("#phone");
+            const country = document.querySelector('#country');
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+            const registerForm = document.querySelector("#loginForm");
 
-    const phoneInput = document.querySelector("#phone");
-    const loginForm = document.querySelector("#loginForm");
+            if (!phone || !registerForm || !window.intlTelInput) {
+                console.error("Phone input initialization failed.");
+                return;
+            }
 
-    const iti = window.intlTelInput(phoneInput, {
+            const iti = window.intlTelInput(phone, {
 
-        initialCountry: "bd",
+                initialCountry: "bd",
 
-        separateDialCode: true,
+                separateDialCode: true,
 
-        countrySearch: true,
+                countrySearch: true,
 
-        nationalMode: true,
+                nationalMode: true,
 
-        autoPlaceholder: "aggressive",
+                autoPlaceholder: "aggressive",
 
-        loadUtils: () => import(
-            "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
-        )
+                formatOnDisplay: true,
 
-    });
+                loadUtils: () => import(
+                    "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
+                )
 
-    @if(old('phone'))
-        iti.setNumber(@json(old('phone')));
-    @endif
+            });
 
-    loginForm.addEventListener("submit", async function (e) {
+            // Restore old number after validation error
+            @if (old('phone'))
+                iti.setNumber(@json(old('phone')));
+            @endif
 
-        e.preventDefault();
+            // Submit registration form
+            registerForm.addEventListener("submit", async function(e) {
 
-        try {
-            await iti.promise;
-        } catch (error) {
-            alert("Phone validation could not load.");
-            return;
-        }
+                e.preventDefault();
 
-        if (!iti.isValidNumber()) {
+                const number = phone.value.trim();
+                
 
-            alert("Please enter a valid WhatsApp/mobile number.");
+                if (!number) {
+                    alert("Please enter your mobile number.");
+                    phone.focus();
+                    return;
+                }
 
-            phoneInput.focus();
+                // Wait for phone validation utilities
+                try {
+                    await iti.promise;
+                } catch (error) {
+                    alert("Phone validation could not load. Please refresh the page.");
+                    return;
+                }
 
-            return;
-        }
+                // Validate number
+                if (!iti.isValidNumber()) {
 
-        // Add country code automatically
-        phoneInput.value = iti.getNumber();
+                    alert("Please enter a valid WhatsApp/mobile number.");
 
-        // Submit login form
-        loginForm.submit();
+                    phone.focus();
 
-    });
+                    return;
+                }
 
-    phoneInput.addEventListener("input", function () {
-        this.value = this.value.replace(/-/g, '');
-    });
+                // Get complete international number
+                const fullNumber = iti.getNumber();
+                const countryData = iti.getSelectedCountryData();
+                country.value = countryData.name;
 
-});
-</script>
+                // Submit full number to Laravel
+                phoneInput.value = fullNumber;
 
+                // Submit form
+                registerForm.submit();
+
+            });
+
+            phoneInput.addEventListener("input", function() {
+                this.value = this.value.replace(/-/g, '');
+            });
+
+        });
+    </script>
 @endsection

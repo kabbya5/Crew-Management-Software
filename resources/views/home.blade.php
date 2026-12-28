@@ -6,10 +6,12 @@
         <div class="portalhero">
             @if ($crew)
                 <small>YOUR PERMANENT CREW ID · {{ $crew->crew_id }}</small>
-            @endif
-            <h1>Welcome, {{ auth()->user()->name }}</h1>
-            @if ($crew)
-                <p>{{ $crew->rank?->name }} · {{ $crew->nationality }} · {{ ucfirst($crew->status) }} Verification</p>
+
+                <h1>Welcome, {{ $crew->full_name }}</h1>
+
+                <p>{{ $crew->rank?->name }} · {{ $crew->nationality }}</p>
+            @else  
+                <h1>Welcome, {{ auth()->user()->name }}</h1>
             @endif
 
             <div class="actions">
@@ -21,7 +23,7 @@
         </div>
         <div class="grid four">
             <div class="card"><small>Profile completeness</small>
-                <h2>{{ $crew->profile_completion ?? 0 }}%</h2>
+                <h2>{{ $crew->profile_completion_details['percentage'] ?? 0 }}%</h2>
             </div>
             <div class="card"><small>Verified profile</small>
                 <h2 style="text-transform: capitalize;">{{ $crew->status ?? '' }}</h2>
@@ -43,6 +45,103 @@
                     <h2>{{ $crew->correctionItems ? $crew->correctionItems->count() : 0 }}</h2>
                 </a>
             @endif
+        </div>
+        <div class="table-wrap card" style="margin-top:15px">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank / Position</th>
+                        <th>Vessel Name</th>
+                        <th>IMO Number</th>
+                        <th>Vessel Type</th>
+                        <th>Company</th>
+                        <th>Contract</th>
+                        <th>Deadline</th>
+                        <th>Apply</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse($vacancies as $vacancy)
+                        @php
+                            $crewId = auth()->check() ? auth()->user()->crew?->id : null;
+
+                            $alreadyApplied = $crewId ? $vacancy->applications->contains('crew_id', $crewId) : false;
+                        @endphp
+                        <tr>
+                            <td>
+                                <b>{{ $vacancy->rank?->name ?? 'N/A' }}</b>
+
+                                @if ($vacancy->is_pinned)
+                                    <br>
+                                    <small style="color:#d97706">
+                                        ★ Featured
+                                    </small>
+                                @endif
+
+                                <br>
+                                <small>{{ $vacancy->vacancy_code }}</small>
+                            </td>
+
+                            <td>
+                                {{ $vacancy->vessel?->name ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ $vacancy->vessel?->imo_number ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ $vacancy->vessel?->vessel_type ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ $vacancy->client ?? 'N/A' }}
+                            </td>
+
+                            <td>
+                                {{ $vacancy->contract_months ?? 'N/A' }}
+                                Months
+                            </td>
+
+                            <td>
+                                @if ($vacancy->deadline)
+                                    {{ \Carbon\Carbon::parse($vacancy->deadline)->format('Y-m-d') }}
+                                @else
+                                    N/A
+                                @endif
+                            </td>
+
+                            <td>
+                                @if ($alreadyApplied)
+                                    <button class="btn ghost small" disabled style="opacity: .5; cursor: not-allowed;">
+                                        Already Applied
+                                    </button>
+                                @elseif (auth()->check() && auth()->user()->crew?->profile_completion_details['percentage'] >= 95)
+                                    <a class="btn ghost small" href="{{ route('vacancy.apply', $vacancy->id) }}">
+                                        Apply Now
+                                    </a>
+                                @else
+                                    <a href="{{auth()->user()->crew?->profile_completion_details['first_missing_section']['route']}}" class="btn ghost small bad"
+                                        title="Complete your profile to at least 95%">
+                                        {{auth()->user()->crew?->profile_completion_details['first_missing_section']['label']}}
+                                    </a>
+                                @endif
+                            </td>
+                        </tr>
+
+                    @empty
+                        <tr>
+                            <td colspan="8" style="text-align:center;padding:25px">
+                                No vacancies found.
+                            </td>
+                        </tr>
+                    @endforelse
+
+                </tbody>
+            </table>
         </div>
         <div class="grid">
             <div class="card">
@@ -113,19 +212,18 @@
                 @endif
             </div>
             @if ($crew)
-            <div class="card">
-                <h2>Availability</h2>
-                <p>{{ ucfirst($crew->status ?? '') }}</p>
-                <p>Next available:
-                    <b>{{ $crew->available_from ? \Carbon\Carbon::parse($crew->available_from)->format('d M, Y') : 'Not specified' }}</b>
-                </p>
-                <a href="{{ route('crews.create') }}" class="btn">Update
-                    availability
-                </a>
-                <p class="muted">Office confirmation is required. This does not change an active contract.</p>
-            </div>
+                <div class="card">
+                    <h2>Availability</h2>
+                    <p>{{ ucfirst($crew->status ?? '') }}</p>
+                    <p>Next available:
+                        <b>{{ $crew->available_from ? \Carbon\Carbon::parse($crew->available_from)->format('d M, Y') : 'Not specified' }}</b>
+                    </p>
+                    <a href="{{ route('crews.create') }}" class="btn">Update
+                        availability
+                    </a>
+                    <p class="muted">Office confirmation is required. This does not change an active contract.</p>
+                </div>
             @endif
         </div>
-        <footer>English-only crew workspace • Local demonstration • Your permanent Crew ID never changes.</footer>
     </div>
 @endsection

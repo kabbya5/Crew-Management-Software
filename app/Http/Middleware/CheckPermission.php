@@ -16,7 +16,7 @@ class CheckPermission
         }
 
         // Super admin bypass
-        if ($user->hasRole('super-admin')) {
+        if ($user->hasRole('super-admin') || $user->hasRole('platform-admin')) {
             return $next($request);
         }
 

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -14,7 +13,7 @@
             </div>
 
             <div class="card form-panel">
-                <form id="entry-form" action="{{ route('agency.store') }}" method="POST">
+                <form id="entry-form" action="{{ route('agency.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
                     <div class="formgrid">
@@ -35,20 +34,11 @@
                             @enderror
                         </label>
 
-                        <label>
-                            Licence Number *
-                            <input name="licence" type="text" value="{{ old('licence') }}" required maxlength="100"
-                                placeholder="Enter agency licence number">
-                            @error('licence')
-                                <span class="bad">{{ $message }}</span>
-                            @enderror
-                        </label>
-
                         {{-- Email --}}
                         <label>
                             Work / Personal Email
-                            <input name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email"
-                                maxlength="180">
+                            <input name="email" type="email" required value="{{ old('email') }}"
+                                placeholder="Enter your email" maxlength="180">
                             @error('email')
                                 <span class="bad">{{ $message }}</span>
                             @enderror
@@ -57,20 +47,23 @@
                         {{-- Phone --}}
                         <label>
                             Phone / WhatsApp (+Country Code) *
-                            <input name="phone" id="phone" type="tel" value="{{ old('phone') }}"
-                                placeholder="Enter mobile number" autocomplete="tel" required>
+
+                            <input type="tel" id="phone" class="form-control" value="{{ old('phone') }}"
+                                autocomplete="off">
+
+                            <input type="hidden" name="phone" id="full_phone">
+                            <input type="hidden" name="country" id="country">
+
                             @error('phone')
                                 <span class="bad">{{ $message }}</span>
                             @enderror
                         </label>
 
-
-
                         <label>
-                            Country *
-                            <input id="country" name="country" type="text" value="{{ old('country') }}"
-                                placeholder="Enter your country" required maxlength="180">
-                            @error('country')
+                            Licence *
+                            <input id="licence" name="licence" type="file" value="{{ old('licence') }}" required maxlength="100"
+                                placeholder="Enter agency licence number">
+                            @error('licence')
                                 <span class="bad">{{ $message }}</span>
                             @enderror
                         </label>
@@ -97,7 +90,7 @@
                     <label class="inline">
                         <input type="checkbox" name="agree" value="1" {{ old('agree') ? 'checked' : '' }} required>
                         I agree to submit these details for account review
-                        and understand this is a demo.
+                        and accept that registration requires administrator approval.
                     </label>
 
                     @error('agree')
@@ -145,85 +138,103 @@
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        $(document).ready(async function() {
 
-            const phoneInput = document.querySelector("#phone");
-            const registerForm = document.querySelector("#entry-form");
+            const $phone = $('#phone');
+            const $form = $('#entry-form');
 
-            if (!phoneInput || !registerForm || !window.intlTelInput) {
-                console.error("Phone input initialization failed.");
+            const $fullPhone = $('#full_phone');
+            const $countryName = $('#country');
+
+            if (!$phone.length || !$form.length) {
+                console.error('Phone input initialization failed.');
                 return;
             }
 
-            const iti = window.intlTelInput(phoneInput, {
+            // Initialize phone input
+            const iti = window.intlTelInput($phone[0], {
 
-                initialCountry: "bd",
-
+                initialCountry: 'bd',
                 separateDialCode: true,
-
                 countrySearch: true,
-
                 nationalMode: true,
-
-                autoPlaceholder: "aggressive",
-
+                autoPlaceholder: 'aggressive',
                 formatOnDisplay: true,
 
+                preferredCountries: ['bd', 'us', 'gb', 'in'],
+
                 loadUtils: () => import(
-                    "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
+                    'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js'
                 )
 
             });
 
-            // Restore old number after validation error
-            @if (old('phone'))
-                iti.setNumber(@json(old('phone')));
+            // Wait for utilities
+            try {
+                await iti.promise;
+            } catch (error) {
+                console.error('Phone utilities failed:', error);
+            }
+
+            // Restore old phone number
+            @if (old('mobile'))
+                iti.setNumber(@json(old('mobile')));
             @endif
 
-            // Submit registration form
-            registerForm.addEventListener("submit", async function(e) {
+            // Update hidden fields
+            function updatePhone() {
 
-                e.preventDefault();
+                const country = iti.getSelectedCountryData();
 
-                const number = phoneInput.value.trim();
+                $fullPhone.val(iti.getNumber() || '');
 
-                if (!number) {
-                    alert("Please enter your mobile number.");
-                    phoneInput.focus();
-                    return;
-                }
+  
+                $countryName.val(country.name || '');
+            }
 
-                // Wait for phone validation utilities
-                try {
-                    await iti.promise;
-                } catch (error) {
-                    alert("Phone validation could not load. Please refresh the page.");
-                    return;
-                }
-
-                // Validate number
-                if (!iti.isValidNumber()) {
-
-                    alert("Please enter a valid WhatsApp/mobile number.");
-
-                    phoneInput.focus();
-
-                    return;
-                }
-
-                // Get complete international number
-                const fullNumber = iti.getNumber();
-
-                // Submit full number to Laravel
-                phoneInput.value = fullNumber;
-
-                // Submit form
-                registerForm.submit();
-
+            // Phone input events
+            $phone.on('input change blur', function() {
+                updatePhone();
             });
 
-            phoneInput.addEventListener("input", function() {
-                this.value = this.value.replace(/-/g, '');
+            // Country selection event
+            $phone.on('countrychange', function() {
+                updatePhone();
+            });
+
+            // Initial update
+            updatePhone();
+
+            // Form submission
+            $form.on('submit', function(e) {
+
+                updatePhone();
+
+                if (!$phone.val().trim()) {
+
+                    e.preventDefault();
+
+                    alert('Please enter your mobile number.');
+
+                    $phone.trigger('focus');
+
+                    return false;
+                }
+
+                if (!iti.isValidNumber()) {
+
+                    e.preventDefault();
+
+                    alert('Please enter a valid WhatsApp/mobile number.');
+
+                    $phone.trigger('focus');
+
+                    return false;
+                }
+
+                // Save complete international number
+                $fullPhone.val(iti.getNumber());
+
             });
 
         });

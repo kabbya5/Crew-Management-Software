@@ -120,7 +120,7 @@
 
                 @if(request('search'))
 
-                    <a href="{{ route('companies.index') }}" class="btn">
+                    <a href="{{ route('admin.companies.index') }}" class="btn">
                         Clear
                     </a>
 

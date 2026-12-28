@@ -26,11 +26,13 @@
         Contact
     </a>
 
+    <a href="{{route('crew.applicatioins', $crew->id)}}" class="btn {{ ($active_class ?? '') == 'application' ? 'active' : '' }}"> My Applications </a>
+
     <a href="{{ route('crew.update.history', $crew->id) }}" class="btn {{ ($active_class ?? '') == 'history' ? 'active' : '' }}">
         Update History
     </a>
 
-   
+    
 
     <a href="{{ route('crews.correction', $crew->id) }}"
        class="btn {{ ($active_class ?? '') == 'correction' ? 'active' : '' }}">

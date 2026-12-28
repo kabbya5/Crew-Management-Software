@@ -561,7 +561,7 @@
 
                                             <td>
                                                 @if ($stcw->file_path ?? null)
-                                                    <a href="{{ asset($stcw->file_path) }}" target="_blank">
+                                                    <a href="{{ route('crew.media',[$crew->id,'stcw',$stcw->id]) }}" target="_blank">
                                                         View
                                                     </a>
                                                 @else

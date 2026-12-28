@@ -64,7 +64,7 @@
                     <div>
                         <label for="f-name">Batch name *</label>
                         <input id="f-name" name="name" type="text" value="{{ old('name') }}" required
-                            placeholder="'China-Ready • Demonstration Batch'">
+                            placeholder="Enter batch name">
                     </div>
 
                     {{-- China City --}}

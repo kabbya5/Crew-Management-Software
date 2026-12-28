@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Services\Tenancy\CrewIdentity;
 
 class RegisterController extends Controller
 {
@@ -117,38 +118,19 @@ class RegisterController extends Controller
     protected function create(array $data)
     {
 
-        $user =  User::create([
-            'name' => $data['name'],
-            'phone' => $data['phone'],
-            'email' => $data['email'],
-            'country' => $data['country'],
-            'password' => Hash::make($data['password']),
-        ]);
-
-        $crewId = DB::transaction(function () {
-
-            $lastCrew = Crew::orderByDesc('id')
-                ->lockForUpdate()
-                ->first();
-
-            $nextNumber = 1;
-
-            if ($lastCrew && preg_match('/(\d+)$/', $lastCrew->crew_id, $matches)) {
-                $nextNumber = (int) $matches[1] + 1;
-            }
-
-            return 'CR-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+        return DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'], 'phone' => $data['phone'],
+                'email' => $data['email'], 'country' => $data['country'],
+                'role' => 'user', 'password' => Hash::make($data['password']),
+            ]);
+            CrewIdentity::create([
+                'user_id' => $user->id, 'agency_id' => null,
+                'full_name' => $user->name, 'nationality' => $data['country'],
+                'mobile' => $data['phone'], 'email' => $data['email'],
+                'status' => 'available',
+            ]);
+            return $user;
         });
-
-        Crew::create([
-            'user_id' => $user->id,
-            'crew_id' => $crewId,
-            'full_name' => $user->name,
-            'nationality' => $data['country'],
-            'mobile' => $data['phone'],
-            'email' => $data['email'],
-        ]);
-
-        return $user;
     }
 }

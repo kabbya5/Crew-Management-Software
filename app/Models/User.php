@@ -30,6 +30,10 @@ class User extends Authenticatable
         ];
     }
 
+    public function shipowner(){return $this->hasOne(Shipowner::class);}
+    public function agency(){return $this->hasOne(Agency::class);}
+    public function tenantMemberships(){return $this->hasMany(TenantMembership::class);}
+
     public function crew()
     {
         return $this->hasOne(Crew::class);
