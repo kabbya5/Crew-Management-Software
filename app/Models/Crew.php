@@ -44,13 +44,68 @@ class Crew extends Model
         ];
     }
 
+    public function getDocumentAlertAttribute()
+    {
+        $rankId = $this->rank_id;
+
+        if (!$rankId) {
+            return [
+                'missing_documents' => collect(),
+                'missing_courses' => collect(),
+                'is_complete' => false,
+            ];
+        }
+
+        // Get required profile IDs for this rank
+        $profileIds = DocumentRequiredRank::where('rank_id', $rankId)
+            ->pluck('document_required_id');
+
+        // Get all required documents and courses
+        $requiredItems = DocumentRequiredType::whereIn(
+            'document_required_id',
+            $profileIds
+        )->get();
+
+        // Crew uploaded documents
+        $crewDocuments = $this->documents()
+            ->pluck('document_type')
+            ->filter()
+            ->unique();
+
+        // Crew completed courses
+        $crewCourses = $this->stcws()
+            ->pluck('course_name')
+            ->filter()
+            ->unique();
+
+        // Find missing documents
+        $missingDocuments = $requiredItems
+            ->where('document_type', 'document')
+            ->whereNotIn('document_name', $crewDocuments);
+
+        // Find missing courses
+        $missingCourses = $requiredItems
+            ->where('document_type', 'course')
+            ->whereNotIn('document_name', $crewCourses);
+
+        return [
+            'missing_documents' => $missingDocuments->values(),
+            'missing_courses' => $missingCourses->values(),
+
+            'missing_document_count' => $missingDocuments->count(),
+            'missing_course_count' => $missingCourses->count(),
+
+            'total_missing' => $missingDocuments->count() + $missingCourses->count(),
+        ];
+    }
+
 
     public function getProfileCompletionDetailsAttribute(): array
     {
         $sections = [
             'personal' => [
                 'label' => 'Personal Information',
-                'weight' => 30,
+                'weight' => 25,
                 'completed' => filled($this->full_name)
                     && filled($this->rank_id)
                     && filled($this->nationality)
@@ -66,14 +121,14 @@ class Crew extends Model
 
             'documents' => [
                 'label' => 'Documents',
-                'weight' => 25,
+                'weight' => 20,
                 'completed' => $this->documents()->exists(),
                 'route' => route('crews.create.document', $this->id),
             ],
 
             'services' => [
                 'label' => 'Sea Service Records',
-                'weight' => 20,
+                'weight' => 15,
                 'completed' => $this->services()->exists(),
                 'route' => route('crews.create.service.recored', $this->id),
             ],
@@ -87,9 +142,16 @@ class Crew extends Model
 
             'stcw' => [
                 'label' => 'STCW Courses',
-                'weight' => 15,
+                'weight' => 10,
                 'completed' => $this->stcws()->exists(),
                 'route' => route('crews.create.stcw', $this->id),
+            ],
+
+            'document_missing' => [
+                'label' => 'Document Missing',
+                'weight' => 20,
+                'completed' => data_get($this->document_alert, 'total_missing', 0) === 0,
+                'route' => route('crews.correction', $this->id),
             ],
         ];
 

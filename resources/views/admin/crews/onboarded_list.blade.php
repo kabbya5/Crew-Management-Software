@@ -19,7 +19,7 @@
                             <th>Vessel / Rank</th>
                             <th>Sign-on / End</th>
                             <th>Salary / Status</th>
-                            {{-- <th>Action</th> --}}
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -41,8 +41,7 @@
                                 {{-- Vacancy --}}
                                 <td>
                                     @if ($application->vacancy)
-                                        <b>{{ $application->vacancy->title }}</b>
-                                        <br>
+                                 
                                         <small>
                                             {{ $application->vacancy->rank->name ?? 'N/A' }}
                                         </small>
@@ -74,6 +73,9 @@
                                     <small class="status {{ strtolower($application->status) }}">
                                         {{ ucfirst($application->status) }}
                                     </small>
+                                </td>
+                                <td>
+                                    <a href="{{route('admin.crews.status.update',[$application->crew->id, 'status' => 'available', 'application_id' => $application->id])}}" class="btn primary"> Sign-off </a>
                                 </td>
                             </tr>
                         @empty

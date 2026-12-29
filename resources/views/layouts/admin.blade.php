@@ -301,6 +301,10 @@
 
             <small> Others </small>
 
+            <a href="{{ route('admin.document.required.index') }}"
+                class="btn {{ Route::is('admin.document.required.*') ? 'active' : '' }}"> Document Requried
+            </a>
+
             <a href="{{ route('admin.companies.index') }}"
                 class="btn {{ Route::is('admin.companies.*') ? 'active' : '' }}"> Company
             </a>

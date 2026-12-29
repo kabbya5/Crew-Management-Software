@@ -15,23 +15,38 @@
                         <tr>
                             <th> Missing Type </th>
                             <th> Missing Item </th>
-                            <th> Remark </th>
+                            <th> Remark / Action </th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        @forelse ($crew->correctionItems as $item)
+                        @foreach($crew->document_alert['missing_documents'] as $missing)
+                            <tr>
+                                <td> {{ucfirst($missing->document_type)}}</td>
+                                <td> {{$missing->document_name}}</td>
+                                <td>
+                                    <a class="btn danger" href="{{route('crews.create.document', $crew->id)}}"> Update Document </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                        @foreach($crew->document_alert['missing_courses'] as $missing)
+                            <tr>
+                                <td> STCW  {{ucfirst($missing->document_type)}}</td>
+                                <td> {{$missing->document_name}}</td>
+                                <td>
+                                    <a class="btn danger" href="{{route('crews.create.stcw', $crew->id)}}"> Update STCW Course </a>
+                                </td>
+                            </tr>
+                        
+                        @endforeach
+                        @foreach ($crew->correctionItems as $item)
                             <tr>
                                 <td>{{ $item->missing_type }}</td>
 
                                 <td>{{ $item->missing_item ?? '-' }}</td>
                                 <td> {{$item->remark}}</td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="empty">No records found</td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

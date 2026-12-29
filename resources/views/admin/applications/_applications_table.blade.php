@@ -59,8 +59,6 @@
                     {{-- Vacancy --}}
                     <td>
                         @if ($application->vacancy)
-                            <b>{{ $application->vacancy->title }}</b>
-                            <br>
                             <small>
                                 {{ $application->crew->rank->name ?? 'N/A' }}
                             </small>

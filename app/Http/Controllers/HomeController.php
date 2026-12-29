@@ -227,6 +227,12 @@ class HomeController extends Controller
                 ->with('error', 'Please complete your crew profile first.');
         }
 
+        if($crew->status == 'onboard'){
+            return redirect()
+                ->route('crews.create')
+                ->with('error', 'Your are already onboarded.');
+        }
+
         // 2. Check required documents
         if (!$crew->documents()->exists()) {
             return redirect()

@@ -10,7 +10,6 @@ use App\Models\Vacancy;
 use App\Models\Vessel;
 use Carbon\Carbon;
 use App\Exports\PayrollExport;
-use App\Exports\PayrollSummaryExport;
 use App\Models\Company;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -420,6 +419,8 @@ class PayrollController extends Controller
         $completedApplications = $vacancy->applications()
             ->where('status', 'completed')
             ->count();
+
+        
 
         if ($totalApplications > 0 && $totalApplications == $completedApplications) {
             $vacancy->update([

@@ -1,12 +1,15 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
+
 use App\Http\Controllers\Controller;
 use App\Models\Crew;
 use App\Models\CrewApplication;
+use App\Models\CrewApplicationLog;
 use App\Models\CrewCorrectionItem;
 use App\Models\CrewDocument;
 use App\Models\CrewStcw;
+use App\Models\Vacancy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -206,17 +209,43 @@ class CrewManagementController extends Controller
             'status' => $validated['status'],
         ];
 
-        if ($validated['status'] === 'rollback') {
-            $data['status'] = 'available_for_interview';
+        if ($crew->status == 'onboarded') {
+            $application = CrewApplication::where('crew_id', $crew->id)->where('status', 'onboarded')->orderBy('id', 'desc')->first();
+            if ($application) {
+                $application->update([
+                    'status' => 'completed',
+                ]);
+
+                $vacancy = Vacancy::with('applications')
+                    ->findOrFail($application->vacancy_id);
+                
+                
+
+                $totalApplications = $vacancy->applications()->count();
+
+                $completedApplications = CrewApplication::where('vacancy_id', $vacancy->id)
+                    ->where('status', 'completed')
+                    ->count();
+
+                if ($totalApplications > 0 && $totalApplications == $completedApplications) {
+                    $vacancy->update([
+                        'status' => 'Completed',
+                    ]);
+                };
+            }
         }
 
         $crew->update($data);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Crew status updated successfully.',
-            'status' => $crew->status,
-        ]);
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Crew status updated successfully.',
+                'status' => $crew->status,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Crew status updated successfully.');
     }
 
     public function print(Crew $crew)

@@ -15,12 +15,26 @@ use Carbon\Carbon;
 
 class VacancyController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $vessels = Vessel::orderBy('id', 'desc')->limit(20)->get();
-        $vacancies = Vacancy::latest()->paginate(15);
+        $vessels = Vessel::orderByDesc('id')->limit(200)->get();
+        $status = $request->status ?? 'Open';
 
-        return view('admin.vacancies.index', compact('vacancies', 'vessels'));
+        $vacancies = Vacancy::query()
+            ->when($request->filled('rank_id'), function ($query) use ($request) {
+                $query->where('rank_id', $request->rank_id);
+            })
+            ->when($request->filled('vessel_id'), function ($query) use ($request) {
+                $query->where('vessel_id', $request->vessel_id);
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('is_pinned','desc')->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.vacancies.index', compact('vacancies', 'vessels', 'status'));
     }
 
     public function create()
@@ -63,7 +77,7 @@ class VacancyController extends Controller
             $vacancy->update($validated);
 
             // Generate salaries only when vacancy becomes Closed
-            if ($validated['status'] === 'Closed'){
+            if ($validated['status'] === 'Closed') {
 
                 $applications = $vacancy->applications()
                     ->where('status', 'onboarded')
