@@ -60,19 +60,13 @@
             <form id="user-filter-form" method="GET" action="{{ route('admin.users.index') }}"
                 class="user-filter-form filters">
 
-
                 <input type="text" name="search" id="search" class="form-control"
                     placeholder="Type name or phone number..." autocomplete="off">
-
-
 
                 <select name="system_role" id="system_role" class="form-control">
                     <option value="admin">Admin</option>
                     <option value="user">User</option>
-
                 </select>
-
-
 
                 <select name="rbac_role" id="rbac_role" class="form-control">
 
@@ -86,13 +80,11 @@
 
                 </select>
 
-
                 <div class="filter-actions">
                     <button type="button" id="reset-user-filter" class="btn secondary">
                         Reset
                     </button>
                 </div>
-
             </form>
 
             <div id="user-search-status" class="filter-result"></div>
@@ -101,13 +93,11 @@
             <div id="users-result">
                 @include('admin.users._list')
             </div>
-
         </div>
 
         <footer>
             MARITIME UNIFIED HRMS • User Management
         </footer>
-
     </div>
 
 

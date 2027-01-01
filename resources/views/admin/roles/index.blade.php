@@ -344,7 +344,7 @@
             // Populate role fields
             $('#f-name').val(role.name || '');
             $('#f-description').val(role.description || '');
-            $('#f-status').val(role.status ? 1:0);
+            $('#f-status').val(role.status ? 1 : 0);
 
             // Populate permissions
             if (isEdit && Array.isArray(role.permissions)) {

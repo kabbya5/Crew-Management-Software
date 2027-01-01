@@ -254,6 +254,12 @@
                 Alerts</a>
 
             <small> PAYROLL </small>
+
+            <a href="{{ route('admin.payrolls.lists') }}"
+                class="btn {{ Route::is('admin.payrolls.lists') ? 'active' : '' }}">
+                Payroll Dispatch & Approvals
+            </a>
+
             <a href="{{ route('admin.payrolls.index') }}"
                 class="btn {{ Route::is('admin.payrolls.index') ? 'active' : '' }}">
                 Payroll Overview
@@ -264,7 +270,6 @@
                 Ship-wise Payroll
             </a>
 
-
             <a href="{{ route('admin.payrolls.individual') }}"
                 class="btn {{ Route::is('admin.payrolls.individual') ? 'active' : '' }}">
                 Individual Payroll
@@ -273,11 +278,7 @@
             <a href="{{ route('admin.payrolls.fleet.summary') }}"
                 class="btn {{ Route::is('admin.payrolls.fleet.summary') ? 'active' : '' }}"> Fleet Summary </a>
 
-            <a href="{{ route('admin.payrolls.lists') }}"
-                class="btn {{ Route::is('admin.payrolls.lists') ? 'active' : '' }}">
-                Dispatch & Approvals
-            </a>
-            
+        
             <small> COORDINATION </small>
             <a href="{{ route('admin.tasks.index') }}" class="btn {{ Route::is('admin.tasks.*') ? 'active' : '' }}">
                 Next-action Queue

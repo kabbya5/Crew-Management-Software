@@ -13,6 +13,7 @@ class Vessel extends Model
         'vessel_type',
         'flag',
         'status',
+        'agency_id'
     ];
 
     public function shipowner(){return $this->belongsTo(Shipowner::class);}

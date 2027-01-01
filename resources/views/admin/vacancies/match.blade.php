@@ -15,26 +15,11 @@
             <div class="filters">
                 <input type="text" id="search" placeholder="Search name, rank or Crew ID">
 
-                <select id="rank">
-                    <option value="">Select Rank</option>
-                    @foreach($ranks as $rank)
-                        <option value="{{ $rank->id }}">{{ $rank->name }}</option>
-                    @endforeach
-                </select>
-
-                <select id="nation">
-                    <option value="">Select Nationality </option>
-                </select>
-
                 <select id="status">
-                    <option value="">Select Status </option>
-                    <option value="screen"> All </option>
-                    <option value="shortlist">Shortlist</option>
-                    <option value="interview">Interview</option>
-                    <option value="principal_approval">Principal Approval</option>
-                    <option value="medical_documents">Medical</option>
-                    <option value="ready">Ready</option>
-                    <option value="sign_on">Actual Sign-on</option>
+                    <option value="">Select / blank</option>
+                    <option value="pending_verification">Pending Verification</option>
+                    <option value="available">Available</option>
+                    <option value="available_for_rejoining">Available for Rejoining</option>
                 </select>
             </div>
             <div id="crewtable">

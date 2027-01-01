@@ -30,18 +30,18 @@ final class TenantContext
 
     public static function resolve(User $user, string $type): self
     {
-        abort_unless(in_array($type, ['agency','shipowner'], true), 403);
-        $model = $type === 'agency' ? Agency::class : Shipowner::class;
+        abort_unless(in_array($type, ['agency', 'shipowner'], true), 403);
+        $model = Agency::class;
         // Owning user takes precedence over employee memberships.
         $org = $model::query()->where('user_id', $user->id)->first();
         if ($org) return new self($type, $org->id, $org, $user, true);
 
         $m = DB::table('tenant_memberships')
             ->where('user_id', $user->id)->where('organization_type', $type)
-            ->where('status','active')->first();
+            ->where('status', 'active')->first();
         abort_unless($m, 403, 'No active organization membership.');
-        $roleValid = $m->tenant_role_id && DB::table('tenant_roles')->where('id',$m->tenant_role_id)
-            ->where('organization_type',$type)->where('organization_id',$m->organization_id)->exists();
+        $roleValid = $m->tenant_role_id && DB::table('tenant_roles')->where('id', $m->tenant_role_id)
+            ->where('organization_type', $type)->where('organization_id', $m->organization_id)->exists();
         abort_unless($roleValid, 403, 'Organization role assignment invalid.');
         $org = $model::find($m->organization_id);
         abort_unless($org, 403);
@@ -50,7 +50,7 @@ final class TenantContext
 
     public function isApproved(): bool
     {
-        return strtolower((string) ($this->type === 'agency' ? $this->organization->status : $this->organization->approval_status)) === 'approved';
+        return strtolower((string) $this->organization->status)  === 'approved';
     }
 
     public function requireApproved(): void
@@ -75,34 +75,33 @@ final class TenantContext
 
     public function crew(): Builder
     {
-        // Shipowners have no browse access. Specific valid grants are checked separately.
-        abort_unless($this->type === 'agency',403);
+        
         return Crew::query()->where('agency_id', $this->id);
     }
     public function vessels(): Builder
     {
-        return Vessel::query()->whereRaw($this->type === 'shipowner' ? 'shipowner_id = ?' : '1 = 0', $this->type === 'shipowner' ? [$this->id] : []);
+        return Vessel::query()->whereRaw($this->type === 'shipowner' ? 'agency_id = ?' : '1 = 0', $this->type === 'shipowner' ? [$this->id] : []);
     }
     public function vacancies(): Builder
     {
-        return Vacancy::query()->where($this->type === 'agency' ? 'agency_id' : 'shipowner_id', $this->id);
+        return Vacancy::query()->where($this->type === 'agency' ? 'agency_id' : 'agency_id', $this->id);
     }
     public function applications(): Builder
     {
         $query = CrewApplication::query();
         return $this->type === 'agency'
             ? $query->whereHas('crew', fn(Builder $q) => $q->where('agency_id', $this->id))
-            : $query->whereHas('vacancy', fn(Builder $q) => $q->where('shipowner_id', $this->id));
+            : $query->whereHas('vacancy', fn(Builder $q) => $q->where('agency_id', $this->id));
     }
     public function payroll(): Builder
     {
         $query = Salary::query();
         // Contract, application or recorded vessel must establish ownership; no legacy unowned rows exposed.
         return $this->type === 'agency'
-            ? $query->whereHas('crew', fn(Builder $q) => $q->where('agency_id',$this->id))
+            ? $query->whereHas('crew', fn(Builder $q) => $q->where('agency_id', $this->id))
             : $query->where(function (Builder $q) {
-                $q->whereHas('vacancy',fn(Builder $v)=>$v->where('shipowner_id',$this->id))
-                  ->orWhereHas('vessel',fn(Builder $v)=>$v->where('shipowner_id',$this->id));
+                $q->whereHas('vacancy', fn(Builder $v) => $v->where('agency_id', $this->id))
+                    ->orWhereHas('vessel', fn(Builder $v) => $v->where('agency_id', $this->id));
             });
     }
 
@@ -110,29 +109,34 @@ final class TenantContext
     {
         if ($this->type === 'agency') return (int) $crew->agency_id === $this->id;
         return DB::table('crew_access_grants')
-            ->where('shipowner_id', $this->id)->where('crew_id', $crew->id)
-            ->whereNull('revoked_at')->where('expires_at','>',now())
-            ->where($download ? 'can_download' : 'can_view',true)->exists();
+            ->where('agency_id', $this->id)->where('crew_id', $crew->id)
+            ->whereNull('revoked_at')->where('expires_at', '>', now())
+            ->where($download ? 'can_download' : 'can_view', true)->exists();
     }
 
     public function grantedCrewIds(bool $download = false): array
     {
-        abort_unless($this->type === 'shipowner',403);
+        abort_unless($this->type === 'shipowner', 403);
         return DB::table('crew_access_grants')
-            ->where('shipowner_id',$this->id)->whereNull('revoked_at')
-            ->where('expires_at','>',now())
-            ->where($download ? 'can_download' : 'can_view',true)
-            ->pluck('crew_id')->map(fn($id)=>(int)$id)->all();
+            ->where('agency_id', $this->id)->whereNull('revoked_at')
+            ->where('expires_at', '>', now())
+            ->where($download ? 'can_download' : 'can_view', true)
+            ->pluck('crew_id')->map(fn($id) => (int)$id)->all();
     }
 
     public function audit(string $action, string $subjectType, int|string $subjectId, array $metadata = []): void
     {
         DB::table('tenant_audit_logs')->insert([
-            'actor_id'=>$this->user->id, 'organization_type'=>$this->type,
-            'organization_id'=>$this->id, 'action'=>$action,
-            'subject_type'=>$subjectType,'subject_id'=>$subjectId,
-            'metadata'=>json_encode($metadata),
-            'ip_address'=>request()->ip(), 'created_at'=>now(),'updated_at'=>now(),
+            'actor_id' => $this->user->id,
+            'organization_type' => $this->type,
+            'organization_id' => $this->id,
+            'action' => $action,
+            'subject_type' => $subjectType,
+            'subject_id' => $subjectId,
+            'metadata' => json_encode($metadata),
+            'ip_address' => request()->ip(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

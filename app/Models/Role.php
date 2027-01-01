@@ -12,6 +12,7 @@ class Role extends Model
         'description',
         'is_system',
         'status',
+        'agency_id',
     ];
 
     protected $casts = [

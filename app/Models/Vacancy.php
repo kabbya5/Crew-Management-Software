@@ -29,7 +29,11 @@ class Vacancy extends Model
         'port',
         'status',
         'notes',
-        'is_pinned'
+        'is_pinned',
+        'basic_salary',
+        'allowance',
+        'leave_pay',
+        'overtime',
     ];
 
     protected function casts(): array
@@ -40,18 +44,6 @@ class Vacancy extends Model
             'min_months' => 'decimal:2',
             'salary' => 'decimal:2',
         ];
-    }
-
-    /** Public listings include only open positions from approved tenants, or legacy central vacancies. */
-    public function scopePublicOpen(Builder $query): Builder
-    {
-        return $query->where('status','Open')->whereColumn('joined','<','slots')
-            ->where(fn(Builder $q)=>$q->whereNull('deadline')->orWhereDate('deadline','>=',today()))
-            ->where(function(Builder $q){
-                $q->where(function(Builder $x){$x->whereNull('shipowner_id')->whereNull('agency_id');})
-                  ->orWhereHas('shipowner',fn(Builder $x)=>$x->where('approval_status','approved'))
-                  ->orWhereHas('agency',fn(Builder $x)=>$x->where('status','approved'));
-            });
     }
 
     public function getRemainingSlotsAttribute(): int

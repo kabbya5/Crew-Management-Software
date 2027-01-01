@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\AgencyController;
 use App\Http\Controllers\Admin\ApplicationJoiningController;
 use App\Http\Controllers\Admin\CadetEnrollmentController;
 use App\Http\Controllers\Admin\CadetProgramController;
@@ -12,7 +11,7 @@ use App\Http\Controllers\Admin\DocumentRequiredController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\ShipownerController;
+
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VacancyController;
@@ -23,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetRequestController;
 use App\Models\CadetProgram;
 use App\Models\Vacancy;
+
 use App\Http\Controllers\Tenant\RegistrationController as OrganizationRegistrationController;
 use App\Http\Controllers\Tenant\WorkspaceController as TenantWorkspaceController;
 use App\Http\Controllers\Tenant\VesselController as TenantVesselController;
@@ -30,17 +30,20 @@ use App\Http\Controllers\Tenant\VacancyController as TenantVacancyController;
 use App\Http\Controllers\Tenant\CrewController as TenantCrewController;
 use App\Http\Controllers\Tenant\ApplicationController as TenantApplicationController;
 use App\Http\Controllers\Tenant\PayrollController as TenantPayrollController;
-use App\Http\Controllers\Tenant\TeamController as TenantTeamController;
+
 use App\Http\Controllers\Tenant\DocumentController as TenantDocumentController;
 use App\Http\Controllers\Tenant\ReportController as TenantReportController;
 use App\Http\Controllers\Tenant\GrantedCrewController;
+use App\Http\Controllers\Tenant\AgencyRoleController;
+
 use App\Http\Controllers\Admin\TenantApprovalController;
 use App\Http\Controllers\PublicVacancyController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CrewMediaController;
 
+
 Route::get('/', function () {
-    $vacancies = Vacancy::with(['rank', 'vessel'])->publicOpen()
+    $vacancies = Vacancy::with(['rank', 'vessel'])
         ->orderByDesc('is_pinned')->orderByDesc('id')->paginate(12);
     $cadets = CadetProgram::where('status', 'active')->orderByDesc('id')->paginate(8);
 
@@ -391,7 +394,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             Route::post('/', 'store')->name('store')->middleware('permission:tasks.create');
             Route::put('/{task}', 'update')->name('update')->middleware('permission:tasks.edit');
             Route::delete('/{task}', 'destroy')->name('destroy')->middleware('permission:tasks.delete');
-    });
+        });
 
     Route::controller(DocumentRequiredController::class)
         ->prefix('document/required')
@@ -401,7 +404,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             Route::get('/', 'index')
                 ->name('index')
                 ->middleware('permission:document_required.view');
-            
+
             Route::get('/create', 'create')
                 ->name('create')
                 ->middleware('permission:document_required.create');
@@ -513,6 +516,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             Route::get('/export/excel', 'export')->name('export.excel')->middleware('permission:payrolls.view');
         });
 
+    Route::controller(TenantApprovalController::class)->prefix('organizations')->name('organizations.')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('permission:organizations.view');
+    });
+
+    Route::post('/organizations/{type}/{id}/decide', [TenantApprovalController::class, 'decide'])->name('organizations.decide');
+    Route::post('/organizations/vacancies/{vacancy}/publish', [TenantApprovalController::class, 'publishVacancy'])->name('organizations.vacancies.publish');
+    Route::post('/organizations/grants', [TenantApprovalController::class, 'grant'])->name('organizations.grants.store');
+    Route::post('/organizations/grants/{grant}/revoke', [TenantApprovalController::class, 'revoke'])->name('organizations.grants.revoke');
+
+
     Route::get('/notifications/{id}/read', function ($id) {
         $notification = auth()->user()
             ->notifications()
@@ -526,70 +539,100 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 
 // Unified organization workspaces. Every action uses server-resolved, tenant-scoped records.
-foreach (['agency', 'shipowner'] as $organizationType) {
-    Route::middleware(['auth', 'tenant:' . $organizationType])->prefix($organizationType)->name($organizationType . '.')->group(function () use ($organizationType) {
-        Route::get('/dashboard', [TenantWorkspaceController::class, 'dashboard'])->name('dashboard');
-        Route::get('/profile', [TenantWorkspaceController::class, 'profile'])->name('profile');
-        Route::put('/profile', [TenantWorkspaceController::class, 'updateProfile'])->name('profile.update');
-        Route::post('/documents', [TenantDocumentController::class, 'upload'])->name('documents.store');
-        Route::get('/documents/{id}/download', [TenantDocumentController::class, 'download'])->name('documents.download');
-        Route::get('/vacancies', [TenantVacancyController::class, 'index'])->name('vacancies.index');
-        Route::post('/vacancies', [TenantVacancyController::class, 'store'])->name('vacancies.store');
-        Route::put('/vacancies/{id}', [TenantVacancyController::class, 'update'])->name('vacancies.update');
-        Route::post('/vacancies/{id}/close', [TenantVacancyController::class, 'close'])->name('vacancies.close');
-        Route::get('/applications', [TenantApplicationController::class, 'index'])->name('applications.index');
-        Route::post('/applications', [TenantApplicationController::class, 'store'])->name('applications.store');
-        Route::put('/applications/{id}', [TenantApplicationController::class, 'update'])->name('applications.update');
-        Route::get('/contracts', [TenantApplicationController::class, 'contracts'])->name('contracts.index');
-        Route::post('/contracts/sign-on', [TenantApplicationController::class, 'signOn'])->name('contracts.sign-on');
-        Route::post('/contracts/{id}/sign-off', [TenantApplicationController::class, 'signOff'])->name('contracts.sign-off');
-        Route::get('/contracts/{id}/signed-file', [TenantApplicationController::class, 'downloadContract'])->name('contracts.download');
-        Route::get('/payroll', [TenantPayrollController::class, 'index'])->name('payroll.index');
-        Route::post('/payroll', [TenantPayrollController::class, 'create'])->name('payroll.store');
-        Route::post('/payroll/{id}/transition', [TenantPayrollController::class, 'update'])->name('payroll.transition');
-        Route::get('/payroll/{id}/payslip', [TenantPayrollController::class, 'payslip'])->name('payroll.payslip');
-        Route::get('/payroll/export', [TenantPayrollController::class, 'export'])->name('payroll.export');
-        Route::get('/team', [TenantTeamController::class, 'index'])->name('team.index');
-        Route::post('/team/members', [TenantTeamController::class, 'addMember'])->name('team.members.store');
-        Route::post('/team/members/{id}/revoke', [TenantTeamController::class, 'removeMember'])->name('team.members.revoke');
-        Route::post('/team/roles', [TenantTeamController::class, 'storeRole'])->name('team.roles.store');
-        Route::put('/team/roles/{id}', [TenantTeamController::class, 'updateRole'])->name('team.roles.update');
-        Route::get('/reports', [TenantReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/export', [TenantReportController::class, 'export'])->name('reports.export');
-        if ($organizationType === 'shipowner') {
-            Route::get('/vessels', [TenantVesselController::class, 'index'])->name('vessels.index');
-            Route::post('/vessels', [TenantVesselController::class, 'store'])->name('vessels.store');
-            Route::put('/vessels/{id}', [TenantVesselController::class, 'update'])->name('vessels.update');
-            Route::delete('/vessels/{id}', [TenantVesselController::class, 'destroy'])->name('vessels.destroy');
-            Route::get('/granted-crew', [GrantedCrewController::class, 'index'])->name('crew-grants.index');
-            Route::get('/granted-crew/{id}', [GrantedCrewController::class, 'show'])->name('crew-grants.show');
-            Route::get('/granted-crew/{id}/download', [GrantedCrewController::class, 'download'])->name('crew-grants.download');
-        } else {
-            Route::get('/crews', [TenantCrewController::class, 'index'])->name('crews.index');
-            Route::get('/crews/new', [TenantCrewController::class, 'create'])->name('crews.create');
-            Route::post('/crews', [TenantCrewController::class, 'store'])->name('crews.store');
-            Route::get('/crews/{id}/edit', [TenantCrewController::class, 'edit'])->name('crews.edit');
-            Route::put('/crews/{id}', [TenantCrewController::class, 'update'])->name('crews.update');
-            Route::post('/crews/{id}/documents', [TenantCrewController::class, 'addDocument'])->name('crews.documents.store');
-            Route::post('/crews/{id}/stcw', [TenantCrewController::class, 'addStcw'])->name('crews.stcw.store');
-            Route::post('/crews/{id}/sea-service', [TenantCrewController::class, 'addSeaService'])->name('crews.sea-service.store');
-            Route::post('/crews/{id}/next-of-kin', [TenantCrewController::class, 'addNextOfKin'])->name('crews.kin.store');
-            Route::get('/crews/{id}/cv', [TenantCrewController::class, 'printCv'])->name('crews.cv');
-            Route::get('/crews/{crewId}/stcw/{stcwId}', [TenantCrewController::class, 'downloadStcw'])->name('crews.stcw.download');
-            Route::get('/crews/{crewId}/documents/{docId}', [TenantCrewController::class, 'downloadDocument'])->name('crews.documents.download');
-            Route::get('/vacancies/{vacancy}/match', [TenantReportController::class, 'match'])->name('vacancies.match');
-        }
-    });
-}
 
-// Super Admin verification & time-limited specific crew grants.
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/organizations/approvals', [TenantApprovalController::class, 'index'])->name('organizations.index');
-    Route::post('/organizations/{type}/{id}/decide', [TenantApprovalController::class, 'decide'])->name('organizations.decide');
-    Route::post('/organizations/vacancies/{vacancy}/publish', [TenantApprovalController::class, 'publishVacancy'])->name('organizations.vacancies.publish');
-    Route::post('/organizations/grants', [TenantApprovalController::class, 'grant'])->name('organizations.grants.store');
-    Route::post('/organizations/grants/{grant}/revoke', [TenantApprovalController::class, 'revoke'])->name('organizations.grants.revoke');
+Route::middleware(['auth', 'tenant:agency'])->prefix('tenant')->name('agency.')->group(function () {
+    Route::get('/dashboard', [TenantWorkspaceController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [TenantWorkspaceController::class, 'profile'])->name('profile');
+    Route::put('/profile', [TenantWorkspaceController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/documents', [TenantDocumentController::class, 'upload'])->name('documents.store');
+    Route::get('/documents/{id}/download', [TenantDocumentController::class, 'download'])->name('documents.download');
+    Route::get('/vacancies', [TenantVacancyController::class, 'index'])->name('vacancies.index');
+    Route::post('/vacancies', [TenantVacancyController::class, 'store'])->name('vacancies.store');
+    Route::put('/vacancies/{id}', [TenantVacancyController::class, 'update'])->name('vacancies.update');
+    Route::post('/vacancies/{id}/close', [TenantVacancyController::class, 'close'])->name('vacancies.close');
+    Route::get('/applications', [TenantApplicationController::class, 'index'])->name('applications.index');
+    Route::post('/applications', [TenantApplicationController::class, 'store'])->name('applications.store');
+    Route::put('/applications/{id}', [TenantApplicationController::class, 'update'])->name('applications.update');
+    Route::get('/contracts', [TenantApplicationController::class, 'contracts'])->name('contracts.index');
+    Route::post('/contracts/sign-on', [TenantApplicationController::class, 'signOn'])->name('contracts.sign-on');
+    Route::post('/contracts/{id}/sign-off', [TenantApplicationController::class, 'signOff'])->name('contracts.sign-off');
+    Route::get('/contracts/{id}/signed-file', [TenantApplicationController::class, 'downloadContract'])->name('contracts.download');
+    Route::get('/payroll', [TenantPayrollController::class, 'index'])->name('payroll.index');
+    Route::post('/payroll', [TenantPayrollController::class, 'create'])->name('payroll.store');
+    Route::post('/payroll/{id}/transition', [TenantPayrollController::class, 'update'])->name('payroll.transition');
+    Route::get('/payroll/{id}/payslip', [TenantPayrollController::class, 'payslip'])->name('payroll.payslip');
+    Route::get('/payroll/export', [TenantPayrollController::class, 'export'])->name('payroll.export');
+
+    Route::get('/reports', [TenantReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [TenantReportController::class, 'export'])->name('reports.export');
+
+    Route::get('/vessels', [TenantVesselController::class, 'index'])->name('vessels.index');
+    Route::post('/vessels', [TenantVesselController::class, 'store'])->name('vessels.store');
+    Route::put('/vessels/{vessel}', [TenantVesselController::class, 'update'])->name('vessels.update');
+    Route::delete('/vessels/{id}', [TenantVesselController::class, 'destroy'])->name('vessels.destroy');
+    Route::get('/granted-crew', [GrantedCrewController::class, 'index'])->name('crew-grants.index');
+    Route::get('/granted-crew/{id}', [GrantedCrewController::class, 'show'])->name('crew-grants.show');
+    Route::get('/granted-crew/{id}/download', [GrantedCrewController::class, 'download'])->name('crew-grants.download');
+
+    Route::get('/crews', [TenantCrewController::class, 'index'])->name('crews.index');
+    Route::get('/crews/new', [TenantCrewController::class, 'create'])->name('crews.create');
+    Route::post('/crews', [TenantCrewController::class, 'store'])->name('crews.store');
+    Route::get('/crews/{id}/edit', [TenantCrewController::class, 'edit'])->name('crews.edit');
+    Route::put('/crews/{id}', [TenantCrewController::class, 'update'])->name('crews.update');
+    Route::post('/crews/{id}/documents', [TenantCrewController::class, 'addDocument'])->name('crews.documents.store');
+    Route::post('/crews/{id}/stcw', [TenantCrewController::class, 'addStcw'])->name('crews.stcw.store');
+    Route::post('/crews/{id}/sea-service', [TenantCrewController::class, 'addSeaService'])->name('crews.sea-service.store');
+    Route::post('/crews/{id}/next-of-kin', [TenantCrewController::class, 'addNextOfKin'])->name('crews.kin.store');
+    Route::get('/crews/{id}/cv', [TenantCrewController::class, 'printCv'])->name('crews.cv');
+    Route::get('/crews/{crewId}/stcw/{stcwId}', [TenantCrewController::class, 'downloadStcw'])->name('crews.stcw.download');
+    Route::get('/crews/{crewId}/documents/{docId}', [TenantCrewController::class, 'downloadDocument'])->name('crews.documents.download');
+    Route::get('/vacancies/{vacancy}/match', [TenantReportController::class, 'match'])->name('vacancies.match');
+
+    Route::controller(AgencyRoleController::class)
+        ->prefix('roles')
+        ->name('roles.')
+        ->group(function () {
+
+        Route::get('/', 'index')
+            // ->middleware('permission:roles.view')
+            ->name('index');
+
+        Route::post('/store', 'store')
+            ->middleware('permission:roles.create')
+            ->name('store');
+
+        Route::put('/{role}/update', 'update')
+            ->middleware('permission:roles.edit')
+            ->name('update');
+
+        Route::delete('/{role}/delete', 'destroy')
+            ->middleware('permission:roles.delete')
+            ->name('destroy');
+    });
+
+    Route::controller(UserController::class)
+        ->prefix('users')
+        ->name('users.')
+        ->group(function () {
+
+        Route::get('/', 'index')
+            ->name('index')
+            ->middleware('permission:users.view');
+
+        Route::post('/', 'store')
+            ->name('store')
+            ->middleware('permission:users.create');
+
+        Route::put('/{user}', 'update')
+            ->name('update')
+            ->middleware('permission:users.edit');
+
+        Route::put('/{user}/roles', 'updateRoles')
+            ->name('roles.update')
+            ->middleware('permission:users.edit');
+    });
 });
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/invitations', [TenantTeamController::class, 'invitations'])->name('tenant.invitations');

@@ -97,11 +97,6 @@
                 <x-custom-pagination :data="$all_ranks" />
             @endif
         </div>
-
-        <footer>
-            MARITIME UNIFIED HRMS • Rank Management
-        </footer>
-
     </div>
 
 

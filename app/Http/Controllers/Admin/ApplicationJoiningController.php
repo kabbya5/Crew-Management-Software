@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\CrewApplication;
 use App\Models\CrewApplicationLog;
+use App\Traits\ApplicationSalaryTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ApplicationJoiningController extends Controller
 {
+    use ApplicationSalaryTrait;
+
     public function index(Request $request)
     {
         $query = CrewApplication::with([
@@ -24,6 +27,7 @@ class ApplicationJoiningController extends Controller
 
             $query->whereHas('crew', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('mobile', 'like', "%{$search}%")
                     ->orWhere('crew_id', 'like', "%{$search}%");
             });
         }
@@ -32,13 +36,6 @@ class ApplicationJoiningController extends Controller
         if ($request->filled('rank')) {
             $query->whereHas('crew', function ($q) use ($request) {
                 $q->where('rank_id', $request->rank);
-            });
-        }
-
-        // Nationality filter
-        if ($request->filled('nation')) {
-            $query->whereHas('crew', function ($q) use ($request) {
-                $q->where('nationality', $request->nation);
             });
         }
 
@@ -113,6 +110,11 @@ class ApplicationJoiningController extends Controller
 
             'notes' => ['nullable', 'string'],
 
+            'basic_salary' => ['required', 'numeric', 'min:0'],
+            'allowance' => ['nullable', 'numeric', 'min:0'],
+            'leave_pay' => ['nullable', 'numeric', 'min:0'],
+            'overtime' => ['nullable', 'numeric', 'min:0'],
+
             'stage' => [
                 'required',
                 Rule::in([
@@ -146,13 +148,21 @@ class ApplicationJoiningController extends Controller
         $newStatus = $stageMap[$validated['stage']];
         $oldStatus = $application->status;
 
+        
+
         // Sign-on cannot be changed through this form.
         if ($oldStatus === 'onboarded') {
             return back()->with('error', 'Cannot change status of an onboarded application.');
         }
 
         if($validated['stage'] === 'onboarded' && !$application->vacancy->joined) {
+            $application->crew->update([
+                'status' => $newStatus,
+            ]);
+
             $application->vacancy->update(['joined' => $application->vacancy->joined + 1]);
+            
+            $this->generateSalary($application);
         }
 
         DB::transaction(function () use (
@@ -194,10 +204,6 @@ class ApplicationJoiningController extends Controller
                     'note' => $validated['notes'] ?? 'Application stage updated.',
                 ]);
             }
-
-            $application->crew->update([
-                'status' => $newStatus,
-            ]);
         });
 
         return back()->with('success', 'Application updated successfully.');
