@@ -11,7 +11,7 @@
             </div>
 
             <div class="actions">
-                <a class="btn primary" href="{{route('admin.payrolls.fleet.summary')}}">Fleet Summary</a>
+                <a class="btn primary" href="{{ route('admin.payrolls.fleet.summary') }}">Fleet Summary</a>
             </div>
         </div>
 
@@ -27,7 +27,7 @@
                 <label>
                     Payroll Month
                     <select name="month">
-                        @for($i = 1; $i <= 12; $i++)
+                        @for ($i = 1; $i <= 12; $i++)
                             <option value="{{ $i }}" @selected($selectedMonth == $i)>
                                 {{ date('F', mktime(0, 0, 0, $i, 1)) }}
                             </option>
@@ -38,7 +38,7 @@
                 <label>
                     Year
                     <select name="year">
-                        @foreach(range(now()->year - 3, now()->year + 1) as $year)
+                        @foreach (range(now()->year - 3, now()->year + 1) as $year)
                             <option value="{{ $year }}" @selected($selectedYear == $year)>
                                 {{ $year }}
                             </option>
@@ -50,9 +50,8 @@
                     Crew
                     <select name="crew_id">
                         <option value="">All Crews</option>
-                        @foreach($crews as $crew)
-                            <option value="{{ $crew->id }}"
-                                @selected($selectedCrewId == $crew->id)>
+                        @foreach ($crews as $crew)
+                            <option value="{{ $crew->id }}" @selected($selectedCrewId == $crew->id)>
                                 {{ $crew->full_name }}
                             </option>
                         @endforeach
@@ -63,9 +62,8 @@
                     Vessel
                     <select name="vessel_id">
                         <option value="">All Vessels</option>
-                        @foreach($vessels as $salary)
-                            <option value="{{ $salary->vessel_id }}"
-                                @selected($selectedVessel == $salary->vessel_id)>
+                        @foreach ($vessels as $salary)
+                            <option value="{{ $salary->vessel_id }}" @selected($selectedVessel == $salary->vessel_id)>
                                 {{ $salary->vessel->name ?? 'N/A' }}
                             </option>
                         @endforeach
@@ -76,7 +74,7 @@
                     Workflow Status
                     <select name="status">
                         <option value="">All Status</option>
-                        @foreach(['draft', 'authorized', 'approved', 'dispatched', 'confirmed'] as $item)
+                        @foreach (['draft', 'authorized', 'approved', 'dispatched', 'confirmed'] as $item)
                             <option value="{{ $item }}" @selected($status == $item)>
                                 {{ ucfirst($item) }}
                             </option>
@@ -99,24 +97,15 @@
             <div class="steps">
 
                 @php
-                    $workflowStatuses = [
-                        'Draft',
-                        'Submitted',
-                        'Approved',
-                        'Dispatched',
-                        'Confirmed'
-                    ];
+                    $workflowStatuses = ['Draft', 'Submitted', 'Approved', 'Dispatched', 'Confirmed'];
                 @endphp
 
-                @foreach($workflowStatuses as $workflowStatus)
+                @foreach ($workflowStatuses as $workflowStatus)
                     <div class="step {{ $status == $workflowStatus ? 'active' : '' }}">
                         {{ $workflowStatus }}
 
                         <small style="display:block">
-                            {{ \App\Models\Salary::where('month', $selectedMonth)
-                                ->where('year', $selectedYear)
-                                ->where('status', $workflowStatus)
-                                ->count() }}
+                            {{ \App\Models\Salary::where('month', $selectedMonth)->where('year', $selectedYear)->where('status', $workflowStatus)->count() }}
                             records
                         </small>
                     </div>
@@ -141,7 +130,6 @@
                     <tbody>
 
                         @forelse($salaries as $salary)
-
                             <tr>
                                 <td>
                                     <b>{{ $salary->crew->full_name ?? 'N/A' }}</b>
@@ -160,13 +148,13 @@
 
                                 <td>
                                     @php
-                                        $statusClass = match($salary->status) {
+                                        $statusClass = match ($salary->status) {
                                             'confirmed' => 'good',
                                             'Approved' => 'good',
                                             'dispatched' => 'blue',
                                             'authorized' => 'warn',
                                             'draft' => 'warn',
-                                            default => ''
+                                            default => '',
                                         };
                                     @endphp
 
@@ -200,7 +188,6 @@
                                     No salary records found.
                                 </td>
                             </tr>
-
                         @endforelse
 
                     </tbody>
@@ -220,7 +207,7 @@
 
     </div>
 
-      <dialog id="modal" class="payrol-modal" style="width: min(760px, 96vw);">
+    <dialog id="modal" class="payrol-modal" style="width: min(760px, 96vw);">
         <div class="modalhead">
             <div>
                 <h2 class="title"></h2>
@@ -246,43 +233,81 @@
                 <div class="formgrid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
                     <div>
                         <label>Payable days (contract-valid)
-                            <input id="days" type="number" min="0" max="30" step="1"
-                                name="days" value="30" required>
+                            <input id="days" type="number" min="0" max="30" step="1" name="days"
+                                value="30" required>
                         </label>
                     </div>
 
                     <div>
-                        <label> Basic Salary USD
+                        <label> Basic Salary
                             <input type="number" min="0" max="1000000" step="0.01" id="basic_salary"
-                                name="basic_salary" value="150" disabled>
+                                name="basic_salary" value="150" readonly>
                         </label>
                     </div>
 
                     <div>
-                        <label>Allowance USD
+                        <label>leave pay
+                            <input type="number" min="0" max="1000000" step="0.01" id="leave_pay"
+                                name="leave_pay" value="200" required readonly>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Allowance
                             <input type="number" min="0" max="1000000" step="0.01" id="allowance"
-                                name="allowance" value="150" required>
+                                name="allowance" value="150" required readonly>
                         </label>
                     </div>
 
                     <div>
-                        <label>Overtime USD
+                        <label>Overtime
                             <input type="number" min="0" max="1000000" step="0.01" id="overtime"
-                                name="overtime" value="200" required>
+                                name="overtime" value="200" required readonly>
                         </label>
                     </div>
 
                     <div>
-                        <label>Deductions USD
-                            <input type="number" min="0" max="1000000" step="0.01" id="deduction"
-                                name="deduction" value="0" required>
+                        <label for="bonus">Bonus</label>
+                        <input type="number" min="0" max="1000000" step="0.01" id="bonus"
+                            name="bonus" value="200" required>
+                    </div>
+
+                    <div>
+                        <label for="crew_incentive">Crew Incentive</label>
+                        <input type="number" min="0" max="1000000" step="0.01" id="crew_incentive"
+                            name="crew_incentive" value="200" required>
+                    </div>
+
+                    <div>
+                        <label>Gross Salary
+                            <input type="number" id="gross_salary" name="gross_salary" value="0" readonly>
                         </label>
                     </div>
 
                     <div>
-                        <label>Paid Amount USD (<small class="paid_amount_text"></small>)
+                        <label> Advance Deductions
+                            <input type="number" min="0" max="1000000" step="0.01" id="advance_deduction"
+                                name="advance_deduction" value="0" required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label> Agency Deductions
+                            <input type="number" min="0" max="1000000" step="0.01" id="agency_deduction"
+                                name="agency_deduction" value="0" required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Net Salary
+                            <input type="number" id="net_salary" name="net_salary" value="0" readonly>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Paid Amount (<small class="paid_amount_text"></small>)
                             <input type="number" min="0" max="1000000" step="0.01" id="paid_amount"
-                                name="paid_amount" value="0">
+                                name="paid_amount" placeholder="Enter payment amount">
                         </label>
                     </div>
 
@@ -304,7 +329,7 @@
                     </div>
                 </div>
                 <p class="hint">
-                    Contract basic: USD
+                    Contract basic:
                     <span class="text-contact-salary"></span> • Eligible days: <span class="text-payable-days"></span> /
                     30 • Current net:
                     USD <span class="current-ret"></span>
@@ -450,10 +475,14 @@
             let fields = [
                 'basic_salary',
                 'allowance',
+                'leave_pay',
                 'bonus',
                 'overtime',
-                'deduction',
+                'crew_incentive',
+                'advance_deduction',
+                'agency_deduction',
                 'gross_salary',
+                'net_salary',
                 'notes'
             ];
 
@@ -461,33 +490,8 @@
                 $('#' + field).val(salary[field] ?? '');
             });
 
-
-            let paid_amount = Number(salary.paid_amount || 0);
-
-            let payable_amount = (Number(salary.net_salary || 0) / 30) * payableDays;
-
-            let due_amount = payable_amount - paid_amount;
-
-            $('.paid_amount_text').text(paid_amount.toFixed(2));
-
-            $('.text-contact-salary').text(
-                Number(salary.net_salary || 0).toFixed(2)
-            );
-
-            $('.text-payable-days').text(payableDays);
-
-            $('.current-ret').text(
-                due_amount.toFixed(2)
-            );
-            $('.paid_amount_text').text(paid_amount.toFixed(2));
-            $('.text-contact-salary').text(Number(salary.net_salary || 0).toFixed(2));
-            $('.text-payable-days').text(payableDays);
-            $('.current-ret').text(due_amount.toFixed(2))
-
-            $('#paid_amount')
-                .val(due_amount.toFixed(2))
-                .attr('min', 0.0)
-                .attr('max', due_amount.toFixed(2));
+            $('#paid_amount').data('paid', Number(salary.paid_amount || 0));
+            $('.paid_amount_text').text(salary.paid_amount);
 
             $('.reference-tr').html(`
                 <tr>
@@ -520,6 +524,8 @@
                     <td>${formatDate(salary.confirmed_at)}</td>
                 </tr>
             `);
+
+            calculatePayroll();
         });
 
         function formatDate(date) {
@@ -531,5 +537,49 @@
 
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
+
+        function calculatePayroll() {
+
+            const payableDays = Number($('#days').val()) || 0;
+
+            const basic = Number($('#basic_salary').val()) || 0;
+            const allowance = Number($('#allowance').val()) || 0;
+            const leavePay = Number($('#leave_pay').val()) || 0;
+            const overtime = Number($('#overtime').val()) || 0;
+            const bonus = Number($('#bonus').val()) || 0;
+            const incentive = Number($('#crew_incentive').val()) || 0;
+
+            const deduction = Number($('#agency_deduction').val()) || 0;
+            const advance = Number($('#advance_deduction').val()) || 0;
+
+            const payableBasic = (basic / 30) * payableDays;
+
+            const gross = payableBasic + allowance + leavePay +
+                overtime + bonus + incentive;
+
+            const net = gross - deduction - advance;
+
+            const paidAmount = Number($('#paid_amount').data('paid') || 0);
+
+            const dueAmount = Math.max(0, net - paidAmount);
+
+            $('#gross_salary').val(gross.toFixed(2));
+            $('#net_salary').val(net.toFixed(2));
+
+            $('.current-ret').text(dueAmount.toFixed(2));
+            $('.paid_amount_text').text(paidAmount.toFixed(2));
+            $('.text-payable-days').text(payableDays);
+
+            $('#paid_amount')
+                .val('')
+                .attr('min', 0)
+                .attr('max', dueAmount.toFixed(2))
+                .attr('placeholder', `Enter payable amount (Due: ${dueAmount.toFixed(2)})`);
+        }
+
+        $(document).on('input',
+            '#allowance, #leave_pay, #overtime, #bonus, #crew_incentive, #agency_deduction, #advance_deduction, #days',
+            calculatePayroll
+        );
     </script>
 @endsection

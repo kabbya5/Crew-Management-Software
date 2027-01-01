@@ -21,6 +21,18 @@ class PermissionSeeder extends Seeder
                 'document_correction',
                 'status_edit',
             ],
+            'document_required' => [
+                'view',
+                'create',
+                'update',
+            ],
+
+            'organizations' => [
+                'view',
+                'create',
+                'edit',
+                'delete',
+            ],
 
             'vacancies' => [
                 'view',

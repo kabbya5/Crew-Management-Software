@@ -12,6 +12,7 @@ class Agency extends Model
         'rejection_reason',
         'name',
         'company',
+        'type',
         'licence',
         'email',
         'phone',

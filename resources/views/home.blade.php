@@ -41,8 +41,8 @@
                 @endif
             </div>
             @if ($crew)
-                <a href="{{ route('crews.correction', $crew->id) }}" class="card"><small>Document alerts</small>
-                    <h2>{{ $crew->correctionItems ? $crew->correctionItems->count() : 0 }}</h2>
+                <a href="{{ route('crews.correction', $crew->id) }}" class="card bad"><small>Document alerts</small>
+                    <h2>{{ $crew->document_alert['total_missing'] ? : 0 }}</h2>
                 </a>
             @endif
         </div>

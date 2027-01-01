@@ -35,7 +35,7 @@ class RegistrationController extends Controller
       'email' => ['required', 'email', 'max:180', 'unique:users,email'],
       'phone' => ['required', 'string', 'max:30', 'regex:/^\+[1-9]\d{7,14}$/', 'unique:users,phone'],
       'country' => ['required', 'string', 'max:180'],
-      'licence' => $type === 'agency' ? ['required', 'file','mimes:jpg,jpeg,png,pdf', 'max:5120'] : ['nullable', 'string', 'max:100'],
+      'licence' => $type === 'agency' ? ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'] : ['nullable', 'string', 'max:100'],
       'password' => ['required', 'confirmed', Password::min(8)],
       'agree' => ['required', 'accepted']
     ]);
@@ -50,31 +50,33 @@ class RegistrationController extends Controller
         'password' => Hash::make($data['password'])
       ]);
 
-      $common = [
+      
+
+      $licencePath = null;
+
+      if ($request->hasFile('licence')) {
+
+        $file = $request->file('licence');
+
+        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
+        $file->move(public_path('licence'), $fileName);
+
+        $licencePath = 'licence/' . $fileName;
+      }
+
+      $org = Agency::create([
         'name' => $data['name'],
         'company' => $data['company'],
         'phone' => $data['phone'],
         'email' => $data['email'],
         'country' => $data['country'],
-        'user_id' => $user->id
-      ];
+        'user_id' => $user->id,
+        'licence' => $licencePath,
+        'status' => 'pending',
+        'type'  => $type,
+      ]);
 
-      $licencePath = null; 
-
-      if ($request->hasFile('licence')) {
-
-          $file = $request->file('licence');
-
-          $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-          $file->move(public_path('licence'), $fileName);
-
-          $licencePath = 'licence/' . $fileName;
-      }
-
-      $org = $type === 'agency'
-        ? Agency::create($common + ['licence' => $licencePath, 'status' => 'pending'])
-        : Shipowner::create($common + ['name' => $data['name'], 'approval_status' => 'pending']);
       TenantDefaults::initialize($type, $org->id);
       return [$user, $org];
     });

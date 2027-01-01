@@ -4,9 +4,8 @@
         <div class="head">
             <div>
                 <div class="eyebrow">Central database</div>
-                <h1>Crew records</h1>
-                <div class="muted">One permanent Crew ID. The approved CV form is shared by online and office registration.
-                </div>
+                <h1>Crew Records</h1>
+         
             </div>
             <div class="actions">
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.create'))
@@ -18,7 +17,7 @@
         </div>
         <div class="card">
             <div class="filters">
-                <input type="text" id="search" placeholder="Search name, rank or Crew ID">
+                <input type="text" id="search" placeholder="Search Name, Phone or Crew ID">
 
                 <select id="rank">
                     <option value="">Select / blank</option>
@@ -33,9 +32,9 @@
 
                 <select id="status">
                     <option value="">Select / blank</option>
-                    <option value="pending">Pending Verification</option>
-                    <option value="Available">Available</option>
-                    <option value="onboarded">Onboard</option>
+                    <option value="pending_verification">Pending Verification</option>
+                    <option value="available">Available</option>
+                    <option value="onboarded">Onboarded</option>
                     <option value="On Leave">On Leave</option>
                     <option value="Available for Rejoining">Available for Rejoining</option>
                     <option value="Availability Confirmation Required">Availability Confirmation Required</option>

@@ -20,35 +20,40 @@
                     <td>
                         @if($crew->total_service_days >= 180)
                         <span class="badge ">Experienced</span>
-                        <br>
-                        <span class="badge good">
-                            No Service
-                            Charge
-                        </span>
                         @else
                         <span class="badge "> New </span>
                         @endif
+                        <br>
+                        <span class="badge good">
+                            {{$crew->profile_completion_details['percentage']}} %
+                        </span>
 
                     </td>
                     <td>
+                        @if($crew->profile_completion_details['first_missing_section']['label'] ?? null)
+                        <span class="badge warn">
+                            {{ $crew->profile_completion_details['first_missing_section']['label'] }}
+                        </span>
+                         <br>
+                        @endif
+                       
                         @if($crew->documents->count() > 0)
                         <span class="badge {{ $crew->correctionItems->count() > 0 ? 'warn' : 'good' }}">
                             {{ $crew->correctionItems->count() }}
                             Document gaps
                         </span>
-                        @else 
-                         <span class="badge warn">
-                            Missing Document
-                        </span>
-                        @endif
+                       @endif
+                        
                     </td>
+
                     <td><span class="badge {{$crew->status}}">
-                        {{ ucfirst(str_replace('_', ' ',$crew->status)) }}</span>
+                        {{ status_label($crew->status) }}
+                    </span>
                     </td>
                     <td>
-                        <a href="{{ route('admin.crews.view', $crew->id) }}">View</a>
+                        <a href="{{ route('admin.crews.view', $crew->id) }}" class="btn good">View</a>
                         @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('crews.edit'))
-                        <a href="{{route('crews.create', ['crew_id' => $crew->id]) }}" style="margin-left: 10px"> Edit </a>
+                        <a href="{{route('crews.create', ['crew_id' => $crew->id]) }}" style="margin-left: 10px" class="btn primary"> Edit </a>
                         @endif
                     </td>
                 </tr>

@@ -61,17 +61,13 @@
         </div>
         <div class="card">
             <div class="filters">
-                <input type="text" id="search" placeholder="Search name, rank or Crew ID">
+                <input type="text" id="search" placeholder="Search name, Phone or Crew ID">
 
                 <select id="rank">
                     <option value="">Select Rank</option>
                     @foreach ($ranks as $rank)
                         <option value="{{ $rank->id }}">{{ $rank->name }}</option>
                     @endforeach
-                </select>
-
-                <select id="nation">
-                    <option value="">Select Nationality </option>
                 </select>
 
                 <select id="status">
@@ -94,8 +90,6 @@
                 @include('admin.applications._applications_table')
             </div>
         </div>
-        <footer>MARITIME UNIFIED HRMS • Developer reference v1.0 • Local browser data only. No real login, cloud sharing,
-            banking or file storage.</footer>
     </div>
 
     <dialog id="modal" class="application-modal">
@@ -181,6 +175,26 @@
                         </label>
                     </div>
 
+                    <div>
+                        <label>Basic Salary</label>
+                        <input type="number" step="0.01" id="f-basic-salary" name="basic_salary">
+                    </div>
+
+                    <div>
+                        <label>Allowance</label>
+                        <input type="number" step="0.01" id="f-allowance" name="allowance">
+                    </div>
+
+                    <div>
+                        <label>Leave Pay</label>
+                        <input type="number" step="0.01" id="f-leave-pay" name="leave_pay">
+                    </div>
+
+                    <div>
+                        <label>Overtime</label>
+                        <input type="number" step="0.01" id="f-overtime" name="overtime">
+                    </div>
+
                     {{-- Salary --}}
                     <div>
                         <label for="f-salary">Agreed monthly salary (USD)</label>
@@ -195,7 +209,7 @@
                     </div>
 
                     {{-- Next action --}}
-                    <div class="full">
+                    <div>
                         <label for="f-action">Next action</label>
                         <input id="f-action" name="action" type="text"
                             placeholder="e.g. Verify COC and arrange interview">
@@ -266,14 +280,6 @@
                     </div>
 
                 </div>
-
-                <div class="notice muted" style="margin-top:15px">
-                    <b>Important:</b>
-                    Actual Sign-on can only be completed through the separate
-                    sign-on process. Earlier review stages can be reopened,
-                    with changes recorded in the application audit log.
-                </div>
-
             </div>
 
             <div class="modalfoot">
@@ -364,6 +370,18 @@
                 filterCrews(url);
             });
 
+            $(document).on('input', '#f-basic-salary, #f-allowance, #f-leave-pay, #f-overtime', function() {
+
+                let basicSalary = parseFloat($('#f-basic-salary').val()) || 0;
+                let allowance = parseFloat($('#f-allowance').val()) || 0;
+                let leavePay = parseFloat($('#f-leave-pay').val()) || 0;
+                let overtime = parseFloat($('#f-overtime').val()) || 0;
+
+                let grossSalary = basicSalary + allowance + leavePay + overtime;
+
+                $('#f-salary').val(grossSalary.toFixed(2));
+            });
+
             $(document).on('click', '.edit-application', function() {
 
                 let application = $(this).data('application');
@@ -379,7 +397,7 @@
 
                 // Notice information
                 let rank = application.crew?.rank?.name ?? 'N/A';
-                let vessel = application.vacancy?.vessel ?? 'N/A';
+                let vessel = application.vacancy?.vessel.name ?? 'N/A';
 
                 $('.notice').html(`
         ${rank} — ${vessel}
@@ -405,6 +423,10 @@
                 );
 
                 // Salary
+                $('#f-basic-salary').val(application.basic_salary ?? '');
+                $('#f-allowance').val(application.allowance ?? '');
+                $('#f-leave-pay').val(application.leave_pay ?? '');
+                $('#f-overtime').val(application.overtime ?? '');
                 $('#f-salary').val(application.salary ?? '');
 
                 // Expected joining

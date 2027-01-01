@@ -4,8 +4,7 @@
         <div class="head">
             <div>
                 <div class="eyebrow">Principal demand</div>
-                <h1>Vacancies &amp; matching</h1>
-
+                <h1>Vacancies &amp; Matching</h1>
             </div>
             <div class="actions">
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vessels.create'))
@@ -20,15 +19,67 @@
 
                 @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vacancies.create'))
                     <button type="button" class="primary btn modal-btn" data-vacancy="{}" data-target=".vacancy-modal">
-                        + New vacancy
+                        + New Vacancy
                     </button>
                 @endif
             </div>
         </div>
-        <div class="muted">
-            Create or select a vessel before creating a vacancy. If the vessel does not exist, register it first, then
-            proceed with vacancy creation.
+
+        <div class="card">
+            <form action="{{ route('admin.vacancies.index') }}" method="GET">
+                <div class="filterbar">
+
+                    <label>
+                        Rank
+                        <select name="rank_id">
+                            <option value=""> Select Rank </option>
+                            @foreach ($ranks as $rank)
+                                <option value="{{ $rank->id }}" {{ request('rank_id') == $rank->id ? 'selected' : '' }}>
+                                    {{ $rank->name }} </option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <label>
+                        Vessel
+                        <select name="vessel_id">
+                            <option value=""> Select Vessel </option>
+                            @foreach ($vessels as $vessel)
+                                <option value="{{ $vessel->id }}"
+                                    {{ request('vessel_id') == $vessel->id ? 'selected' : '' }}> {{ $vessel->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <label>
+                        Status
+                        <select name="status">
+                            <option value="Open" {{ $status == 'Open' ? 'selected' : ' ' }}>
+                                Open
+                            </option>
+                            <option value="Completed" {{ $status == 'Completed' ? 'selected' : ' ' }}>
+                                Completed
+                            </option>
+                            <option value="On hold" {{ $status == 'On hold' ? 'selected' : ' ' }}>
+                                On hold
+                            </option>
+                            <option value="Closed" {{ $status == 'Closed' ? 'selected' : ' ' }}>
+                                Closed
+                            </option>
+                        </select>
+                    </label>
+
+                    <button type="submit" class="btn primary">Filter</button>
+
+                    <a href="{{ route('admin.vacancies.index') }}" class="btn">
+                        Reset
+                    </a>
+
+                </div>
+            </form>
         </div>
+
         <div class="card">
             <div class="tablewrap">
                 <table>
@@ -36,15 +87,17 @@
                         <tr>
                             <th>Vacancy / Principal</th>
                             <th>Rank / Vessel / Imo </th>
-                            <th>Salary / Joining</th>
                             <th>Positions / Status</th>
+                            <th> Bonus </th>
+                            <th>Salary / Joining</th>
+                            
                             <th style="width: fit-content;text-align: center;">Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse($vacancies as $vacancy)
-                            <tr>
+                            <tr>  
                                 <td>
                                     {{ $vacancy->client }}
                                     <br>
@@ -56,12 +109,6 @@
                                     {{ $vacancy->vessel->name ?? '' }}
                                     · {{ $vacancy->vessel->vessel_type ?? '' }}
                                     ({{ $vacancy->vessel->imo_number }})
-                                </td>
-
-                                <td>
-                                    USD {{ number_format($vacancy->salary ?? 0, 2) }}
-                                    <br>
-                                    {{ $vacancy->deadline?->format('Y-m-d') ?? 'Not specified' }}
                                 </td>
 
                                 <td>
@@ -78,6 +125,25 @@
                                     <small>
                                         {{ $vacancy->remaining_slots }} positions remaining
                                     </small>
+                                </td>
+
+                                <td style="text-align: left">
+                                    <div>
+                                        <strong>Basic :</strong> {{ number_format($vacancy->basic_salary ?? 0, 2) }}
+                                    </div>
+                                    <div><strong>Leave_pay:</strong>
+                                        {{ number_format($vacancy->leave_pay ?? 0, 2) }}</div>
+                                    <div><strong>Allowance:</strong>
+                                        {{ number_format($vacancy->allowance ?? 0, 2) }}</div>
+                                    
+                                    <div><strong>Overtime:</strong>
+                                        {{ number_format($vacancy->overtime ?? 0, 2) }}</div>
+                                </td>
+
+                                <td>
+                                    USD {{ number_format($vacancy->salary ?? 0, 2) }}
+                                    <br>
+                                    {{ $vacancy->deadline?->format('Y-m-d') ?? 'Not specified' }}
                                 </td>
 
                                 <td>
@@ -97,7 +163,7 @@
                                         @endif
 
                                         {{-- Candidates --}}
-                                        @if ($vacancy->applications->count() > 0)
+                                        @if ($vacancy->applications->where('status', 'onborded')->count() > 0)
                                             @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vacancies.view'))
                                                 <a href="{{ route('admin.vacancies.applications', $vacancy->id) }}"
                                                     class="btn good">
@@ -198,11 +264,6 @@
                     </div>
 
                     <div>
-                        <label>Monthly Salary USD</label>
-                        <input id="f-salary" name="salary" type="number" min="0" step="any">
-                    </div>
-
-                    <div>
                         <label>Number of Positions *</label>
                         <input id="f-slots" name="slots" type="number" min="1" required>
                     </div>
@@ -223,6 +284,31 @@
                     </div>
 
                     <div>
+                        <label>Basic Salary</label>
+                        <input type="number" step="0.01" id="f-basic-salary" name="basic_salary">
+                    </div>
+
+                    <div>
+                        <label>Allowance</label>
+                        <input type="number" step="0.01" id="f-allowance" name="allowance">
+                    </div>
+
+                    <div>
+                        <label>Leave Pay</label>
+                        <input type="number" step="0.01" id="f-leave-pay" name="leave_pay">
+                    </div>
+
+                    <div>
+                        <label>Overtime</label>
+                        <input type="number" step="0.01" id="f-overtime" name="overtime">
+                    </div>
+
+                    <div>
+                        <label>Monthly Salary USD</label>
+                        <input id="f-salary" name="salary" type="number" min="0" step="any">
+                    </div>
+
+                    <div>
                         <label>Vacancy Status</label>
                         <select id="f-status" name="status">
                             <option value="Open">Open</option>
@@ -230,20 +316,20 @@
                             <option value="Closed">Closed</option>
                         </select>
                     </div>
-                    
+
                     <div class="full">
                         <label>Principal / Client Notes</label>
                         <textarea id="f-notes" name="notes"></textarea>
                     </div>
 
                     @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('vessels.is_pinned'))
-                    <div>
-                        <label>
-                            <input type="checkbox" id="f-is_pinned" name="is_pinned" value="0">
-                            Pin This Vacancy
-                        </label>
-                    </div>
-                    @endif 
+                        <div>
+                            <label>
+                                <input type="checkbox" id="f-is_pinned" name="is_pinned" value="0">
+                                Pin This Vacancy
+                            </label>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -453,6 +539,18 @@
             }
         });
 
+        $(document).on('input', '#f-basic-salary, #f-allowance, #f-leave-pay, #f-overtime', function() {
+
+            let basicSalary = parseFloat($('#f-basic-salary').val()) || 0;
+            let allowance = parseFloat($('#f-allowance').val()) || 0;
+            let leavePay = parseFloat($('#f-leave-pay').val()) || 0;
+            let overtime = parseFloat($('#f-overtime').val()) || 0;
+
+            let grossSalary = basicSalary + allowance + leavePay + overtime;
+
+            $('#f-salary').val(grossSalary.toFixed(2));
+        });
+
         $(document).ready(function() {
 
             const $modal = $('.vacancy-modal');
@@ -491,7 +589,7 @@
                 minimumInputLength: 1
             });
 
-            $('#f-is_pinned').on('change', function () {
+            $('#f-is_pinned').on('change', function() {
                 $(this).val(this.checked ? 1 : 0);
             });
 
@@ -546,9 +644,15 @@
                     deadline: 'deadline',
                     contract_months: 'contract_months',
                     port: 'port',
+
+                    basic_salary: 'basic_salary',
+                    allowance: 'allowance',
+                    leave_pay: 'leave_pay',
+                    overtime: 'overtime',
+
                     status: 'status',
                     notes: 'notes',
-                    is_pinned:'is_pinned',
+                    is_pinned: 'is_pinned',
                 };
 
                 // Populate normal fields

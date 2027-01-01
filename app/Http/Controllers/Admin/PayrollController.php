@@ -10,7 +10,6 @@ use App\Models\Vacancy;
 use App\Models\Vessel;
 use Carbon\Carbon;
 use App\Exports\PayrollExport;
-use App\Exports\PayrollSummaryExport;
 use App\Models\Company;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -87,7 +86,7 @@ class PayrollController extends Controller
             ->distinct()
             ->get();
 
-        $salaries = Salary::with(['crew', 'vessel', 'application'])
+        $salaries = Salary::with(['crew', 'vessel', 'application','draft_user'])
             ->where('month', $selectedMonth)
             ->where('year', $selectedYear)
             ->when($selectedCrewId, function ($query) use ($selectedCrewId) {
@@ -123,12 +122,12 @@ class PayrollController extends Controller
 
         // Get all onboarded crews
         $crews = Crew::whereHas('salaries', function ($query) use ($selectedYear) {
-                $query->where('year', $selectedYear);
-            })
+            $query->where('year', $selectedYear);
+        })
             ->orderBy('full_name')
             ->get();
 
-        
+
 
         // Selected crew
         $selectedCrewId = $request->crew_id
@@ -421,6 +420,8 @@ class PayrollController extends Controller
             ->where('status', 'completed')
             ->count();
 
+
+
         if ($totalApplications > 0 && $totalApplications == $completedApplications) {
             $vacancy->update([
                 'status' => 'Completed',
@@ -434,46 +435,80 @@ class PayrollController extends Controller
 
     public function update(Request $request, Salary $salary)
     {
+
         $validated = $request->validate([
-            'days' => 'required|numeric|min:0|max:31',
+            'days' => ['required', 'numeric', 'min:0', 'max:31'],
 
-            'allowance' => 'nullable|numeric|min:0',
-            'overtime' => 'nullable|numeric|min:0',
-            'deduction' => 'nullable|numeric|min:0',
+            'basic_salary' => ['nullable', 'numeric', 'min:0'],
+            'allowance' => ['nullable', 'numeric', 'min:0'],
+            'leave_pay' => ['nullable', 'numeric', 'min:0'],
+            'overtime' => ['nullable', 'numeric', 'min:0'],
+            'bonus' => ['nullable', 'numeric', 'min:0'],
+            'crew_incentive' => ['nullable', 'numeric', 'min:0'],
 
-            'paid_amount' => 'required|numeric|min:0',
+            // Form uses agency_deduction, database uses deduction
+            'agency_deduction' => ['nullable', 'numeric', 'min:0'],
+            'advance_deduction' => ['nullable', 'numeric', 'min:0'],
 
-            'payer' => 'required|string|in:Shipowner,Company',
+            // This is the new payment amount, not the cumulative amount
+            'paid_amount' => ['nullable', 'numeric', 'min:0'],
 
-            'notes' => 'nullable|string',
+            'payer' => ['required', 'string', 'in:Shipowner,Company'],
+            'notes' => ['nullable', 'string'],
 
-            'status' => 'required',
+            'status' => [
+                'required',
+                'in:draft,authorized,approved,dispatched,confirmed'
+            ],
         ]);
 
-        $days = (int) $validated['days'];
+        $days = (int) $validated['days'] -1;
 
         $created_date = Carbon::now()->subDays($days);
         $validated['day'] = $created_date;
         unset($validated['days']);
-
         $validated['paid_amount'] += $salary->paid_amount;
-        $validated['net_salary'] = $validated['allowance'] + $validated['overtime'] - $validated['deduction'] + $salary->basic_salary;
+        $validated['gross_salary'] =
+            ($validated['basic_salary'] ?? 0) +
+            ($validated['leave_pay'] ?? 0) +
+            ($validated['allowance'] ?? 0) +
+            ($validated['overtime'] ?? 0) +
+            ($validated['bonus'] ?? 0) +
+            ($validated['crew_incentive'] ?? 0);
+
+        // Net Salary
+        $validated['net_salary'] =
+            $validated['gross_salary'] -
+            ($validated['advance_deduction'] ?? 0) -
+            ($validated['agency_deduction'] ?? 0);
 
         switch ($validated['status']) {
 
             case 'draft':
                 $validated['draft_by'] = auth()->id();
                 $validated['draft_at'] = now();
+                $validated['approved_by'] = null;
+                $validated['approved_at'] = null;
+                $validated['authorized_by'] = null;
+                $validated['authorized_at'] = null;
+                $validated['dispatched_by'] = null;
+                $validated['dispatched_at'] = null;
                 break;
 
             case 'approved':
                 $validated['approved_by'] = auth()->id();
                 $validated['approved_at'] = now();
+                $validated['authorized_by'] = null;
+                $validated['authorized_at'] = null;
+                $validated['dispatched_by'] = null;
+                $validated['dispatched_at'] = null;
                 break;
 
             case 'authorized':
                 $validated['authorized_by'] = auth()->id();
                 $validated['authorized_at'] = now();
+                $validated['dispatched_by'] = null;
+                $validated['dispatched_at'] = null;
                 break;
 
             case 'dispatched':
@@ -570,7 +605,7 @@ class PayrollController extends Controller
             ($validated['vessel_id'] ?? 'All_Vessels') . '_' .
             $validated['year'] . '_' .
             str_pad($validated['month'], 2, '0', STR_PAD_LEFT);
-        
+
         $company = Company::where('status', '1')->first();
 
         // Excel export

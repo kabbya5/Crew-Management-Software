@@ -22,6 +22,10 @@ class CrewApplication extends Model
         'responsible_staff',
         'notes',
         'status',
+        'basic_salary',
+        'allowance',
+        'leave_pay',
+        'overtime',
     ];
 
     protected function casts(): array

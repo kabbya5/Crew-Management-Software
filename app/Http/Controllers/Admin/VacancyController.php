@@ -15,12 +15,26 @@ use Carbon\Carbon;
 
 class VacancyController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $vessels = Vessel::orderBy('id', 'desc')->limit(20)->get();
-        $vacancies = Vacancy::latest()->paginate(15);
+        $vessels = Vessel::orderByDesc('id')->limit(200)->get();
+        $status = $request->status ?? 'Open';
 
-        return view('admin.vacancies.index', compact('vacancies', 'vessels'));
+        $vacancies = Vacancy::query()
+            ->when($request->filled('rank_id'), function ($query) use ($request) {
+                $query->where('rank_id', $request->rank_id);
+            })
+            ->when($request->filled('vessel_id'), function ($query) use ($request) {
+                $query->where('vessel_id', $request->vessel_id);
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('is_pinned', 'desc')->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.vacancies.index', compact('vacancies', 'vessels', 'status'));
     }
 
     public function create()
@@ -63,7 +77,7 @@ class VacancyController extends Controller
             $vacancy->update($validated);
 
             // Generate salaries only when vacancy becomes Closed
-            if ($validated['status'] === 'Closed'){
+            if ($validated['status'] === 'Closed') {
 
                 $applications = $vacancy->applications()
                     ->where('status', 'onboarded')
@@ -75,52 +89,9 @@ class VacancyController extends Controller
                         continue;
                     }
 
-                    $monthlySalary = (float) $application->salary;
-                    $contractMonths = (int) $vacancy->contract_months;
-
-                    if ($monthlySalary <= 0 || $contractMonths <= 0) {
+                    if($application->salary){
                         continue;
                     }
-
-                    $joiningDate = $application->expected_joining
-                        ? Carbon::parse($application->expected_joining)
-                        : now();
-
-                    // Calculate contract salary
-                    $contractSalary = $monthlySalary * $contractMonths;
-
-                    // Prevent duplicate salary
-                    $sallary = Salary::firstOrCreate(
-                        [
-                            'application_id' => $application->id,
-                            'month' => $joiningDate->month,
-                            'year' => $joiningDate->year,
-                        ],
-                        [
-                            'user_id' => $application->crew->user_id,
-                            'crew_id' => $application->crew_id,
-                            'vacancy_id' => $vacancy->id,
-                            'vessel_id' => $vacancy->vessel_id,
-
-                            'contract_salary' => $contractSalary,
-                            'contract_months' => $contractMonths,
-
-                            'basic_salary' => $monthlySalary,
-                            'allowance' => 0,
-                            'bonus' => 0,
-                            'overtime' => 0,
-
-                            'gross_salary' => $monthlySalary,
-                            'deduction' => 0,
-                            'advance_deduction' => 0,
-                            'net_salary' => $monthlySalary,
-
-                            'paid_amount' => 0,
-                            'currency' => 'USD',
-                            'status' => 'draft',
-                            'day' => now()->toDateString(),
-                        ]
-                    );
                 }
             }
         });
@@ -155,6 +126,11 @@ class VacancyController extends Controller
             'contract_months' => ['nullable', 'min:1'],
             'port' => ['nullable', 'string', 'max:255'],
 
+            'basic_salary' => ['required', 'numeric', 'min:0'],
+            'allowance' => ['nullable', 'numeric', 'min:0'],
+            'leave_pay' => ['nullable', 'numeric', 'min:0'],
+            'overtime' => ['nullable', 'numeric', 'min:0'],
+
             'status' => [
                 'required',
                 Rule::in(['Open', 'On hold', 'Closed']),
@@ -188,24 +164,17 @@ class VacancyController extends Controller
             });
         }
 
-        if ($request->filled('rank')) {
-            $query->where('rank_id', $request->rank);
-        }
-
-        if ($request->filled('nation')) {
-            $query->where('nationality', $request->nation);
-        }
-
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }else{
+            $query->whereIn('status', ['available', 'available_for_rejoining']);
         }
 
         $crews = $query->where('rank_id', $vacancy->rank_id)
-            ->when($vacancy->nationality !== 'Any', function ($query) use ($vacancy) {
-                $query->where('nationality', $vacancy->nationality);
+            ->where('available_from', '<=', $vacancy->deadline)
+            ->whereDoesntHave('applications', function ($q) use ($vacancy) {
+                $q->where('vacancy_id', $vacancy->id);
             })
-            ->where('available_from', '<=', $vacancy->joining)
-            ->where('status', 'available_for_interview')
             ->orderBy('total_service_days', 'desc')
             ->paginate(20);
 
@@ -232,9 +201,12 @@ class VacancyController extends Controller
         $vacancy->applications()->create([
             'crew_id' => $crew->id,
             'status' => 'applied',
+            'basic_salary' => $vacancy->basic_salary,
+            'allowance' => $vacancy->allowance,
+            'leave_pay' => $vacancy->leave_pay,
+            'overtime' => $vacancy->overtime,
+            'salary' => $vacancy->salary,
         ]);
-
-        $crew->update(['status' => 'applied']);
 
         return redirect()
             ->back()

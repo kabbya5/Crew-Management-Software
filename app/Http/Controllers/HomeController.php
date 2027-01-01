@@ -31,22 +31,10 @@ class HomeController extends Controller
      */
     public function index()
     {
-        if (auth()->user()->role === 'admin' || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('platform-admin')) {
+        if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
-        }
-
-        if (auth()->user()->role == 'shipowner') {
-            return redirect()->route('shipowner.dashboard');
-        }
-
-        if (auth()->user()->role == 'agent') {
+        }else if(auth()->user()->role == 'shipowner' || auth()->user()->role == 'agent'){
             return redirect()->route('agency.dashboard');
-        }
-
-        $member = \App\Models\TenantMembership::where('user_id', auth()->id())
-            ->where('status','active')->orderBy('id')->first();
-        if ($member && in_array($member->organization_type,['agency','shipowner'],true)) {
-            return redirect()->route($member->organization_type.'.dashboard');
         }
 
         $crew = Crew::where('user_id', auth()->id())->first();
@@ -225,6 +213,12 @@ class HomeController extends Controller
             return redirect()
                 ->route('crews.create')
                 ->with('error', 'Please complete your crew profile first.');
+        }
+
+        if($crew->status == 'onboard'){
+            return redirect()
+                ->route('crews.create')
+                ->with('error', 'Your are already onboarded.');
         }
 
         // 2. Check required documents

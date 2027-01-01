@@ -6,48 +6,44 @@
                 <div class="cvpage">
                     <div class="" style="display: flex;justify-content:end;margin-bottom:10px">
                         @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('status_edit'))
-                        <div class="field" style="margin-right: 10px;width:150px">
-                            <select  class="crew-status" data-id="{{ $crew->id }}"
-                                data-url="{{ route('admin.crews.status.update', $crew->id) }}">
-                                <option value="pending" @selected($crew->status == 'pending')>
-                                    Pending
-                                </option>
+                            <div class="field" style="margin-right: 10px; width: 180px">
+                                @php
+                                    $statuses = [
+                                        'pending_verification' => 'Pending Verification',
+                                        'available' => 'Available',
+                                        'onboarded' => 'Onboarded',
+                                        'on_leave' => 'On Leave',
+                                        'available_for_rejoining' => 'Available for Rejoining',
+                                        'availability_confirmation_required' => 'Availability Confirmation Required',
+                                        'cadet_pipeline' => 'Cadet Pipeline',
+                                        'not_yet_available' => 'Not Yet Available',
+                                        'document_correction' => 'Document Correction',
+                                    ];
+                                @endphp
 
-                                <option value="document_correction" @selected($crew->status == 'document_correction')>
-                                    Document Correction
-                                </option>
+                                <select class="crew-status" data-id="{{ $crew->id }}"
+                                    data-url="{{ route('admin.crews.status.update', $crew->id) }}">
 
-                                <option value="verify_document" @selected($crew->status == 'verify_document')>
-                                    Verify Document
-                                </option>
+                                    @foreach ($statuses as $value => $label)
+                                        <option value="{{ $value }}" @selected($crew->status == $value)>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
 
-                                <option value="available_for_interview" @selected($crew->status == 'available_for_interview')>
-                                    Available for Interview
-                                </option>
+                                </select>
 
-                                <option value="applied" @selected($crew->status == 'applied')>
-                                    Applied
-                                </option>
-
-                                <option value="home" @selected($crew->status == 'home')>
-                                    Home Crew
-                                </option>
-
-                                <option value="rollback" @selected($crew->status == 'rollback')>
-                                    Rollback
-                                </option>
-                            </select>
-
-                            <small class="status-message"></small>
-                        </div>
+                                <small class="status-message"></small>
+                            </div>
                         @endif
-                        
+
                         @if (auth()->user()->hasRole('super-admin') || auth()->user()->hasPermission('document_correction'))
-                        <a class="btn primary" href="{{ route('admin.crews.correction', $crew->id) }}
-                            style="margin-left: 10px"">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                            Correction Request
-                        </a>
+                            <a class="btn primary"
+                                href="{{ route('admin.crews.correction', $crew->id) }}
+                            style="margin-left:
+                                10px"">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                Correction Request
+                            </a>
                         @endif
 
                         <a class="btn secondary" href="{{ route('admin.crews.print', $crew->id) }}" target="_blank"
@@ -58,9 +54,9 @@
                     </div>
                     <div class="cvbrand">
                         <div>
-                            <h1 id="pBrand">{{$company->name}}</h1>
-                            <span id="pBrandTag">{{$company->address}}</span> <br>
-                            <span id="pBrandTag">{{$company->phone}} - {{$company->email}}</span>
+                            <h1 id="pBrand">{{ $company->name }}</h1>
+                            <span id="pBrandTag">{{ $company->address }}</span> <br>
+                            <span id="pBrandTag">{{ $company->phone }} - {{ $company->email }}</span>
                         </div>
                         <div class="cv-brandmark" id="pMark">CV</div>
                     </div>
@@ -68,7 +64,7 @@
                     <div class="cvtitle">
                         <div>
                             <h2 id="pName" style="text-transform: uppercase">{{ $crew->full_name }}</h2>
-                            <div class="subtitle" id="pRank">{{ $crew->rank->name }}</div>
+                            <div class="subtitle" id="pRank">{{ optional($crew->rank)->name }}</div>
                             <div class="status">Crew ID: <span id="pId">{{ $crew->crew_id }}</span> · <span
                                     id="pNation">{{ $crew->nationality }}</span>
                             </div>
@@ -124,7 +120,7 @@
                     <section class="cvSection">
                         <h3>04 · Professional Summary</h3>
                         <div class="cvfields" id="pProfessional">
-                            <div class="item"><b>Present Rank</b><span>{{  $crew->rank->name}}</span></div>
+                            <div class="item"><b>Present Rank</b><span>{{ optional($crew->rank)->name }}</span></div>
                             <div class="item"><b>Availability</b><span>
                                     {{ \Carbon\Carbon::parse($crew->available_from)->format('d/m/Y') }}</span></div>
                             <div class="item"><b>English Proficiency</b><span>{{ $crew->english_proficiency }}</span>
@@ -152,7 +148,9 @@
                                         <td>{{ $document->document_number }}</td>
                                         <td>
                                             @if ($document->file_path)
-                                                <a target="_blank" href="{{ route('crew.media',[$crew->id,'document',$document->id]) }}"> View </a>
+                                                <a target="_blank"
+                                                    href="{{ route('crew.media', [$crew->id, 'document', $document->id]) }}">
+                                                    View </a>
                                             @else
                                                 --
                                             @endif
@@ -222,7 +220,7 @@
                                         }
                                     @endphp
                                     <tr>
-                                        <td>{{  $crew->rank->name }}</td>
+                                        <td>{{ optional($crew->rank)->name }}</td>
                                         <td>{{ $service->vessel_name }}</td>
                                         <td>{{ $service->vessel_type }}</td>
                                         <td>{{ $service->dwt_bhp }}</td>
@@ -282,8 +280,8 @@
                             </tbody>
                         </table>
                     </section>
-                    
-                    @if($crew->cadetEnrollments()->count() > 0)
+
+                    @if ($crew->cadetEnrollments()->count() > 0)
                         <section class="cvSection">
                             <h3>09 · Cadet Program </h3>
                             <table class="cvtable">
@@ -306,8 +304,10 @@
                                     @foreach ($crew->cadetEnrollments as $enrollment)
                                         <tr>
                                             <td>{{ $enrollment->cadet->name ?? 'N/A' }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->start_date)->format('d/m/Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->end_date)->format('d/m/Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->start_date)->format('d/m/Y') }}
+                                            </td>
+                                            <td>{{ \Carbon\Carbon::parse($enrollment->cadet->end_date)->format('d/m/Y') }}
+                                            </td>
                                             <td>{{ $enrollment->attendance_percentage ?? 0 }}%</td>
                                             <td>{{ $enrollment->attendance_percentage ?? 0 }}%</td>
                                         </tr>
@@ -326,77 +326,77 @@
 @endsection
 
 @section('js')
-<script>
-$(document).ready(function () {
+    <script>
+        $(document).ready(function() {
 
-    $('.crew-status').each(function () {
-        $(this).data('previous', $(this).val());
-    });
+            $('.crew-status').each(function() {
+                $(this).data('previous', $(this).val());
+            });
 
-    $(document).on('change', '.crew-status', function () {
+            $(document).on('change', '.crew-status', function() {
 
-        let select = $(this);
-        let previousValue = select.data('previous');
-        let newStatus = select.val();
-        let url = select.data('url');
-        let message = select.siblings('.status-message');
+                let select = $(this);
+                let previousValue = select.data('previous');
+                let newStatus = select.val();
+                let url = select.data('url');
+                let message = select.siblings('.status-message');
 
-        select.prop('disabled', true);
-        message.text('Updating...').css('color', '#666');
+                select.prop('disabled', true);
+                message.text('Updating...').css('color', '#666');
 
-        $.ajax({
-            url: url,
-            type: 'get',
+                $.ajax({
+                    url: url,
+                    type: 'get',
 
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                'Accept': 'application/json'
-            },
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'Accept': 'application/json'
+                    },
 
-            data: {
-                status: newStatus
-            },
+                    data: {
+                        status: newStatus
+                    },
 
-            success: function (response) {
+                    success: function(response) {
 
-                select.data('previous', newStatus);
+                        select.data('previous', newStatus);
 
-                message
-                    .text(response.message)
-                    .css('color', 'green');
+                        message
+                            .text(response.message)
+                            .css('color', 'green');
 
-            },
+                    },
 
-            error: function (xhr) {
+                    error: function(xhr) {
 
-                select.val(previousValue);
+                        select.val(previousValue);
 
-                let errorMessage = 'Something went wrong!';
+                        let errorMessage = 'Something went wrong!';
 
-                if (xhr.responseJSON) {
-                    errorMessage = xhr.responseJSON.message
-                        || errorMessage;
-                }
+                        if (xhr.responseJSON) {
+                            errorMessage = xhr.responseJSON.message ||
+                                errorMessage;
+                        }
 
-                message
-                    .text(errorMessage)
-                    .css('color', 'red');
+                        message
+                            .text(errorMessage)
+                            .css('color', 'red');
 
-            },
+                    },
 
-            complete: function () {
+                    complete: function() {
 
-                select.prop('disabled', false);
+                        select.prop('disabled', false);
 
-                setTimeout(function () {
-                    message.text('');
-                }, 3000);
+                        setTimeout(function() {
+                            message.text('');
+                        }, 3000);
 
-            }
+                    }
+                });
+
+            });
+
         });
-
-    });
-
-});
-</script>
+    </script>
 @endsection
